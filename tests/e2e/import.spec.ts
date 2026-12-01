@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, signUpFresh, uniqueEmail } from './session';
+import { PASSWORD, signUpFresh, uniqueEmail, emailStep } from './session';
 
 /** Bringing history over from Hevy and Strong, right after sign-up and from More. */
 
@@ -15,6 +15,7 @@ test('a new account imports from Hevy, checks the matches, and carries on in set
   page,
 }) => {
   await page.goto('/sign-up');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('hevy'));
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

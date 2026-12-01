@@ -1,3 +1,4 @@
+import { emailStep } from './session';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -65,6 +66,7 @@ test.beforeEach(async ({ page }) => {
 
 async function signUp(page: Page) {
   await page.goto('/sign-up?next=/pro');
+  await emailStep(page);
   await page
     .getByRole('textbox', { name: 'Email' })
     .fill(`pay-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
@@ -229,6 +231,7 @@ test('a member from before the new prices sees a code of their own and uses it o
 }) => {
   const email = `early-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
   await page.goto('/sign-up?next=/pro');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

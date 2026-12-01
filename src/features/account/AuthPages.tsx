@@ -1,7 +1,7 @@
 import { reportStep } from '@/app/errorReport';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { CloudOff, Crown, MailCheck } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { ChevronLeft, CloudOff, Crown, MailCheck } from 'lucide-react';
 import {
   AccountError,
   AccountExistsError,
@@ -34,8 +34,8 @@ import { useToast } from '@/components/ui/Toast';
 import { TRIAL_HOURS } from '@/domain/entitlement/entitlement';
 import { usePageMeta } from '@/app/usePageMeta';
 import { safeNext } from './next';
-import { AuthArt } from './AuthArt';
-import { CodeEntry, GoogleSignIn } from './EmailCode';
+import { AuthWelcome } from './AuthWelcome';
+import { CodeEntry } from './EmailCode';
 
 const TRIAL_DAYS = Math.round(TRIAL_HOURS / 24);
 
@@ -48,35 +48,32 @@ function AuthLayout({
   intro,
   children,
   footer,
-  art = false,
+  onBack,
 }: {
   /** Omitted when the content shows its own heading (the email sent state). */
   title?: string;
   intro?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  /** The picture: above the form on phones, beside it on wide screens (sign up and sign in). */
-  art?: boolean;
+  /** Back to the welcome screen (the email step of sign up and sign in). */
+  onBack?: () => void;
 }) {
-  if (art) {
-    return (
-      <div className="mx-auto grid w-full max-w-100 gap-6 pt-6 pb-8 lg:max-w-5xl lg:grid-cols-2 lg:items-stretch lg:gap-12 lg:pt-12">
-        <AuthArt className="lg:order-2" />
-        <div className="flex flex-col lg:justify-center">
-          <p className="type-title hidden text-text-1 lg:block">{APP_NAME}</p>
-          {title ? (
-            <h1 className="type-display text-text-1 [text-wrap:balance] lg:mt-4">{title}</h1>
-          ) : null}
-          {intro ? <p className="type-body mt-2 text-text-2 [text-wrap:balance]">{intro}</p> : null}
-          <div className="mt-6">{children}</div>
-          {footer ? <div className="mt-6 flex flex-col items-center gap-1">{footer}</div> : null}
-        </div>
-      </div>
-    );
-  }
   return (
-    <div className="mx-auto flex w-full max-w-100 flex-col pt-8 pb-8 lg:pt-16">
-      <p className="type-title text-text-1">{APP_NAME}</p>
+    <div className="mx-auto flex w-full max-w-100 flex-col pt-4 pb-8 lg:pt-16">
+      {onBack ? (
+        <button
+          type="button"
+          onClick={onBack}
+          className="pressable type-body tap-target -ml-1 inline-flex items-center gap-0.5 self-start font-medium text-text-1"
+          data-auth-back
+        >
+          <ChevronLeft className="size-5" aria-hidden />
+          Back
+        </button>
+      ) : null}
+      <p className={onBack ? 'type-title mt-6 text-text-1' : 'type-title mt-4 text-text-1'}>
+        {APP_NAME}
+      </p>
       {title ? (
         <h1 className="type-display mt-6 text-text-1 [text-wrap:balance]">{title}</h1>
       ) : null}
@@ -85,6 +82,29 @@ function AuthLayout({
       {footer ? <div className="mt-6 flex flex-col items-center gap-1">{footer}</div> : null}
     </div>
   );
+}
+
+/**
+ * Sign up and sign in open on the welcome screen; the email form is a step of its own
+ * (`#email`), so the phone's back gesture returns to the welcome screen. A link that already
+ * names the email (from "Sign in with this email") opens the form straight away.
+ */
+function useEmailStep(prefilled: boolean) {
+  const { hash, search } = useLocation();
+  const navigate = useNavigate();
+  const onEmail = hash === '#email' || prefilled;
+  return {
+    onEmail,
+    open: () => navigate({ search, hash: 'email' }),
+    back: () => {
+      if (hash === '#email' && window.history.length > 1) navigate(-1);
+      else
+        navigate(
+          { search: search.replace(/([?&])email=[^&]*&?/, '$1').replace(/[?&]$/, ''), hash: '' },
+          { replace: true },
+        );
+    },
+  };
 }
 
 /** A full-width link drawn as a button, for the one action on a state screen. */
@@ -187,6 +207,7 @@ export function SignInPage() {
   const [mode, setMode] = useState<'password' | 'code'>('password');
   const [codeFor, setCodeFor] = useState<{ email: string; kind: 'signup' | 'signin' } | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
+  const step = useEmailStep(params.has('email'));
   const { busy, error, onSubmit } = useSubmit(async () => {
     setUnconfirmed(false);
     if (mode === 'code') {
@@ -242,9 +263,11 @@ export function SignInPage() {
     );
   }
 
+  if (!step.onEmail) return <AuthWelcome kind="signin" next={next} onEmail={step.open} />;
+
   return (
     <AuthLayout
-      art
+      onBack={step.back}
       title="Sign in"
       intro="Welcome back. Everything you logged is waiting."
       footer={
@@ -258,7 +281,6 @@ export function SignInPage() {
         </>
       }
     >
-      <GoogleSignIn next={next} />
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate={false}>
         <TextField
           label="Email"
@@ -326,6 +348,7 @@ export function SignUpPage() {
   const [password, setPassword] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [exists, setExists] = useState(false);
+  const step = useEmailStep(false);
   const { busy, error, onSubmit } = useSubmit(async () => {
     setExists(false);
     let result: Awaited<ReturnType<typeof signUp>>;
@@ -365,9 +388,11 @@ export function SignUpPage() {
     );
   }
 
+  if (!step.onEmail) return <AuthWelcome kind="signup" next={next} onEmail={step.open} />;
+
   return (
     <AuthLayout
-      art
+      onBack={step.back}
       title="Create account"
       intro={ACCOUNT_PITCH}
       footer={
@@ -376,7 +401,6 @@ export function SignUpPage() {
         </FooterLine>
       }
     >
-      <GoogleSignIn next={next} />
       <div className="mb-6 flex items-start gap-3 rounded-nested bg-surface-2 px-4 py-3">
         <IconTile pro icon={<Crown />} />
         <p className="type-meta text-text-2">

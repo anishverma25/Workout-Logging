@@ -179,6 +179,13 @@ test('a workout makes story cards the person arranges, saved as 1080 × 1920 ima
   const workoutChip = sheet.getByRole('button', { name: 'Workout', exact: true });
   if (await workoutChip.count()) await expect(workoutChip).toHaveAttribute('aria-pressed', 'true');
   await expect(canvas).toHaveAccessibleName(/^Your .+ story card/);
+  // A full page, not a panel in the middle (December 2026): the editor fills the screen and the
+  // card preview is large.
+  const vp = page.viewportSize()!;
+  const layer = (await sheet.boundingBox())!;
+  expect(layer.width).toBeGreaterThanOrEqual(vp.width - 1);
+  expect(layer.height).toBeGreaterThanOrEqual(vp.height - 1);
+  expect((await canvas.boundingBox())!.width).toBeGreaterThan(Math.min(260, vp.width * 0.6));
   const where = async () => (await handle.boundingBox())!;
 
   // Drag the stats box up: grab it just inside its corner handle.
@@ -229,4 +236,16 @@ test('a workout makes story cards the person arranges, saved as 1080 × 1920 ima
   const bytes = await (await import('node:fs/promises')).readFile((await file.path())!);
   // The PNG header's width and height.
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1080, 1920]);
+
+  // Back closes the editor and stays on the workout; so does Close.
+  const here = page.url().split('#')[0];
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  expect(page.url().split('#')[0]).toBe(here);
+  await page.getByRole('button', { name: 'Workout options' }).click();
+  await page.getByRole('menuitem', { name: 'Share' }).click();
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-fullscreen-close]').click();
+  await expect(sheet).toHaveCount(0);
+  expect(page.url().split('#')[0]).toBe(here);
 });

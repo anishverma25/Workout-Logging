@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useBackToClose } from '@/lib/useBackToClose';
 import { DestructiveButton, IconButton, PrimaryButton, SecondaryButton } from './actions';
 import { isEditing, keyboardInset, viewportBaseline } from './keyboard';
 
@@ -297,5 +298,117 @@ export function ConfirmSheet({
         </div>
       </div>
     </BottomSheet>
+  );
+}
+
+/**
+ * A full-screen layer (December 2026), for work that needs the whole screen: the story card
+ * editor. Its own top bar holds Close and the title; the phone's back gesture and Escape close
+ * it too (one history entry, `#full`), and the page behind stays still. Mount its content only
+ * while open, like every sheet.
+ */
+export function FullScreenSheet({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <FullScreenLayer onClose={onClose} title={title} subtitle={subtitle}>
+      {children}
+    </FullScreenLayer>
+  );
+}
+
+function FullScreenLayer({
+  onClose,
+  title,
+  subtitle,
+  children,
+}: {
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const opener = useRef<Element | null>(null);
+  const close = useBackToClose(onClose, 'full');
+  useEffect(() => {
+    lockPageScroll();
+    return unlockPageScroll;
+  }, []);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) {
+      opener.current = document.activeElement;
+      d.showModal();
+    }
+    return () => {
+      const el = opener.current;
+      window.setTimeout(() => {
+        if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body)
+          el.focus({ preventScroll: true });
+      }, 0);
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      className="fixed inset-0 m-0 flex h-dvh max-h-none w-screen max-w-none flex-col bg-bg p-0 text-text-1 backdrop:bg-bg"
+      data-fullscreen
+    >
+      <header
+        className="chrome flex shrink-0 items-center gap-3 border-b-[0.5px] border-divider bg-bg/90 px-3 pb-2 backdrop-blur-xl"
+        style={{
+          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+        }}
+      >
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="pressable flex size-11 shrink-0 items-center justify-center rounded-full bg-fill text-text-1"
+          data-fullscreen-close
+        >
+          <X className="size-5" aria-hidden />
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <h2 id={titleId} className="type-headline truncate text-text-1">
+            {title}
+          </h2>
+          {subtitle ? <p className="type-caption truncate text-text-2">{subtitle}</p> : null}
+        </div>
+        {/* Balances the Close button so the title sits in the middle. */}
+        <span aria-hidden className="size-11 shrink-0" />
+      </header>
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        style={{
+          paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
+        }}
+        data-fullscreen-body
+      >
+        <div className="mx-auto w-full max-w-5xl pt-4">{children}</div>
+      </div>
+    </dialog>
   );
 }

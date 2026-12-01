@@ -197,6 +197,7 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-muted">Type</span>
           <SegmentedControl
+            block
             label="Exercise type"
             value={form.category}
             options={(['compound', 'isolation'] as const).map((c) => ({
@@ -225,6 +226,7 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
             <div className="mt-2 flex flex-col gap-2">
               <span className="text-sm font-medium text-muted">Load you enter</span>
               <SegmentedControl
+                block
                 label="Load you enter"
                 value={form.loadMode}
                 options={(['total', 'per_hand'] as const).map((m) => ({

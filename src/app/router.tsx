@@ -180,6 +180,10 @@ export const router = createBrowserRouter([
             lazy: page(() => import('@/features/profile/ProfilePage'), 'ProfilePage'),
           },
           {
+            path: 'profile/edit',
+            lazy: page(() => import('@/features/profile/EditProfilePage'), 'EditProfilePage'),
+          },
+          {
             path: 'settings',
             lazy: page(() => import('@/features/settings/SettingsPage'), 'SettingsPage'),
           },

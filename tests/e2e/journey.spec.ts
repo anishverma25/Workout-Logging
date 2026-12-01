@@ -1,3 +1,4 @@
+import { emailStep } from './session';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -64,6 +65,7 @@ test('a new person’s first week, end to end', async ({ page, context }) => {
       }),
     ).toBeVisible();
     await page.goto('/sign-up?next=/');
+    await emailStep(page);
     await page.getByRole('textbox', { name: 'Email' }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -225,6 +227,7 @@ test('a new person’s first week, end to end', async ({ page, context }) => {
     await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByText(/^Signed out/)).toBeVisible();
     await page.goto('/sign-in');
+    await emailStep(page);
     await page.getByRole('textbox', { name: 'Email' }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();

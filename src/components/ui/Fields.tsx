@@ -88,9 +88,14 @@ interface ChipsProps<T extends string> {
   /** Show an "All" chip that clears the selection. */
   allLabel?: string;
   className?: string;
+  /**
+   * `wrap` (default, forms and sheets): chips flow onto more lines, so none is ever cut at an
+   * edge. `scroll` (filter rows on a page): one line that scrolls, fading at the edges.
+   */
+  layout?: 'wrap' | 'scroll';
 }
 
-/** Single-select filter chips in a horizontally scrolling row. */
+/** Single-select chips. */
 export function Chips<T extends string>({
   label,
   options,
@@ -98,6 +103,7 @@ export function Chips<T extends string>({
   onChange,
   allLabel,
   className,
+  layout = 'wrap',
 }: ChipsProps<T>) {
   const chip = (selected: boolean) =>
     cn(
@@ -109,9 +115,12 @@ export function Chips<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        '-mx-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0',
+        layout === 'scroll'
+          ? 'chip-scroll -mx-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0'
+          : 'flex flex-wrap gap-2',
         className,
       )}
+      data-chips={layout}
     >
       {allLabel ? (
         <button

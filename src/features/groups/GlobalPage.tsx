@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { VerifiedBadge } from '@/features/community/VerifiedBadge';
 import { ChevronDown, Dumbbell, Globe2 } from 'lucide-react';
 import { useSyncStatus } from '@/app/account';
 import {
@@ -471,6 +472,9 @@ function Podium({ rows, onPick }: { rows: GlobalRow[]; onPick: (r: GlobalRow) =>
                 )}
               >
                 {r.name}
+                {r.verified ? (
+                  <VerifiedBadge size={14} interactive={false} className="ml-1 align-[-2px]" />
+                ) : null}
               </span>
               {r.pro || r.me ? (
                 <span className="flex items-center gap-1">
@@ -529,6 +533,9 @@ function GlobalRowView({
         <span className="min-w-0 flex-1">
           <span className="type-headline block truncate text-text-1">
             {r.name}
+            {r.verified ? (
+              <VerifiedBadge size={15} interactive={false} className="ml-1 align-[-2px]" />
+            ) : null}
             {r.pro ? <ProTag /> : null}
             {r.me ? <span className="type-subhead ml-1.5 text-text-2">You</span> : null}
           </span>

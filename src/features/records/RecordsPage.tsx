@@ -114,6 +114,7 @@ export function RecordsPage() {
             <div className="mb-3 flex flex-col gap-3">
               <SearchField value={query} onChange={setQuery} label="Search your exercises" />
               <Chips
+                layout="scroll"
                 label="Muscle group"
                 allLabel="All muscles"
                 options={MUSCLE_GROUPS.filter((m) =>

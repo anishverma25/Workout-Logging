@@ -1,7 +1,7 @@
 import { streakTargetOf } from '@/domain/analytics/week';
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Share } from 'lucide-react';
-import { BottomSheet, ChipGroup, PrimaryButton, SecondaryButton } from '@/components/kit';
+import { FullScreenSheet, ChipGroup, PrimaryButton, SecondaryButton } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
 import { usePreferences, useTrainingData } from '@/data/hooks';
 import { badgesEarnedIn, computeBadges } from '@/domain/achievements/badges';
@@ -46,15 +46,14 @@ export function ShareSheet({
   onClose: () => void;
 }) {
   return (
-    <BottomSheet
+    <FullScreenSheet
       open={open}
       onClose={onClose}
       title="Share to your story"
       subtitle="Instagram story or WhatsApp status"
-      tall
     >
       {open ? <ShareForm workoutId={workoutId} badgeId={badgeId} /> : null}
-    </BottomSheet>
+    </FullScreenSheet>
   );
 }
 
@@ -205,11 +204,11 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
   }
 
   return (
-    <div className="flex flex-col gap-4 pt-1">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 pt-1">
       {chips}
       <div className="flex justify-center">
         <div
-          className="relative aspect-[9/16] w-[min(15rem,60vw)] overflow-hidden rounded-nested bg-surface-2 supports-[height:1dvh]:max-h-[52dvh]"
+          className="relative aspect-[9/16] w-[min(22rem,84vw)] overflow-hidden rounded-nested bg-surface-2 supports-[height:1dvh]:max-w-[calc(62dvh*9/16)] lg:w-[min(26rem,100%)] lg:supports-[height:1dvh]:max-w-[calc(76dvh*9/16)]"
           aria-live="polite"
         >
           {ready ? (

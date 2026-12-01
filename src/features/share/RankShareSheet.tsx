@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BottomSheet, InlineNotice, Spinner } from '@/components/kit';
+import { FullScreenSheet, InlineNotice, Spinner } from '@/components/kit';
 import { useProfile } from '@/data/hooks';
 import type { StoryContent } from '@/domain/share/story';
 import { StoryEditor } from './story/StoryEditor';
@@ -21,15 +21,14 @@ export function RankShareSheet({
   fileTag: string;
 }) {
   return (
-    <BottomSheet
+    <FullScreenSheet
       open={open}
       onClose={onClose}
       title="Share your rank"
       subtitle="Instagram story or WhatsApp status"
-      tall
     >
       {open ? <RankShare load={load} fileTag={fileTag} /> : null}
-    </BottomSheet>
+    </FullScreenSheet>
   );
 }
 

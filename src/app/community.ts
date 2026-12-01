@@ -40,6 +40,8 @@ export interface BoardRow {
   progressPoints: number;
   /** A paying member: shown with a crown. */
   pro: boolean;
+  /** Macrotrophy Verified, granted by the owner's SQL (migration 0042; false before). */
+  verified: boolean;
   hasProteinTarget: boolean;
   /** Pro only: the totals behind the extra boards. */
   activeDays: number | null;
@@ -104,6 +106,7 @@ function parseRow(v: Record<string, unknown>): BoardRow {
     consistencyWeeks: num(v.consistency_weeks) ?? 0,
     progressPoints: num(v.progress_points) ?? 0,
     pro: v.pro === true,
+    verified: v.verified === true,
     hasProteinTarget: v.has_protein_target === true,
     activeDays: num(v.active_days),
     volumeKg: num(v.volume_kg),
@@ -439,6 +442,8 @@ export interface GlobalRow {
   consistencyWeeks: number;
   progressPoints: number;
   pro: boolean;
+  /** Macrotrophy Verified (migration 0042; never with initials; false before). */
+  verified: boolean;
 }
 
 export interface GlobalBoard {
@@ -481,6 +486,7 @@ function parseGlobalRow(v: Record<string, unknown>): GlobalRow {
     consistencyWeeks: num(v.consistency_weeks) ?? 0,
     progressPoints: num(v.progress_points) ?? 0,
     pro: v.pro === true,
+    verified: v.verified === true,
   };
 }
 

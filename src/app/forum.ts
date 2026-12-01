@@ -54,8 +54,13 @@ export interface ProgressCard {
   label: string;
 }
 
+/** A post's font (migration 0042). Unknown or missing means the app font. */
+export type PostFont = 'default' | 'serif' | 'mono' | 'bold' | 'marker';
+const POST_FONT_IDS = new Set<PostFont>(['default', 'serif', 'mono', 'bold', 'marker']);
+
 export interface Post {
   id: string;
+  font: PostFont;
   kind: PostKind;
   topic: Topic;
   title: string;
@@ -229,6 +234,7 @@ export function parsePost(v: unknown): Post {
     id: str(p.id),
     kind: p.kind === 'journey' ? 'journey' : 'question',
     topic: TOPIC_IDS.has(p.topic as Topic) ? (p.topic as Topic) : 'training',
+    font: POST_FONT_IDS.has(p.font as PostFont) ? (p.font as PostFont) : 'default',
     title: str(p.title),
     body: str(p.body),
     author: parseAuthor(p.author),
@@ -492,7 +498,14 @@ export interface NewPhoto {
   h: number;
 }
 
-export const createPost = (p: {
+export const setPostFont = (id: string, font: PostFont) =>
+  call('forum_set_post_font', { p_id: id, p_font: font }, () => true);
+
+/**
+ * Creates the post, then sets its font. The font never blocks posting: when the server does not
+ * know fonts yet (SQL not applied) or the call fails, the post stays in the app font.
+ */
+export async function createPost(p: {
   clientId: string;
   kind: PostKind;
   topic: Topic;
@@ -501,8 +514,9 @@ export const createPost = (p: {
   anonymous: boolean;
   photos: NewPhoto[];
   card: 'workouts_30' | 'workouts_90' | 'workouts_365' | 'workouts_all' | null;
-}) =>
-  call(
+  font?: PostFont;
+}): Promise<string> {
+  const id = await call(
     'forum_create_post',
     {
       p_client: p.clientId,
@@ -516,6 +530,15 @@ export const createPost = (p: {
     },
     str,
   );
+  if (p.font && p.font !== 'default') {
+    try {
+      await setPostFont(id, p.font);
+    } catch {
+      // Posted in the app font.
+    }
+  }
+  return id;
+}
 
 export const createReply = (r: {
   clientId: string;

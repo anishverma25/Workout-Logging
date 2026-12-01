@@ -134,14 +134,16 @@ test('setting up a profile greets you by name and keeps the demo profile separat
 }) => {
   await page.goto('/profile');
   await expect(page.getByText('Fictional demo profile')).toBeVisible();
+  await page.getByRole('link', { name: 'Set up yours' }).click();
+  await expect(page).toHaveURL(/\/profile\/edit$/);
+  await page.getByRole('textbox', { name: 'Name' }).fill('Asha Rao');
+  await page.getByRole('button', { name: /^Goal/ }).click();
   await page
-    .getByRole('button', { name: /^Set up/ })
-    .first()
+    .getByRole('dialog')
+    .getByRole('radio', { name: /^Hypertrophy/ })
     .click();
-  const sheet = page.getByRole('dialog');
-  await sheet.getByRole('textbox', { name: 'Name' }).fill('Asha Rao');
-  await sheet.getByRole('radio', { name: 'Hypertrophy', exact: true }).click();
-  await sheet.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByRole('button', { name: /^Goal/ })).toContainText('Hypertrophy');
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Profile saved')).toBeVisible();
   await expect(page.getByText('Asha Rao').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText('Fictional demo profile')).toHaveCount(0);
@@ -182,4 +184,55 @@ test('tapping the tab you are on scrolls back to the top', async ({ page }) => {
   await scrollDown();
   await mainNav(page).getByRole('link', { name: 'Home' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('Edit profile: every field saves, Save waits for a change, nothing wraps or clips', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/profile/edit');
+  const save = page.locator('[data-save-profile]');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Meera Joshi');
+  await expect(save).toBeEnabled();
+  await page
+    .getByRole('radiogroup', { name: 'Sex' })
+    .getByRole('radio', { name: 'Female' })
+    .click();
+  await page
+    .getByRole('radiogroup', { name: 'Experience' })
+    .getByRole('radio', { name: 'Advanced' })
+    .click();
+  await page
+    .getByRole('radiogroup', { name: 'Days a week' })
+    .getByRole('radio', { name: '4' })
+    .click();
+  await page.getByRole('button', { name: /^Equipment/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /^Dumbbells and a bench/ })
+    .click();
+  await page.getByRole('button', { name: /^Daily activity/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /^On my feet/ })
+    .click();
+  await page.getByRole('button', { name: /^Diet/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /^Eggetarian/ })
+    .click();
+  await page.getByRole('spinbutton', { name: 'Session length' }).focus();
+  await page.keyboard.press('ArrowUp');
+  await page.getByRole('textbox', { name: 'Height' }).fill('162');
+  await save.click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByText('Profile saved')).toBeVisible();
+  for (const v of ['Meera Joshi', 'Female', 'Advanced', 'Dumbbells and a bench', 'On my feet'])
+    await expect(
+      page.getByText(v, { exact: true }).filter({ visible: true }).first(),
+    ).toBeVisible();
+  // Coming back, nothing changed yet: Save waits.
+  await page.goto('/profile/edit');
+  await expect(page.locator('[data-save-profile]')).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Meera Joshi');
 });

@@ -65,7 +65,7 @@ export const TRACKING_HINTS: Record<TrackingType, string> = {
 
 export const LOAD_MODE_LABELS: Record<LoadMode, string> = {
   total: 'Total load',
-  per_hand: 'One dumbbell or side (volume counts both)',
+  per_hand: 'Per dumbbell or side',
 };
 
 export const SET_TYPE_LABELS: Record<SetType, string> = {
@@ -100,10 +100,10 @@ export function exerciseMeta(
 export const GOAL_LABEL: Record<Profile['goal'], string> = {
   hypertrophy: 'Hypertrophy',
   strength: 'Strength',
-  strength_hypertrophy: 'Strength + Hypertrophy',
-  fat_loss: 'Fat Loss',
-  recomposition: 'Body Recomposition',
-  general_fitness: 'General Fitness',
+  strength_hypertrophy: 'Strength and size',
+  fat_loss: 'Fat loss',
+  recomposition: 'Body recomposition',
+  general_fitness: 'General fitness',
 };
 
 /** The line under each goal, explaining it. */
@@ -137,6 +137,19 @@ export const ACTIVITY_LABEL: Record<DailyActivity, string> = {
   mixed: 'Some walking',
   on_feet: 'On my feet',
   physical: 'Physical work',
+};
+/** The line under each daily activity, shared by setup and Edit profile. */
+export const ACTIVITY_DETAIL: Record<DailyActivity, string> = {
+  sitting: 'Desk work or study, little walking.',
+  mixed: 'A mix of sitting and moving around.',
+  on_feet: 'Standing or walking most of the day.',
+  physical: 'Lifting, carrying or labour most of the day.',
+};
+/** The line under each equipment choice, shared by setup and Edit profile. */
+export const EQUIPMENT_DETAIL: Record<GymAccess, string> = {
+  full_gym: 'Barbells, machines, cables and dumbbells.',
+  dumbbells: 'A home setup or the free-weight corner of a gym.',
+  home: 'No weights. A pull-up bar helps if you have one.',
 };
 
 /** Session lengths offered on the wheel: 15 minutes to 3 hours, in 5 minute steps. */

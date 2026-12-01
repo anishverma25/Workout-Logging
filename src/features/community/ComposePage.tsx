@@ -9,6 +9,7 @@ import {
   TOPICS,
   type Author,
   type NewPhoto,
+  type PostFont,
   type PostKind,
   type Topic,
 } from '@/app/forum';
@@ -21,6 +22,7 @@ import { haptic } from '@/lib/haptics';
 import { WriteGate } from './gate';
 import { AuthorAvatar, AuthorName, TopicIcon } from './parts';
 import { useDockHeight } from './dock';
+import { POST_FONTS, fontFamilyCss, loadAllPostFonts, usePostFont } from './postFont';
 
 type CardChoice = 'workouts_30' | 'workouts_90' | 'workouts_365' | 'workouts_all' | null;
 
@@ -37,6 +39,7 @@ interface Draft {
   topic: Topic | null;
   anonymous: boolean;
   card: CardChoice;
+  font?: PostFont;
 }
 
 const draftKey = (kind: PostKind) => `overload.community.draft.${kind}`;
@@ -128,6 +131,11 @@ function Composer({
   );
   const [anonymous, setAnonymous] = useState(saved?.anonymous ?? false);
   const [card, setCard] = useState<CardChoice>(saved?.card ?? null);
+  const [font, setFont] = useState<PostFont>(saved?.font ?? 'default');
+  const look = usePostFont(font);
+  useEffect(() => {
+    void loadAllPostFonts();
+  }, []);
   const [showCard, setShowCard] = useState(saved?.card != null);
   const [photos, setPhotos] = useState<NewPhoto[]>([]);
   const [preparing, setPreparing] = useState(false);
@@ -140,9 +148,9 @@ function Composer({
   const max = kind === 'journey' ? LIMITS.journey : LIMITS.question;
 
   useEffect(() => {
-    const t = setTimeout(() => saveDraft(kind, { title, body, topic, anonymous, card }), 400);
+    const t = setTimeout(() => saveDraft(kind, { title, body, topic, anonymous, card, font }), 400);
     return () => clearTimeout(t);
-  }, [kind, title, body, topic, anonymous, card]);
+  }, [kind, title, body, topic, anonymous, card, font]);
 
   const titleLen = title.trim().length;
   const titleOk = titleLen >= 3 && titleLen <= LIMITS.title;
@@ -186,6 +194,7 @@ function Composer({
         anonymous,
         photos,
         card,
+        font,
       });
       haptic('success');
       saveDraft(kind, null);
@@ -284,7 +293,7 @@ function Composer({
             placeholder={
               kind === 'question' ? 'What do you want to know?' : 'Give your journey a title'
             }
-            style={{ fieldSizing: 'content' } as React.CSSProperties}
+            style={{ fieldSizing: 'content', ...look.title } as React.CSSProperties}
             className="type-title block w-full resize-none bg-transparent text-text-1 outline-none placeholder:text-text-3"
             data-title
           />
@@ -302,14 +311,51 @@ function Composer({
                 ? 'Add details (optional). What have you tried? Your training, food or numbers help people answer.'
                 : 'Tell your story. What you did, what worked, what you would do differently.'
             }
-            style={{ fieldSizing: 'content' } as React.CSSProperties}
+            style={{ fieldSizing: 'content', ...look.body } as React.CSSProperties}
             className="type-body mt-2 block min-h-32 w-full resize-none bg-transparent text-[1rem] leading-[1.5] text-text-1 outline-none placeholder:text-text-3"
             data-body
           />
         </div>
 
+        <div
+          role="radiogroup"
+          aria-label="Font"
+          className="flex gap-2 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none]"
+          data-font-picker
+        >
+          {POST_FONTS.map((f) => {
+            const on = f.id === font;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setFont(f.id)}
+                data-font-choice={f.id}
+                className={cn(
+                  'pressable flex h-14 min-w-[4.75rem] shrink-0 flex-col items-center justify-center rounded-[0.875rem] px-3 transition-colors',
+                  on ? 'bg-text-1 text-bg' : 'bg-surface-2 text-text-1',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="text-[1.25rem] leading-none"
+                  style={{
+                    fontFamily: fontFamilyCss(f.id),
+                    fontWeight: f.id === 'bold' ? 800 : f.id === 'mono' ? 700 : 400,
+                  }}
+                >
+                  Aa
+                </span>
+                <span className="type-caption mt-1 whitespace-nowrap">{f.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {photos.length ? (
-          <div className="grid grid-cols-4 gap-2 px-4 pt-1 pb-3">
+          <div className="grid grid-cols-3 gap-2.5 px-4 pt-1 pb-3">
             {photos.map((p, i) => (
               <div
                 key={i}
@@ -321,18 +367,19 @@ function Composer({
                   type="button"
                   aria-label={`Remove photo ${i + 1}`}
                   onClick={() => setPhotos((list) => list.filter((_, j) => j !== i))}
-                  className="pressable absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur"
+                  className="pressable absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur before:absolute before:-inset-1.5 before:content-['']"
+                  data-remove-photo
                 >
                   <X className="size-4" aria-hidden />
                 </button>
                 {photos.length > 1 ? (
-                  <div className="absolute inset-x-1 bottom-1 flex justify-between">
+                  <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between">
                     <button
                       type="button"
                       aria-label={`Move photo ${i + 1} earlier`}
                       disabled={i === 0}
                       onClick={() => move(i, -1)}
-                      className="pressable flex size-6 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-0"
+                      className="pressable flex size-8 items-center justify-center rounded-full bg-black/65 text-white disabled:invisible"
                     >
                       <ChevronLeft className="size-4" aria-hidden />
                     </button>
@@ -341,7 +388,7 @@ function Composer({
                       aria-label={`Move photo ${i + 1} later`}
                       disabled={i === photos.length - 1}
                       onClick={() => move(i, 1)}
-                      className="pressable flex size-6 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-0"
+                      className="pressable flex size-8 items-center justify-center rounded-full bg-black/65 text-white disabled:invisible"
                     >
                       <ChevronRight className="size-4" aria-hidden />
                     </button>

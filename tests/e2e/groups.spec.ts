@@ -269,9 +269,9 @@ test('global leaderboard: everyone by name, the username only when they turn it 
   const email = await signUpFresh(page, { tag: 'global-a' });
   const name = `Global ${Date.now().toString(36).slice(-5)}`;
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Fill in a form instead' }).click();
+  await page.getByRole('link', { name: 'Fill in a form instead' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill(name);
-  await page.getByRole('button', { name: 'Save profile' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Profile saved')).toBeVisible();
   const handle = `glob${Date.now().toString(36).slice(-6)}`;
   await pickUsername(page, handle);

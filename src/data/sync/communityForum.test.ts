@@ -113,6 +113,41 @@ describe('Community', () => {
     ).toMatch(/permission denied/);
   });
 
+  it('lets members of every age post and reply (December 2026, migration 0042)', async () => {
+    const teen = await member('young_lifter');
+    await server.asUser(teen, (tx) =>
+      tx.query(
+        `insert into public.profiles (id, display_name, goal, experience, birth_date, created_at, updated_at)
+         values ($1, 'Teen', 'strength', 'beginner', current_date - interval '15 years', now(), now())`,
+        [uuid()],
+      ),
+    );
+    expect(await owner<boolean>('public.forum_is_minor($1)', [teen])).toBe(false);
+    const postId = await post(teen, 'First squat form check');
+    expect(postId).toMatch(/[0-9a-f-]{36}/);
+    expect(await reply(teen, postId, 'Thanks, that cue helped a lot with my depth.')).toMatch(
+      /[0-9a-f-]{36}/,
+    );
+  });
+
+  it('sets a post font for its author only, from the five allowed', async () => {
+    const author = await member('font_writer');
+    const other = await member('font_reader');
+    const postId = await post(author, 'Deadlift lockout cues that work');
+    const read = async (viewer: string) =>
+      (await as<{ font: string }>(viewer, 'public.forum_post($1)', [postId])).font;
+    expect(await read(other)).toBe('default');
+    await as(author, 'public.forum_set_post_font($1, $2)', [postId, 'marker']);
+    expect(await read(other)).toBe('marker');
+    expect(await fails(as(author, 'public.forum_set_post_font($1, $2)', [postId, 'comic']))).toMatch(
+      /Community: font/,
+    );
+    expect(await fails(as(other, 'public.forum_set_post_font($1, $2)', [postId, 'serif']))).toMatch(
+      /Community: not found/,
+    );
+    expect(await read(author)).toBe('marker');
+  });
+
   it('never shows who wrote anonymous content, anywhere a member can look', async () => {
     const author = await member('secretlifter');
     const reader = await member('curiousreader');

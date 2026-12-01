@@ -1824,3 +1824,100 @@ html[data-landing] #landing {
     animation: none;
   }
 }
+
+/* A filter row that scrolls sideways fades at its edges, so a cut chip reads as "more this way"
+   (December 2026). Forms never scroll chips: they wrap (Chips layout="wrap"). */
+@media (max-width: 639px) {
+  .chip-scroll {
+    mask-image: linear-gradient(90deg, transparent 0, black 14px, black calc(100% - 28px), transparent 100%);
+  }
+}
+
+/* The welcome screen of sign up and sign in (December 2026): three real screens large behind
+   the buttons, fading into black so the text and buttons always read. */
+.auth-stage {
+  height: 70dvh;
+}
+.auth-stage .auth-phone-center {
+  --pw: min(13.5rem, 44vw);
+  top: max(2.5rem, 7dvh);
+}
+.auth-stage .auth-phone-left,
+.auth-stage .auth-phone-right {
+  --pw: min(11rem, 36vw);
+  top: calc(max(2.5rem, 7dvh) + 2.5rem);
+}
+.auth-stage .auth-phone-left {
+  --dx: calc(-50% - min(9.5rem, 30vw));
+}
+.auth-stage .auth-phone-right {
+  --dx: calc(-50% + min(9.5rem, 30vw));
+}
+.auth-backdrop-chip {
+  left: 50%;
+  top: max(1rem, 3dvh);
+  transform: translateX(-50%);
+  z-index: 4;
+  animation: none;
+}
+.auth-backdrop-shade {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 28%,
+      color-mix(in oklab, var(--bg) 70%, transparent) 46%,
+      var(--bg) 60%
+    );
+}
+@media (min-width: 64rem) {
+  .auth-stage {
+    height: 100dvh;
+  }
+  .auth-stage .auth-phone-center {
+    --pw: 17rem;
+    top: 8dvh;
+    margin-top: 0;
+  }
+  .auth-stage .auth-phone-left,
+  .auth-stage .auth-phone-right {
+    --pw: 14rem;
+    top: calc(8dvh + 3rem);
+    margin-top: 0;
+  }
+  .auth-stage .auth-phone-left {
+    --dx: calc(-50% - 16rem);
+  }
+  .auth-stage .auth-phone-right {
+    --dx: calc(-50% + 16rem);
+  }
+  .auth-backdrop-shade {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 34%,
+      color-mix(in oklab, var(--bg) 75%, transparent) 52%,
+      var(--bg) 66%
+    );
+  }
+}
+.auth-welcome-in {
+  animation: auth-welcome-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.auth-welcome-in-2 {
+  animation-delay: 80ms;
+}
+.auth-welcome-in-3 {
+  animation-delay: 160ms;
+}
+@keyframes auth-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-welcome-in {
+    animation: none;
+  }
+}

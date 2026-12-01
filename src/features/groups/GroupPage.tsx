@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { VerifiedBadge } from '@/features/community/VerifiedBadge';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ChevronDown,
@@ -627,6 +628,9 @@ function BoardRowView({
         <span className="min-w-0 flex-1">
           <span className="type-headline block truncate text-text-1">
             @{r.username}
+            {r.verified ? (
+              <VerifiedBadge size={15} interactive={false} className="ml-1 align-[-2px]" />
+            ) : null}
             {r.pro ? <ProTag /> : null}
             {r.me ? <span className="type-subhead ml-1.5 text-text-2">You</span> : null}
           </span>
