@@ -39,7 +39,7 @@ export {
   type SyncStatusTone,
 } from './feedback';
 export { KitToastProvider, useKitToast, type KitToastOptions } from './toast';
-export { BottomSheet, ConfirmSheet, Dialog, FullScreenSheet } from './overlays';
+export { BottomSheet, ConfirmSheet, Dialog, FullScreenFooter, FullScreenSheet } from './overlays';
 export {
   Metric,
   Delta,

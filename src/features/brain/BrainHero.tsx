@@ -87,14 +87,19 @@ const OUTLINE = `${hemisphere(-1)} ${hemisphere(1)}`;
 /** The stage names, by how many weeks it has read. */
 const PHASES: [number, string, string][] = [
   [1, 'Meeting you', 'Log a workout, or three days of food, and it starts reading you.'],
-  [2.5, 'Learning your routine', 'Your plan uses research defaults while it watches how you train and eat.'],
+  [
+    2.5,
+    'Learning your routine',
+    'Your plan uses research defaults while it watches how you train and eat.',
+  ],
   [4, 'Spotting your patterns', 'It is starting to see what moves your numbers and what does not.'],
   [6, 'Almost there', 'Your own responses are taking over from the research defaults.'],
 ];
 
 function useCalm() {
   const [calm, setCalm] = useState(
-    () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
@@ -190,7 +195,11 @@ export function BrainHero({
         lastSig = t;
         const live = GRAPH.links.filter((l) => l.a.i < p * 1.1 * n && l.b.i < p * 1.1 * n);
         if (live.length)
-          signals.push({ l: live[(Math.random() * live.length) | 0]!, t0: t, rev: Math.random() > 0.5 });
+          signals.push({
+            l: live[(Math.random() * live.length) | 0]!,
+            t0: t,
+            rev: Math.random() > 0.5,
+          });
       }
       let out = '';
       motes = motes.filter((m) => {
@@ -266,7 +275,12 @@ export function BrainHero({
 
   return (
     <section
-      className={cn('brain-stage relative isolate overflow-hidden rounded-panel px-4 pt-6 pb-6 text-center', full && 'is-full', flash && 'is-flash', calm && 'is-calm')}
+      className={cn(
+        'brain-stage relative isolate overflow-hidden rounded-panel px-4 pt-6 pb-6 text-center',
+        full && 'is-full',
+        flash && 'is-flash',
+        calm && 'is-calm',
+      )}
       style={{ '--k': p } as React.CSSProperties}
       aria-labelledby="brain-stage-title"
       data-brain-hero
@@ -289,7 +303,10 @@ export function BrainHero({
             />
           ))}
         </svg>
-        <div className="brain-arc absolute inset-0 rounded-full" style={{ '--deg': `${p * 360}deg` } as React.CSSProperties} />
+        <div
+          className="brain-arc absolute inset-0 rounded-full"
+          style={{ '--deg': `${p * 360}deg` } as React.CSSProperties}
+        />
         <div className="brain-shimmer absolute inset-0 rounded-full" />
         <svg viewBox="0 0 280 280" className="absolute inset-0 size-full overflow-visible">
           {p > 0 && p < 1 ? (
@@ -302,7 +319,13 @@ export function BrainHero({
         </svg>
         <div className="absolute inset-[17%] grid place-items-center">
           <svg viewBox="-34 -34 68 68" className="size-full overflow-visible">
-            <path d={OUTLINE} className="brain-outline" strokeWidth="0.9" strokeLinejoin="round" style={{ opacity: 0.22 + 0.55 * p }} />
+            <path
+              d={OUTLINE}
+              className="brain-outline"
+              strokeWidth="0.9"
+              strokeLinejoin="round"
+              style={{ opacity: 0.22 + 0.55 * p }}
+            />
             {GRAPH.links.map((l, i) => (
               <line
                 key={i}
@@ -335,7 +358,9 @@ export function BrainHero({
       </div>
 
       <p className="type-caption tabular mt-4 font-semibold text-lime" data-brain-kicker>
-        {learning.learned ? `${learning.read} weeks read` : `Week ${learning.week} of ${LEARNING_WEEKS}`}
+        {learning.learned
+          ? `${learning.read} weeks read`
+          : `Week ${learning.week} of ${LEARNING_WEEKS}`}
       </p>
       <h2
         id="brain-stage-title"

@@ -15,6 +15,7 @@ import {
   ChipGroup,
   PrimaryButton,
   SecondaryButton,
+  FullScreenFooter,
   SegmentedControl,
   Switch,
 } from '@/components/kit';
@@ -39,10 +40,14 @@ import { cn } from '@/lib/cn';
 
 /** Designs that need Pro to save or share: LED scoreboard, die-cut sticker, caption note, rings. */
 const PRO_DESIGNS = new Set<DesignId>(['C', 'E', 'F', 'G']);
+type Target = 'stats' | 'map';
 import { css, FONT_CHOICES, loadFamilies, type FontId } from './fonts';
+import { buildMapArt, type MapArt } from './mapArt';
+import type { BodyArea } from '@/domain/analytics/bodyMap';
 import {
   ACCENTS,
   DESIGNS,
+  showsMap,
   familiesFor,
   renderStory,
   type Background,
@@ -174,11 +179,14 @@ export function StoryEditor({
   content,
   name,
   fileName,
+  map = null,
 }: {
   content: StoryContent;
   /** First name for the date line; null hides the switch. */
   name: string | null;
   fileName: string;
+  /** The workout's sets per muscle, for the muscle map box (workout cards only). */
+  map?: { sets: Map<BodyArea, number>; sex: 'male' | 'female' } | null;
 }) {
   const toast = useToast();
   const [style, setStyleState] = useState<StoryStyle>(() => loadStyle());
@@ -193,6 +201,21 @@ export function StoryEditor({
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
+  const mapHandleRef = useRef<HTMLDivElement>(null);
+  const [art, setArt] = useState<MapArt | null>(null);
+  const mapOn = !!art && showsMap(style);
+  // The map is drawn once per workout from the body images (bundled, so it works offline).
+  useEffect(() => {
+    if (!map) return;
+    let live = true;
+    buildMapArt(map.sets, map.sex).then(
+      (a) => live && setArt(a),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [map]);
   const last = useRef<RenderResult | null>(null);
   const frame = useRef(0);
   const styleRef = useRef(style);
@@ -208,7 +231,8 @@ export function StoryEditor({
     });
   }, []);
   const setPlacement = useCallback(
-    (p: BoxPlacement) => setStyle((s) => ({ ...s, placement: p })),
+    (p: BoxPlacement, target: Target = 'stats') =>
+      setStyle((s) => (target === 'map' ? { ...s, mapPlacement: p } : { ...s, placement: p })),
     [setStyle],
   );
 
@@ -230,18 +254,23 @@ export function StoryEditor({
     if (!canvas || !ctx) return;
     last.current = renderStory(
       ctx,
-      { content, style: styleRef.current, photo, name },
+      { content, style: styleRef.current, photo, name, map: art },
       { editing: true, guides },
     );
-    // The round resize handle follows the box's corner.
-    const handle = handleRef.current;
+    // The round resize handles follow their box's corner.
     const rect = canvas.getBoundingClientRect();
+    const k = rect.width / CARD_W;
+    const handle = handleRef.current;
     if (handle && rect.width) {
-      const k = rect.width / CARD_W;
       const pt = handlePoint(last.current.geometry, styleRef.current.placement.tilt);
       handle.style.transform = `translate(${pt.x * k}px, ${pt.y * k}px) translate(-50%, -50%)`;
     }
-  }, [content, photo, name, guides]);
+    const mh = mapHandleRef.current;
+    if (mh && rect.width && last.current.map) {
+      const pt = handlePoint(last.current.map.geometry, styleRef.current.mapPlacement.tilt);
+      mh.style.transform = `translate(${pt.x * k}px, ${pt.y * k}px) translate(-50%, -50%)`;
+    }
+  }, [content, photo, name, guides, art]);
 
   useLayoutEffect(() => {
     cancelAnimationFrame(frame.current);
@@ -260,9 +289,9 @@ export function StoryEditor({
   // Dragging, the corner handle and pinching, in card pixels.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<
-    | { kind: 'move'; x: number; y: number; from: BoxPlacement }
-    | { kind: 'resize'; ox: number; oy: number; d: number; from: BoxPlacement }
-    | { kind: 'pinch'; d: number; from: BoxPlacement }
+    | { kind: 'move'; x: number; y: number; from: BoxPlacement; target: Target }
+    | { kind: 'resize'; ox: number; oy: number; d: number; from: BoxPlacement; target: Target }
+    | { kind: 'pinch'; d: number; from: BoxPlacement; target: Target }
     | null
   >(null);
 
@@ -271,35 +300,62 @@ export function StoryEditor({
     const k = CARD_W / rect.width;
     return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k };
   };
-  const natural = () => ({ w0: last.current?.w0 ?? 1, h0: last.current?.h0 ?? 1 });
+  const boxOf = (target: Target) =>
+    target === 'map' && last.current?.map ? last.current.map : last.current;
+  const natural = (target: Target = 'stats') => ({
+    w0: boxOf(target)?.w0 ?? 1,
+    h0: boxOf(target)?.h0 ?? 1,
+  });
+  const placementOf = (target: Target) =>
+    target === 'map' ? styleRef.current.mapPlacement : styleRef.current.placement;
 
-  function onDown(e: PointerEvent<HTMLElement>, onHandle: boolean) {
+  function onDown(e: PointerEvent<HTMLElement>, handle: Target | null) {
     const r = last.current;
     if (!r) return;
     const pt = toCard(e);
-    const from = styleRef.current.placement;
-    if (!onHandle && pointers.current.size === 0 && !hitsBox(r.geometry, from.tilt, pt.x, pt.y, 24))
-      return;
+    // The stats sit above the map, so they are picked first; a second finger pinches whatever
+    // the first one holds.
+    let target: Target = handle ?? gesture.current?.target ?? 'stats';
+    if (!handle && pointers.current.size === 0) {
+      if (hitsBox(r.geometry, styleRef.current.placement.tilt, pt.x, pt.y, 24)) target = 'stats';
+      else if (r.map && hitsBox(r.map.geometry, styleRef.current.mapPlacement.tilt, pt.x, pt.y, 24))
+        target = 'map';
+      else return;
+    }
+    const box = boxOf(target)!;
+    const from = placementOf(target);
     e.currentTarget.setPointerCapture(e.pointerId);
     e.preventDefault();
     pointers.current.set(e.pointerId, pt);
     if (pointers.current.size >= 2) {
       const [a, b] = [...pointers.current.values()];
-      gesture.current = { kind: 'pinch', d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1, from };
+      gesture.current = {
+        kind: 'pinch',
+        d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1,
+        from,
+        target,
+      };
       return;
     }
-    if (onHandle) {
+    if (handle) {
       // The handle resizes from the opposite (top-left) corner, which stays put.
-      const g = boxGeometry(from, r.w0, r.h0);
+      const g = boxGeometry(from, box.w0, box.h0);
       const a = (from.tilt * Math.PI) / 180;
       const cx = g.left + g.w / 2;
       const cy = g.top + g.h / 2;
       const ox = cx - (g.w / 2) * Math.cos(a) + (g.h / 2) * Math.sin(a);
       const oy = cy - (g.w / 2) * Math.sin(a) - (g.h / 2) * Math.cos(a);
-      gesture.current = { kind: 'resize', ox, oy, d: Math.hypot(pt.x - ox, pt.y - oy) || 1, from };
+      gesture.current = {
+        kind: 'resize',
+        ox,
+        oy,
+        d: Math.hypot(pt.x - ox, pt.y - oy) || 1,
+        from,
+        target,
+      };
       return;
     }
-    gesture.current = { kind: 'move', x: pt.x, y: pt.y, from };
+    gesture.current = { kind: 'move', x: pt.x, y: pt.y, from, target };
   }
 
   function onMove(e: PointerEvent<HTMLElement>) {
@@ -308,16 +364,16 @@ export function StoryEditor({
     pointers.current.set(e.pointerId, pt);
     const g = gesture.current;
     if (!g) return;
-    const { w0, h0 } = natural();
+    const { w0, h0 } = natural(g.target);
     if (g.kind === 'pinch' && pointers.current.size >= 2) {
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-      setPlacement(resizeBox(g.from, (g.from.size * d) / g.d, 'centre', w0, h0));
+      setPlacement(resizeBox(g.from, (g.from.size * d) / g.d, 'centre', w0, h0), g.target);
     } else if (g.kind === 'resize') {
       const d = Math.hypot(pt.x - g.ox, pt.y - g.oy);
-      setPlacement(resizeBox(g.from, (g.from.size * d) / g.d, 'corner', w0, h0));
+      setPlacement(resizeBox(g.from, (g.from.size * d) / g.d, 'corner', w0, h0), g.target);
     } else if (g.kind === 'move') {
-      setPlacement(moveBox(g.from, pt.x - g.x, pt.y - g.y, w0, h0));
+      setPlacement(moveBox(g.from, pt.x - g.x, pt.y - g.y, w0, h0), g.target);
     }
   }
 
@@ -326,7 +382,8 @@ export function StoryEditor({
     if (pointers.current.size === 0) gesture.current = null;
     else if (pointers.current.size === 1 && gesture.current?.kind === 'pinch') {
       const [p] = [...pointers.current.values()];
-      gesture.current = { kind: 'move', x: p!.x, y: p!.y, from: styleRef.current.placement };
+      const target = gesture.current.target;
+      gesture.current = { kind: 'move', x: p!.x, y: p!.y, from: placementOf(target), target };
     }
   }
 
@@ -360,7 +417,7 @@ export function StoryEditor({
     canvas.height = CARD_H;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    renderStory(ctx, { content, style, photo, name }, {});
+    renderStory(ctx, { content, style, photo, name, map: art }, {});
     return new Promise((r) => canvas.toBlob(r, 'image/png'));
   }
 
@@ -438,7 +495,7 @@ export function StoryEditor({
               aria-label={`Your ${content.title} story card. Drag the stats to move them; arrow keys move, plus and minus resize.`}
               data-story-canvas
               className="block aspect-[9/16] w-full touch-none rounded-nested bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-lime"
-              onPointerDown={(e) => onDown(e, false)}
+              onPointerDown={(e) => onDown(e, null)}
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
@@ -449,7 +506,7 @@ export function StoryEditor({
               role="presentation"
               data-story-handle
               title="Drag to resize"
-              onPointerDown={(e) => onDown(e, true)}
+              onPointerDown={(e) => onDown(e, 'stats')}
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
@@ -466,10 +523,36 @@ export function StoryEditor({
                 />
               </svg>
             </div>
+            {mapOn ? (
+              <div
+                ref={mapHandleRef}
+                role="presentation"
+                data-story-map-handle
+                title="Drag to resize the muscle map"
+                onPointerDown={(e) => onDown(e, 'map')}
+                onPointerMove={onMove}
+                onPointerUp={onUp}
+                onPointerCancel={onUp}
+                className="absolute top-0 left-0 grid size-8 touch-none place-items-center rounded-full bg-[var(--heat-3)] text-text-1 shadow-lg"
+              >
+                <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+                  <path
+                    d="M3 13 L13 3 M8 3 H13 V8 M3 8 V13 H8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            ) : null}
           </div>
         </div>
         <p className="type-meta text-center text-text-2">
-          Drag the stats anywhere. Pull the round handle or pinch to resize.
+          {mapOn
+            ? 'Drag the stats or the muscle map anywhere. Pull a round handle or pinch to resize each.'
+            : 'Drag the stats anywhere. Pull the round handle or pinch to resize.'}
         </p>
       </div>
 
@@ -481,12 +564,22 @@ export function StoryEditor({
             scroll
             value={style.design}
             onChange={(v: DesignId) => setStyle((s) => ({ ...s, design: v }))}
-            options={DESIGNS.map((d) => ({
+            options={DESIGNS.filter((d) => d.id !== 'H' || map).map((d) => ({
               value: d.id,
               label: !proDesigns && PRO_DESIGNS.has(d.id) ? `${d.name} · Pro` : d.name,
             }))}
           />
         </section>
+
+        {map && style.design !== 'H' ? (
+          <section>
+            <Toggle
+              label="Add the muscle map"
+              checked={style.map}
+              onChange={(v) => setStyle((s) => ({ ...s, map: v }))}
+            />
+          </section>
+        ) : null}
 
         <section>
           <Label>Background</Label>
@@ -649,12 +742,12 @@ export function StoryEditor({
               <div className="flex flex-wrap gap-2">
                 {(
                   [
-                    ['Left', 'x', 0.05],
+                    ['Left', 'x', 0],
                     ['Centre', 'x', 0.5],
-                    ['Right', 'x', 0.95],
-                    ['Top', 'y', 0.08],
+                    ['Right', 'x', 1],
+                    ['Top', 'y', 0],
                     ['Middle', 'y', 0.5],
-                    ['Bottom', 'y', 0.84],
+                    ['Bottom', 'y', 1],
                   ] as const
                 ).map(([label, axis, v]) => (
                   <Chip
@@ -734,49 +827,60 @@ export function StoryEditor({
           </div>
         ) : null}
 
-        <div
-          className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t-[0.5px] border-divider bg-bg/90 px-4 pt-3 pb-1 backdrop-blur-xl lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none"
-          data-story-actions
-        >
-          {designLocked ? (
-            <div className="flex flex-col gap-2" data-design-locked>
-              <ButtonLink to="/pro" size="lg" block>
-                <Crown className="size-4" aria-hidden /> Unlock this design with Pro
-              </ButtonLink>
-              <SecondaryButton
-                block
-                onClick={() => setStyle((s) => ({ ...s, design: DESIGNS[0]!.id }))}
-              >
-                Use a free design
-              </SecondaryButton>
-            </div>
-          ) : null}
-          {!designLocked && canShare ? (
-            <PrimaryButton
-              block
-              icon={<Share aria-hidden />}
-              loading={busy}
-              onClick={() => void share()}
-            >
-              Share
-            </PrimaryButton>
-          ) : null}
-          {!designLocked ? (
-            <SecondaryButton
-              block
-              icon={<Download aria-hidden />}
-              disabled={busy}
-              onClick={() => void save()}
-            >
-              Save image
-            </SecondaryButton>
-          ) : null}
-          <p className="type-meta text-center text-text-2">
-            {canShare
-              ? 'Pick Instagram and then Story, or WhatsApp and then My status.'
-              : 'Save it, then add it to your Instagram story or WhatsApp status from your photos.'}
-          </p>
-        </div>
+        <FullScreenFooter>
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 pt-3" data-story-actions>
+            {designLocked ? (
+              <div className="flex flex-col gap-2 sm:flex-row" data-design-locked>
+                <ButtonLink to="/pro" size="lg" block>
+                  <Crown className="size-4" aria-hidden /> Unlock this design with Pro
+                </ButtonLink>
+                <SecondaryButton
+                  block
+                  onClick={() => setStyle((s) => ({ ...s, design: DESIGNS[0]!.id }))}
+                >
+                  Use a free design
+                </SecondaryButton>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                {canShare ? (
+                  <PrimaryButton
+                    block
+                    icon={<Share aria-hidden />}
+                    loading={busy}
+                    onClick={() => void share()}
+                  >
+                    Share
+                  </PrimaryButton>
+                ) : null}
+                {canShare ? (
+                  <SecondaryButton
+                    block
+                    icon={<Download aria-hidden />}
+                    disabled={busy}
+                    onClick={() => void save()}
+                  >
+                    Save
+                  </SecondaryButton>
+                ) : (
+                  <PrimaryButton
+                    block
+                    icon={<Download aria-hidden />}
+                    loading={busy}
+                    onClick={() => void save()}
+                  >
+                    Save image
+                  </PrimaryButton>
+                )}
+              </div>
+            )}
+            <p className="type-caption text-center text-text-2">
+              {canShare
+                ? 'Pick Instagram, then Story. Or WhatsApp, then My status.'
+                : 'Save it, then post it to your Instagram story or WhatsApp status from your photos.'}
+            </p>
+          </div>
+        </FullScreenFooter>
       </div>
     </div>
   );

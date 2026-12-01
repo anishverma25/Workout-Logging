@@ -20,11 +20,11 @@ type Side = 'front' | 'back';
 
 /** Loads both images of a figure; `failed` if either cannot be shown. */
 function useImages(urls: string[]) {
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  // The result is stored with the images it belongs to, so new images read as loading at once.
+  const [done, setDone] = useState<{ key: string; ok: boolean } | null>(null);
   const key = urls.join('|');
   useEffect(() => {
     let live = true;
-    setState('loading');
     Promise.all(
       key.split('|').map(
         (src) =>
@@ -36,14 +36,15 @@ function useImages(urls: string[]) {
           }),
       ),
     ).then(
-      () => live && setState('ready'),
-      () => live && setState('failed'),
+      () => live && setDone({ key, ok: true }),
+      () => live && setDone({ key, ok: false }),
     );
     return () => {
       live = false;
     };
   }, [key]);
-  return state;
+  if (!done || done.key !== key) return 'loading' as const;
+  return done.ok ? ('ready' as const) : ('failed' as const);
 }
 
 /**

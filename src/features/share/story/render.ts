@@ -1,8 +1,10 @@
 import { MARK_LIME, MARK_WHITE } from '@/app/brandPaths';
+import type { MapArt } from './mapArt';
 import {
   boxGeometry,
   CARD_H,
   CARD_W,
+  DEFAULT_PLACEMENT,
   SAFE_BOTTOM,
   SAFE_TOP,
   type BoxGeometry,
@@ -22,7 +24,7 @@ import { css, type Family, type FontId } from './fonts';
 
 export const U = CARD_W / 100;
 
-export type DesignId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+export type DesignId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 export type Background = 'photo' | 'bg1' | 'bg2' | 'bg3' | 'bg4';
 export type Ink = 'white' | 'black';
 
@@ -34,6 +36,7 @@ export const DESIGNS: { id: DesignId; name: string; width: number; font: FontId 
   { id: 'E', name: 'Die-cut sticker', width: 52, font: 'syne' },
   { id: 'F', name: 'Caption note', width: 62, font: 'serif' },
   { id: 'G', name: 'Rings widget', width: 54, font: 'bric' },
+  { id: 'H', name: 'Muscle map', width: 46, font: 'bric' },
 ];
 
 export const ACCENTS = [
@@ -61,7 +64,13 @@ export interface StoryStyle {
   brandSize: 's' | 'm' | 'l';
   background: Background;
   placement: BoxPlacement;
+  /** The workout's muscle map as its own box (December 2026); always on in the Muscle map design. */
+  map: boolean;
+  mapPlacement: BoxPlacement;
 }
+
+/** Where the muscle map starts: centred, in the upper half, clear of Instagram's top bar. */
+export const DEFAULT_MAP_PLACEMENT: BoxPlacement = { px: 0.5, py: 0.16, size: 100, tilt: 0 };
 
 export const DEFAULT_STYLE: StoryStyle = {
   design: 'A',
@@ -75,8 +84,13 @@ export const DEFAULT_STYLE: StoryStyle = {
   brand: 'top',
   brandSize: 'm',
   background: 'bg1',
-  placement: { px: 0.05, py: 0.84, size: 100, tilt: 0 },
+  placement: DEFAULT_PLACEMENT,
+  map: false,
+  mapPlacement: DEFAULT_MAP_PLACEMENT,
 };
+
+/** Whether this card shows the muscle map box. */
+export const showsMap = (style: StoryStyle) => style.design === 'H' || style.map;
 
 export const BRAND_SIZE = { s: 3.6, m: 4.8, l: 6.2 } as const;
 
@@ -177,7 +191,8 @@ class Pen {
 
   /** Breaks `s` into lines no wider than `width`. */
   wrap(s: string, width: number, o: Pick<TextOpts, 'size' | 'weight' | 'family' | 'italic'>) {
-    const words = s.split(/\s+/).filter(Boolean);
+    // Only ordinary spaces break a line: a no-break space keeps a tag or a number with its unit.
+    const words = s.split(/[ \t\n\r]+/).filter(Boolean);
     const lines: string[] = [];
     let line = '';
     for (const word of words) {
@@ -244,6 +259,53 @@ class Pen {
 
 /** Baseline offset from a line's top for a font size at a line height. */
 const baseline = (size: number, lh: number) => size * ((lh - 1) / 2 + 0.8);
+
+/**
+ * The title and subtitle line of a card. They share one line when both fit (the subtitle after
+ * the title, or against the right edge); otherwise the subtitle moves to a line of its own, so
+ * neither is cut short. Only a part wider than the whole box alone gets an ellipsis. Returns the
+ * height used.
+ */
+function headRow(
+  p: Pen,
+  title: string,
+  sub: string,
+  x: number,
+  y: number,
+  width: number,
+  lh: number,
+  t: TextOpts,
+  s: TextOpts,
+  gap: number,
+  inline = false,
+): number {
+  const tw = p.width(title, t);
+  const sw = p.width(sub, s);
+  if (tw + gap + sw <= width) {
+    const drawn = p.text(title, x, y + baseline(t.size, lh), t);
+    if (inline) p.text(sub, x + drawn + gap, y + baseline(s.size, lh), { ...s, align: 'left' });
+    else p.text(sub, x + width, y + baseline(s.size, lh), { ...s, align: 'right' });
+    return t.size * lh;
+  }
+  p.text(fitTitle(p, title, width, t), x, y + baseline(t.size, lh), t);
+  const y2 = y + t.size * lh;
+  p.text(fitTitle(p, sub, width, s), x, y2 + baseline(s.size, lh), { ...s, align: 'left' });
+  return t.size * lh + s.size * lh;
+}
+
+/** The title shortened with an ellipsis so it and its ellipsis fit in `room` pixels. */
+function fitTitle(
+  p: Pen,
+  title: string,
+  room: number,
+  o: Pick<TextOpts, 'size' | 'weight' | 'family'>,
+): string {
+  const fits = (t: string) => p.width(t, o) <= room;
+  if (fits(title)) return title;
+  let t = title;
+  while (t.length > 1 && !fits(`${t.trimEnd()}…`)) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
+}
 
 /** A number with its smaller unit after it; returns the total width. */
 function valueUnit(
@@ -336,7 +398,8 @@ function s3(
     color: string;
   },
 ) {
-  const cols = 3;
+  // Two stats share the row in two columns, so a wide font never shrinks them.
+  const cols = Math.min(3, Math.max(2, stats.length));
   const gap = 2 * U;
   const cw = (width - gap * (cols - 1)) / cols;
   stats.slice(0, 3).forEach((s, i) => {
@@ -345,7 +408,9 @@ function s3(
     // A long value shrinks to fit its column.
     const vw =
       p.width(s.v, vo) + (s.u ? p.width(s.u, { ...vo, size: o.vSize * o.unitScale }) + 0.5 * U : 0);
-    const k = vw > cw ? cw / vw : 1;
+    // Room to breathe before the next column, so a bold unit never runs into the next value.
+    const room = i < cols - 1 ? cw - 1.5 * U : cw;
+    const k = vw > room ? room / vw : 1;
     valueUnit(
       p,
       s,
@@ -527,6 +592,63 @@ function bigNumber(
 }
 
 const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
+  // H. Muscle map: the stats that go under a body map, centred and stacked, with a hairline
+  // between them. The map itself is its own box (renderMapBox), so each moves on its own.
+  H(a) {
+    const { p, c, w } = a;
+    const t = p.theme;
+    const fam = p.main;
+    let y = 0;
+    const ts = 3.2 * U;
+    let title = c.title;
+    while (title.length > 3 && p.width(title, { size: ts, weight: 600, family: fam }) > w)
+      title = title.slice(0, -2);
+    if (title !== c.title) title = `${title.trimEnd()}…`;
+    p.text(title, w / 2, y + baseline(ts, 1.4), {
+      size: ts,
+      weight: 600,
+      family: fam,
+      color: t.accent,
+      align: 'center',
+    });
+    y += ts * 1.4 + 2.4 * U;
+    const rows: StoryStat[] = [
+      c.big,
+      ...c.stats.filter((s) => s.l === 'Time' || s.l === 'Sets'),
+    ].slice(0, 3);
+    rows.forEach((st, i) => {
+      if (i) {
+        p.line(w * 0.3, y, w * 0.7, y, rgba(t.wr, 0.28), 2);
+        y += 2.6 * U;
+      }
+      const ls = 2.6 * U;
+      p.text(st.l, w / 2, y + baseline(ls, 1.3), {
+        size: ls,
+        weight: 500,
+        family: 'tight',
+        color: t.tx,
+        alpha: 0.78,
+        align: 'center',
+      });
+      y += ls * 1.3 + 0.4 * U;
+      const vs = (i === 0 ? 8.6 : 6.4) * U;
+      const vw = p.width(st.v, { size: vs, weight: 800, family: fam });
+      const us = vs * 0.42;
+      const uw = st.u ? p.width(` ${st.u}`, { size: us, weight: 600, family: fam }) : 0;
+      const x0 = (w - vw - uw) / 2;
+      p.text(st.v, x0, y + vs * 0.82, { size: vs, weight: 800, family: fam, color: t.tx });
+      if (st.u)
+        p.text(` ${st.u}`, x0 + vw, y + vs * 0.82, {
+          size: us,
+          weight: 600,
+          family: fam,
+          color: t.accent,
+        });
+      y += vs + 2.4 * U;
+    });
+    return y - 2.4 * U;
+  },
+
   // A. Sticker stats: no panel, Strava style.
   A(a) {
     const { p, c, w } = a;
@@ -534,29 +656,21 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     const fam = p.main;
     let y = 0;
     const ts = 3.5 * U;
-    // C2: a long workout name is shortened, like the other designs, so the sub stays on the card.
-    const subW = p.width(c.sub, { size: ts, family: fam });
-    let title = c.title;
-    while (
-      title.length > 3 &&
-      p.width(title, { size: ts, weight: 600, family: fam }) > w - subW - 1.6 * U
-    )
-      title = title.slice(0, -2);
-    if (title !== c.title) title = `${title.trimEnd()}…`;
-    const tw = p.text(title, 0, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 600,
-      family: fam,
-      color: t.accent,
-    });
-    p.text(c.sub, tw + 1.6 * U, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 400,
-      family: fam,
-      color: t.tx,
-      alpha: 0.75,
-    });
-    y += ts * 1.45 + 1 * U;
+    // C2: a long name moves the sub to its own line, so both stay whole on the card.
+    y += headRow(
+      p,
+      c.title,
+      c.sub,
+      0,
+      y,
+      w,
+      1.45,
+      { size: ts, weight: 600, family: fam, color: t.accent },
+      { size: ts, weight: 400, family: fam, color: t.tx, alpha: 0.75 },
+      1.6 * U,
+      true,
+    );
+    y += 1 * U;
     const size = bigNumber(a, y, w - 2 * U, 12.5, {
       weight: 800,
       color: t.tx,
@@ -615,28 +729,19 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     let y = pad;
     const gap = 2.6 * U;
     const hs = 2.7 * U;
-    const subW = p.width(c.sub, { size: hs, family: fam });
-    let title = c.title;
-    while (
-      title.length > 3 &&
-      p.width(title, { size: hs, weight: 700, family: fam }) > inner - subW - 2 * U
-    )
-      title = title.slice(0, -2);
-    if (title !== c.title) title = `${title.trimEnd()}…`;
-    p.text(title, pad, y + baseline(hs, 1.45), {
-      size: hs,
-      weight: 700,
-      family: fam,
-      color: t.accent,
-    });
-    p.text(c.sub, w - pad, y + baseline(hs, 1.45), {
-      size: hs,
-      family: fam,
-      color: t.tx,
-      alpha: 0.9,
-      align: 'right',
-    });
-    y += hs * 1.45 + gap;
+    y +=
+      headRow(
+        p,
+        c.title,
+        c.sub,
+        pad,
+        y,
+        inner,
+        1.45,
+        { size: hs, weight: 700, family: fam, color: t.accent },
+        { size: hs, family: fam, color: t.tx, alpha: 0.9 },
+        2 * U,
+      ) + gap;
     y += extra(p, c, pad, y, inner, fam) + gap;
     p.line(pad, y, w - pad, y, rgba(t.wr, 0.45), 2, [8, 6]);
     y += 2.4 * U;
@@ -718,29 +823,20 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     }
     let y = pad;
     const ts = 3.2 * U;
-    const subW = p.width(c.sub, { size: ts, family: fam });
-    let title = c.title;
-    while (
-      title.length > 3 &&
-      p.width(title, { size: ts, weight: 700, family: fam }) > inner - subW - 2 * U
-    )
-      title = title.slice(0, -2);
-    if (title !== c.title) title = `${title.trimEnd()}…`;
-    p.text(title, pad, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 700,
-      family: fam,
-      color: t.accent,
-    });
-    p.text(c.sub, w - pad, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 700,
-      family: fam,
-      color: t.tx,
-      alpha: 0.8,
-      align: 'right',
-    });
-    y += ts * 1.45 + 2 * U;
+    y +=
+      headRow(
+        p,
+        c.title,
+        c.sub,
+        pad,
+        y,
+        inner,
+        1.45,
+        { size: ts, weight: 700, family: fam, color: t.accent },
+        { size: ts, weight: 700, family: fam, color: t.tx, alpha: 0.8 },
+        3 * U,
+      ) +
+      2 * U;
     const ctx = p.ctx;
     ctx.save();
     ctx.translate(pad, 0);
@@ -781,7 +877,7 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
       y += p.para(
         c.chips
           .slice(0, 2)
-          .map((x) => `[ ${x} ]`)
+          .map((x) => `[\u00a0${x.replace(/ /g, '\u00a0')}\u00a0]`)
           .join(' '),
         pad,
         y,
@@ -896,30 +992,20 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     let y = border + padY;
     const ts = 3.2 * U;
     const glow = ink === '#10130a' ? null : undefined;
-    const subW = p.width(c.sub, { size: ts, weight: 600, family: fam });
-    let title = c.title;
-    while (
-      title.length > 3 &&
-      p.width(title, { size: ts, weight: 600, family: fam }) > inner - subW - 2 * U
-    )
-      title = title.slice(0, -2);
-    if (title !== c.title) title = `${title.trimEnd()}…`;
-    p.text(title, x0, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 600,
-      family: fam,
-      color: ink,
-      glow,
-    });
-    p.text(c.sub, x0 + inner, y + baseline(ts, 1.45), {
-      size: ts,
-      weight: 600,
-      family: fam,
-      color: ink,
-      align: 'right',
-      glow,
-    });
-    y += ts * 1.45 + 1 * U;
+    y +=
+      headRow(
+        p,
+        c.title,
+        c.sub,
+        x0,
+        y,
+        inner,
+        1.45,
+        { size: ts, weight: 600, family: fam, color: ink, glow },
+        { size: ts, weight: 600, family: fam, color: ink, glow },
+        2 * U,
+      ) +
+      1 * U;
     const ctx = p.ctx;
     ctx.save();
     ctx.translate(x0, 0);
@@ -1063,23 +1149,20 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     glass(a, 4.4 * U);
     let y = pad;
     const ts = 3.3 * U;
-    const subW = p.width(c.sub, { size: ts, family: fam });
-    let title = c.title;
-    while (
-      title.length > 3 &&
-      p.width(title, { size: ts, weight: 600, family: fam }) > inner - subW - 2 * U
-    )
-      title = title.slice(0, -2);
-    if (title !== c.title) title = `${title.trimEnd()}…`;
-    p.text(title, pad, y + baseline(ts, 1.45), { size: ts, weight: 600, family: fam, color: t.tx });
-    p.text(c.sub, w - pad, y + baseline(ts, 1.45), {
-      size: ts,
-      family: fam,
-      color: t.tx,
-      alpha: 0.7,
-      align: 'right',
-    });
-    y += ts * 1.45 + 2.6 * U;
+    y +=
+      headRow(
+        p,
+        c.title,
+        c.sub,
+        pad,
+        y,
+        inner,
+        1.45,
+        { size: ts, weight: 600, family: fam, color: t.tx },
+        { size: ts, family: fam, color: t.tx, alpha: 0.7 },
+        2 * U,
+      ) +
+      2.6 * U;
     const rs = 21 * U;
     const op = [1, 0.7, 0.45];
     if (!p.dry) {
@@ -1235,13 +1318,44 @@ export interface RenderInput {
   photo: StoryPhoto | null;
   /** The person's first name for the date line, or null. */
   name: string | null;
+  /** The workout's muscle map, drawn when the style shows it. */
+  map?: MapArt | null;
 }
 
-export interface RenderResult {
+export interface BoxResult {
   geometry: BoxGeometry;
   /** The box's natural size, for moving and resizing in the editor. */
   w0: number;
   h0: number;
+}
+
+export interface RenderResult extends BoxResult {
+  /** The muscle map box, when it is on the card. */
+  map: BoxResult | null;
+}
+
+/** The muscle map box's natural size: both figures side by side. */
+export function mapBoxSize(art: MapArt) {
+  const figW = 30 * U;
+  const gap = 2 * U;
+  return { w0: figW * 2 + gap, h0: figW / art.aspect, figW, gap };
+}
+
+function renderMapBox(ctx: Ctx, art: MapArt, place: BoxPlacement): BoxResult {
+  const { w0, h0, figW, gap } = mapBoxSize(art);
+  const g = boxGeometry(place, w0, h0);
+  ctx.save();
+  ctx.translate(g.left, g.top);
+  ctx.scale(g.scale, g.scale);
+  ctx.translate(w0 / 2, h0 / 2);
+  ctx.rotate((place.tilt * Math.PI) / 180);
+  ctx.translate(-w0 / 2, -h0 / 2);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(art.front, 0, 0, figW, h0);
+  ctx.drawImage(art.back, figW + gap, 0, figW, h0);
+  ctx.restore();
+  return { geometry: g, w0, h0 };
 }
 
 function drawBackground(ctx: Ctx, style: StoryStyle, photo: StoryPhoto | null) {
@@ -1456,6 +1570,9 @@ export function renderStory(
   }
   brand(ctx, style, content, name, theme);
 
+  const mapBox =
+    showsMap(style) && input.map ? renderMapBox(ctx, input.map, style.mapPlacement) : null;
+
   const w0 = design.width * U;
   const solid = theme.bo >= 0.7;
   const ink = style.design === 'E' && solid ? '#10130a' : theme.tx;
@@ -1484,5 +1601,5 @@ export function renderStory(
   ctx.restore();
   blurSource = null;
   baseTransform = null;
-  return { geometry: g, w0, h0 };
+  return { geometry: g, w0, h0, map: mapBox };
 }

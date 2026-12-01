@@ -1,4 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useBackToClose } from '@/lib/useBackToClose';
@@ -343,6 +353,7 @@ function FullScreenLayer({
   const titleId = useId();
   const opener = useRef<Element | null>(null);
   const close = useBackToClose(onClose, 'full');
+  const [footer, setFooter] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     lockPageScroll();
     return unlockPageScroll;
@@ -403,12 +414,37 @@ function FullScreenLayer({
         style={{
           paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
-          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
+          paddingBottom: '1.25rem',
         }}
         data-fullscreen-body
       >
-        <div className="mx-auto w-full max-w-5xl pt-4">{children}</div>
+        <div className="mx-auto w-full max-w-5xl pt-4">
+          <FullScreenFooterContext.Provider value={footer}>{children}</FullScreenFooterContext.Provider>
+        </div>
       </div>
+      {/* Actions the content puts here (FullScreenFooter) stay below the scrolling area, so they
+          never cover what the person is editing. Empty, it takes no room. */}
+      <div
+        ref={setFooter}
+        className="shrink-0 border-t-[0.5px] border-divider bg-bg empty:hidden"
+        style={{
+          paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)',
+        }}
+        data-fullscreen-footer
+      />
     </dialog>
   );
+}
+
+const FullScreenFooterContext = createContext<HTMLDivElement | null>(null);
+
+/**
+ * Puts its children in the full-screen layer's bottom bar (below the scrolling content). Outside
+ * a full-screen layer they render where they are.
+ */
+export function FullScreenFooter({ children }: { children: ReactNode }) {
+  const el = useContext(FullScreenFooterContext);
+  return el ? createPortal(children, el) : <>{children}</>;
 }

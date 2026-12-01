@@ -38,10 +38,17 @@ test('next week: exams change the plan, nothing moves until Apply, and it is rem
   const changes = page.locator('[data-plan-changes]');
   await expect(changes).toBeVisible();
   await expect(changes).toContainText(/Exams this week/);
-  await expect(changes.getByRole('link', { name: 'Why' }).first()).toHaveAttribute(
-    'href',
-    '/science#adaptive-plan',
-  );
+  // Why explains the person's own reason, what the change does, and what they can do
+  // (December 2026), with the evidence one tap further.
+  await changes.locator('[data-plan-why]').first().click();
+  const why = page.locator('[data-why-sheet]');
+  await expect(why).toBeVisible();
+  await expect(why.locator('[data-why-saw]')).not.toBeEmpty();
+  await expect(why.locator('[data-why-does]')).not.toBeEmpty();
+  expect(await why.locator('[data-why-steps] li').count()).toBeGreaterThan(0);
+  await expect(why.locator('[data-why-evidence]')).toHaveAttribute('href', /^\/science#/);
+  await page.keyboard.press('Escape');
+  await expect(why).toHaveCount(0);
   await expect(changes).toContainText(/Until \d+ [A-Z][a-z]{2}/);
 
   // Try a different plan: the slider moves the projection.
