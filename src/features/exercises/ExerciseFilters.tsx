@@ -92,6 +92,7 @@ export function ExerciseFilterChips({ filters, onChange, full }: Props) {
     <div className="flex flex-col gap-2.5">
       <div className="flex items-start gap-2">
         <Chips
+          layout="scroll"
           label="Muscle group"
           allLabel="All muscles"
           options={muscleOptions}
@@ -118,6 +119,7 @@ export function ExerciseFilterChips({ filters, onChange, full }: Props) {
       ) : null}
       {show ? (
         <Chips
+          layout="scroll"
           label="Equipment"
           allLabel="Any equipment"
           options={equipmentOptions}
@@ -128,6 +130,7 @@ export function ExerciseFilterChips({ filters, onChange, full }: Props) {
       {full && expanded ? (
         <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-6">
           <Chips
+            layout="scroll"
             label="Exercise type"
             allLabel="Any type"
             options={categoryOptions}
@@ -135,6 +138,7 @@ export function ExerciseFilterChips({ filters, onChange, full }: Props) {
             onChange={(category) => onChange({ ...filters, category })}
           />
           <Chips
+            layout="scroll"
             label="Source"
             allLabel="All exercises"
             options={sourceOptions}

@@ -422,351 +422,361 @@ export function StoryEditor({
   const p = style.placement;
 
   return (
-    <div className="flex flex-col gap-5 pt-1">
-      <div className="flex justify-center">
-        <div className="relative w-[min(17rem,64vw)] supports-[height:1dvh]:max-w-[calc(46dvh*9/16)]">
-          <canvas
-            ref={canvasRef}
-            width={CARD_W}
-            height={CARD_H}
-            tabIndex={0}
-            role="img"
-            aria-label={`Your ${content.title} story card. Drag the stats to move them; arrow keys move, plus and minus resize.`}
-            data-story-canvas
-            className="block aspect-[9/16] w-full touch-none rounded-nested bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-lime"
-            onPointerDown={(e) => onDown(e, false)}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            onKeyDown={onKey}
-          />
-          <div
-            ref={handleRef}
-            role="presentation"
-            data-story-handle
-            title="Drag to resize"
-            onPointerDown={(e) => onDown(e, true)}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            className="absolute top-0 left-0 grid size-8 touch-none place-items-center rounded-full bg-text-1 text-bg shadow-lg"
-          >
-            <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
-              <path
-                d="M3 13 L13 3 M8 3 H13 V8 M3 8 V13 H8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+    <div
+      className="flex flex-col gap-5 pt-1 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start lg:gap-10"
+      data-story-editor
+    >
+      <div className="flex flex-col gap-3 lg:sticky lg:top-0">
+        <div className="flex justify-center">
+          <div className="relative w-[min(22rem,84vw)] supports-[height:1dvh]:max-w-[calc(62dvh*9/16)] lg:w-[min(26rem,100%)] lg:supports-[height:1dvh]:max-w-[calc(80dvh*9/16)]">
+            <canvas
+              ref={canvasRef}
+              width={CARD_W}
+              height={CARD_H}
+              tabIndex={0}
+              role="img"
+              aria-label={`Your ${content.title} story card. Drag the stats to move them; arrow keys move, plus and minus resize.`}
+              data-story-canvas
+              className="block aspect-[9/16] w-full touch-none rounded-nested bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-lime"
+              onPointerDown={(e) => onDown(e, false)}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              onKeyDown={onKey}
+            />
+            <div
+              ref={handleRef}
+              role="presentation"
+              data-story-handle
+              title="Drag to resize"
+              onPointerDown={(e) => onDown(e, true)}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              className="absolute top-0 left-0 grid size-8 touch-none place-items-center rounded-full bg-text-1 text-bg shadow-lg"
+            >
+              <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+                <path
+                  d="M3 13 L13 3 M8 3 H13 V8 M3 8 V13 H8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
         </div>
-      </div>
-      <p className="type-meta -mt-2 text-center text-text-2">
-        Drag the stats anywhere. Pull the round handle or pinch to resize.
-      </p>
-
-      <section>
-        <Label>Design</Label>
-        <ChipGroup
-          label="Design"
-          scroll
-          value={style.design}
-          onChange={(v: DesignId) => setStyle((s) => ({ ...s, design: v }))}
-          options={DESIGNS.map((d) => ({
-            value: d.id,
-            label: !proDesigns && PRO_DESIGNS.has(d.id) ? `${d.name} · Pro` : d.name,
-          }))}
-        />
-      </section>
-
-      <section>
-        <Label>Background</Label>
-        <div className="flex flex-wrap items-center gap-2">
-          <label
-            className={cn(
-              'pressable chrome type-meta relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-semibold',
-              style.background === 'photo' && photo
-                ? 'bg-lime text-on-lime'
-                : 'bg-surface-2 text-text-1',
-            )}
-          >
-            <ImagePlus className="size-4" aria-hidden />
-            {photo ? 'Change photo' : 'Your photo'}
-            <input
-              type="file"
-              accept="image/*"
-              data-story-photo
-              className="absolute inset-0 cursor-pointer opacity-0"
-              onChange={(e) => {
-                void pickPhoto(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          {photo ? (
-            <button
-              type="button"
-              aria-pressed={style.background === 'photo'}
-              aria-label="Use your photo"
-              onClick={() => setStyle((s) => ({ ...s, background: 'photo' }))}
-              className={cn(
-                'size-11 overflow-hidden rounded-xl border-2 bg-surface-2 bg-cover bg-center',
-                style.background === 'photo' ? 'border-lime' : 'border-transparent',
-              )}
-              style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
-            />
-          ) : null}
-          {BACKGROUNDS.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              aria-pressed={style.background === b.id}
-              aria-label={b.label}
-              title={b.label}
-              onClick={() => setStyle((s) => ({ ...s, background: b.id }))}
-              className={cn(
-                'size-11 rounded-xl border-2',
-                style.background === b.id ? 'border-lime' : 'border-transparent',
-              )}
-              style={{ background: b.css }}
-            />
-          ))}
-        </div>
-        <p className="type-meta mt-2 text-text-2">
-          Your photo stays on this phone. It is never uploaded.
+        <p className="type-meta text-center text-text-2">
+          Drag the stats anywhere. Pull the round handle or pinch to resize.
         </p>
-      </section>
+      </div>
 
-      <section className="flex flex-col gap-4">
-        <Slider
-          id="story-size"
-          label="Size"
-          value={p.size}
-          min={SIZE_MIN}
-          max={SIZE_MAX}
-          suffix="%"
-          onChange={(v) => {
-            const { w0, h0 } = natural();
-            setPlacement(resizeBox(p, v, 'centre', w0, h0));
-          }}
-        />
-        <Slider
-          id="story-opacity"
-          label="Box opacity"
-          value={style.boxOpacity}
-          min={0}
-          max={100}
-          suffix="%"
-          onChange={(v) => setStyle((s) => ({ ...s, boxOpacity: v }))}
-        />
-      </section>
+      <div className="flex min-w-0 flex-col gap-5">
+        <section>
+          <Label>Design</Label>
+          <ChipGroup
+            label="Design"
+            scroll
+            value={style.design}
+            onChange={(v: DesignId) => setStyle((s) => ({ ...s, design: v }))}
+            options={DESIGNS.map((d) => ({
+              value: d.id,
+              label: !proDesigns && PRO_DESIGNS.has(d.id) ? `${d.name} · Pro` : d.name,
+            }))}
+          />
+        </section>
 
-      <section>
-        <Label>Accent</Label>
-        <div className="flex flex-wrap gap-2.5">
-          {ACCENTS.map((a) => (
-            <button
-              key={a.value}
-              type="button"
-              aria-label={a.label}
-              aria-pressed={style.accent === a.value}
-              onClick={() => setStyle((s) => ({ ...s, accent: a.value }))}
+        <section>
+          <Label>Background</Label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
               className={cn(
-                'size-9 rounded-full border-2',
-                style.accent === a.value ? 'border-text-1' : 'border-transparent',
+                'pressable chrome type-meta relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-semibold',
+                style.background === 'photo' && photo
+                  ? 'bg-lime text-on-lime'
+                  : 'bg-surface-2 text-text-1',
               )}
-              style={{
-                background: a.value,
-                boxShadow: style.accent === a.value ? 'inset 0 0 0 2px var(--bg)' : undefined,
-              }}
-            />
-          ))}
-        </div>
-      </section>
-
-      <button
-        type="button"
-        aria-expanded={more}
-        onClick={() => setMore((m) => !m)}
-        className="type-body -mt-1 self-start font-semibold text-lime"
-      >
-        {more ? 'Fewer options' : 'More options'}
-      </button>
-
-      {more ? (
-        <div className="flex flex-col gap-5">
-          <section>
-            <Label>Font</Label>
-            <div className="flex flex-wrap gap-2">
-              <Chip
-                selected={style.font === 'auto'}
-                onClick={() => setStyle((s) => ({ ...s, font: 'auto' }))}
-              >
-                Design default
-              </Chip>
-              {FONT_CHOICES.map((f) => (
-                <FontChip
-                  key={f.id}
-                  id={f.id}
-                  label={f.label}
-                  selected={style.font === f.id}
-                  onPick={() => setStyle((s) => ({ ...s, font: f.id }))}
-                />
-              ))}
-            </div>
-          </section>
-          <section className="flex flex-col gap-4">
-            <Slider
-              id="story-tilt"
-              label="Tilt"
-              value={p.tilt}
-              min={-TILT_MAX}
-              max={TILT_MAX}
-              suffix="°"
-              onChange={(v) => setPlacement({ ...p, tilt: v })}
-            />
-            <Slider
-              id="story-dim"
-              label="Photo darkness"
-              value={style.dim}
-              min={0}
-              max={100}
-              suffix="%"
-              onChange={(v) => setStyle((s) => ({ ...s, dim: v }))}
-            />
-          </section>
-          <section>
-            <Label>Move stats</Label>
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ['Left', 'x', 0.05],
-                  ['Centre', 'x', 0.5],
-                  ['Right', 'x', 0.95],
-                  ['Top', 'y', 0.08],
-                  ['Middle', 'y', 0.5],
-                  ['Bottom', 'y', 0.84],
-                ] as const
-              ).map(([label, axis, v]) => (
-                <Chip
-                  key={label}
-                  toggle={false}
-                  onClick={() => setPlacement(presetBox(p, axis, v))}
-                >
-                  {label}
-                </Chip>
-              ))}
-              <Chip
-                toggle={false}
-                leading={<RotateCcw className="size-3.5" aria-hidden />}
-                onClick={() => setPlacement(DEFAULT_PLACEMENT)}
-              >
-                Reset
-              </Chip>
-            </div>
-          </section>
-          <section className="grid gap-4">
-            <div>
-              <Label>Text colour</Label>
-              <SegmentedControl
-                label="Text colour"
-                value={style.ink}
-                onChange={(v) => setStyle((s) => ({ ...s, ink: v }))}
-                options={[
-                  { value: 'white', label: 'White' },
-                  { value: 'black', label: 'Black' },
-                ]}
-                block
+            >
+              <ImagePlus className="size-4" aria-hidden />
+              {photo ? 'Change photo' : 'Your photo'}
+              <input
+                type="file"
+                accept="image/*"
+                data-story-photo
+                className="absolute inset-0 cursor-pointer opacity-0"
+                onChange={(e) => {
+                  void pickPhoto(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
               />
-            </div>
-            <div>
-              <Label>Brand and date</Label>
-              <SegmentedControl
-                label="Brand and date"
-                value={style.brand}
-                onChange={(v) => setStyle((s) => ({ ...s, brand: v }))}
-                options={[
-                  { value: 'top', label: 'Very top' },
-                  { value: 'safe', label: 'Inside safe area' },
-                ]}
-                block
-              />
-            </div>
-            <div>
-              <Label>Brand size</Label>
-              <SegmentedControl
-                label="Brand size"
-                value={style.brandSize}
-                onChange={(v) => setStyle((s) => ({ ...s, brandSize: v }))}
-                options={[
-                  { value: 's', label: 'Small' },
-                  { value: 'm', label: 'Medium' },
-                  { value: 'l', label: 'Large' },
-                ]}
-                block
-              />
-            </div>
-          </section>
-          <section className="flex flex-col gap-3">
-            <Toggle
-              label="Show tags and notes"
-              checked={style.tags}
-              onChange={(v) => setStyle((s) => ({ ...s, tags: v }))}
-            />
-            {name ? (
-              <Toggle
-                label="Show my name"
-                checked={style.showName}
-                onChange={(v) => setStyle((s) => ({ ...s, showName: v }))}
+            </label>
+            {photo ? (
+              <button
+                type="button"
+                aria-pressed={style.background === 'photo'}
+                aria-label="Use your photo"
+                onClick={() => setStyle((s) => ({ ...s, background: 'photo' }))}
+                className={cn(
+                  'size-11 overflow-hidden rounded-xl border-2 bg-surface-2 bg-cover bg-center',
+                  style.background === 'photo' ? 'border-lime' : 'border-transparent',
+                )}
+                style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
               />
             ) : null}
-            <Toggle label="Show Instagram safe area" checked={guides} onChange={setGuides} />
-          </section>
-        </div>
-      ) : null}
+            {BACKGROUNDS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                aria-pressed={style.background === b.id}
+                aria-label={b.label}
+                title={b.label}
+                onClick={() => setStyle((s) => ({ ...s, background: b.id }))}
+                className={cn(
+                  'size-11 rounded-xl border-2',
+                  style.background === b.id ? 'border-lime' : 'border-transparent',
+                )}
+                style={{ background: b.css }}
+              />
+            ))}
+          </div>
+          <p className="type-meta mt-2 text-text-2">
+            Your photo stays on this phone. It is never uploaded.
+          </p>
+        </section>
 
-      <div className="flex flex-col gap-2 pb-1">
-        {designLocked ? (
-          <div className="flex flex-col gap-2" data-design-locked>
-            <ButtonLink to="/pro" size="lg" block>
-              <Crown className="size-4" aria-hidden /> Unlock this design with Pro
-            </ButtonLink>
-            <SecondaryButton
-              block
-              onClick={() => setStyle((s) => ({ ...s, design: DESIGNS[0]!.id }))}
-            >
-              Use a free design
-            </SecondaryButton>
+        <section className="flex flex-col gap-4">
+          <Slider
+            id="story-size"
+            label="Size"
+            value={p.size}
+            min={SIZE_MIN}
+            max={SIZE_MAX}
+            suffix="%"
+            onChange={(v) => {
+              const { w0, h0 } = natural();
+              setPlacement(resizeBox(p, v, 'centre', w0, h0));
+            }}
+          />
+          <Slider
+            id="story-opacity"
+            label="Box opacity"
+            value={style.boxOpacity}
+            min={0}
+            max={100}
+            suffix="%"
+            onChange={(v) => setStyle((s) => ({ ...s, boxOpacity: v }))}
+          />
+        </section>
+
+        <section>
+          <Label>Accent</Label>
+          <div className="flex flex-wrap gap-2.5">
+            {ACCENTS.map((a) => (
+              <button
+                key={a.value}
+                type="button"
+                aria-label={a.label}
+                aria-pressed={style.accent === a.value}
+                onClick={() => setStyle((s) => ({ ...s, accent: a.value }))}
+                className={cn(
+                  'size-9 rounded-full border-2',
+                  style.accent === a.value ? 'border-text-1' : 'border-transparent',
+                )}
+                style={{
+                  background: a.value,
+                  boxShadow: style.accent === a.value ? 'inset 0 0 0 2px var(--bg)' : undefined,
+                }}
+              />
+            ))}
+          </div>
+        </section>
+
+        <button
+          type="button"
+          aria-expanded={more}
+          onClick={() => setMore((m) => !m)}
+          className="type-body -mt-1 self-start font-semibold text-lime"
+        >
+          {more ? 'Fewer options' : 'More options'}
+        </button>
+
+        {more ? (
+          <div className="flex flex-col gap-5">
+            <section>
+              <Label>Font</Label>
+              <div className="flex flex-wrap gap-2">
+                <Chip
+                  selected={style.font === 'auto'}
+                  onClick={() => setStyle((s) => ({ ...s, font: 'auto' }))}
+                >
+                  Design default
+                </Chip>
+                {FONT_CHOICES.map((f) => (
+                  <FontChip
+                    key={f.id}
+                    id={f.id}
+                    label={f.label}
+                    selected={style.font === f.id}
+                    onPick={() => setStyle((s) => ({ ...s, font: f.id }))}
+                  />
+                ))}
+              </div>
+            </section>
+            <section className="flex flex-col gap-4">
+              <Slider
+                id="story-tilt"
+                label="Tilt"
+                value={p.tilt}
+                min={-TILT_MAX}
+                max={TILT_MAX}
+                suffix="°"
+                onChange={(v) => setPlacement({ ...p, tilt: v })}
+              />
+              <Slider
+                id="story-dim"
+                label="Photo darkness"
+                value={style.dim}
+                min={0}
+                max={100}
+                suffix="%"
+                onChange={(v) => setStyle((s) => ({ ...s, dim: v }))}
+              />
+            </section>
+            <section>
+              <Label>Move stats</Label>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['Left', 'x', 0.05],
+                    ['Centre', 'x', 0.5],
+                    ['Right', 'x', 0.95],
+                    ['Top', 'y', 0.08],
+                    ['Middle', 'y', 0.5],
+                    ['Bottom', 'y', 0.84],
+                  ] as const
+                ).map(([label, axis, v]) => (
+                  <Chip
+                    key={label}
+                    toggle={false}
+                    onClick={() => setPlacement(presetBox(p, axis, v))}
+                  >
+                    {label}
+                  </Chip>
+                ))}
+                <Chip
+                  toggle={false}
+                  leading={<RotateCcw className="size-3.5" aria-hidden />}
+                  onClick={() => setPlacement(DEFAULT_PLACEMENT)}
+                >
+                  Reset
+                </Chip>
+              </div>
+            </section>
+            <section className="grid gap-4">
+              <div>
+                <Label>Text colour</Label>
+                <SegmentedControl
+                  label="Text colour"
+                  value={style.ink}
+                  onChange={(v) => setStyle((s) => ({ ...s, ink: v }))}
+                  options={[
+                    { value: 'white', label: 'White' },
+                    { value: 'black', label: 'Black' },
+                  ]}
+                  block
+                />
+              </div>
+              <div>
+                <Label>Brand and date</Label>
+                <SegmentedControl
+                  label="Brand and date"
+                  value={style.brand}
+                  onChange={(v) => setStyle((s) => ({ ...s, brand: v }))}
+                  options={[
+                    { value: 'top', label: 'Very top' },
+                    { value: 'safe', label: 'Inside safe area' },
+                  ]}
+                  block
+                />
+              </div>
+              <div>
+                <Label>Brand size</Label>
+                <SegmentedControl
+                  label="Brand size"
+                  value={style.brandSize}
+                  onChange={(v) => setStyle((s) => ({ ...s, brandSize: v }))}
+                  options={[
+                    { value: 's', label: 'Small' },
+                    { value: 'm', label: 'Medium' },
+                    { value: 'l', label: 'Large' },
+                  ]}
+                  block
+                />
+              </div>
+            </section>
+            <section className="flex flex-col gap-3">
+              <Toggle
+                label="Show tags and notes"
+                checked={style.tags}
+                onChange={(v) => setStyle((s) => ({ ...s, tags: v }))}
+              />
+              {name ? (
+                <Toggle
+                  label="Show my name"
+                  checked={style.showName}
+                  onChange={(v) => setStyle((s) => ({ ...s, showName: v }))}
+                />
+              ) : null}
+              <Toggle label="Show Instagram safe area" checked={guides} onChange={setGuides} />
+            </section>
           </div>
         ) : null}
-        {!designLocked && canShare ? (
-          <PrimaryButton
-            block
-            icon={<Share aria-hidden />}
-            loading={busy}
-            onClick={() => void share()}
-          >
-            Share
-          </PrimaryButton>
-        ) : null}
-        {!designLocked ? (
-          <SecondaryButton
-            block
-            icon={<Download aria-hidden />}
-            disabled={busy}
-            onClick={() => void save()}
-          >
-            Save image
-          </SecondaryButton>
-        ) : null}
-        <p className="type-meta text-center text-text-2">
-          {canShare
-            ? 'Pick Instagram and then Story, or WhatsApp and then My status.'
-            : 'Save it, then add it to your Instagram story or WhatsApp status from your photos.'}
-        </p>
+
+        <div
+          className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t-[0.5px] border-divider bg-bg/90 px-4 pt-3 pb-1 backdrop-blur-xl lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none"
+          data-story-actions
+        >
+          {designLocked ? (
+            <div className="flex flex-col gap-2" data-design-locked>
+              <ButtonLink to="/pro" size="lg" block>
+                <Crown className="size-4" aria-hidden /> Unlock this design with Pro
+              </ButtonLink>
+              <SecondaryButton
+                block
+                onClick={() => setStyle((s) => ({ ...s, design: DESIGNS[0]!.id }))}
+              >
+                Use a free design
+              </SecondaryButton>
+            </div>
+          ) : null}
+          {!designLocked && canShare ? (
+            <PrimaryButton
+              block
+              icon={<Share aria-hidden />}
+              loading={busy}
+              onClick={() => void share()}
+            >
+              Share
+            </PrimaryButton>
+          ) : null}
+          {!designLocked ? (
+            <SecondaryButton
+              block
+              icon={<Download aria-hidden />}
+              disabled={busy}
+              onClick={() => void save()}
+            >
+              Save image
+            </SecondaryButton>
+          ) : null}
+          <p className="type-meta text-center text-text-2">
+            {canShare
+              ? 'Pick Instagram and then Story, or WhatsApp and then My status.'
+              : 'Save it, then add it to your Instagram story or WhatsApp status from your photos.'}
+          </p>
+        </div>
       </div>
     </div>
   );

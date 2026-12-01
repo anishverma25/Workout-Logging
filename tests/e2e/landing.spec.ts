@@ -54,7 +54,7 @@ test('a first visit opens the public home page, which leads to the tour and an a
   await page.goto('/');
   await page.getByRole('link', { name: 'Create free account' }).first().click();
   await expect(page).toHaveURL(/\/sign-up$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Create account' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Lift. Eat. Progress.' })).toBeVisible();
 
   await page.goto('/');
   await page.getByRole('link', { name: 'Sign in' }).click();

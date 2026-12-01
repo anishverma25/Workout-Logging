@@ -1,3 +1,4 @@
+import { emailStep } from './session';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -17,6 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 async function signUp(page: Page, email: string) {
   await page.goto('/sign-up?next=/account');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -29,6 +31,7 @@ async function signUp(page: Page, email: string) {
 
 async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto('/sign-in');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -69,7 +72,7 @@ test('every screen needs an account, and the first visit opens the tour', async 
   // Leaving the tour by its Sign in link keeps where they were going.
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
 
   // The tour is done with: every screen now goes straight to sign in.
   await page.goto('/settings');
@@ -140,6 +143,7 @@ test('sign-in errors are clear and specific', async ({ page }) => {
 test('projects that require email confirmation get a check-your-email screen', async ({ page }) => {
   const email = uniqueEmail('x+confirm');
   await page.goto('/sign-up');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -150,6 +154,7 @@ test('projects that require email confirmation get a check-your-email screen', a
 
 test('password reset requests never reveal whether an account exists', async ({ page }) => {
   await page.goto('/forgot-password');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('nobody'));
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText(/If there is an account for that email/)).toBeVisible();

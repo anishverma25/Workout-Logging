@@ -62,6 +62,7 @@ import {
   TopicPill,
 } from './parts';
 import { useDockHeight } from './dock';
+import { usePostFont } from './postFont';
 import { EditSheet, ReportSheet } from './sheets';
 
 type Target = { kind: 'post' | 'reply' | 'media'; id: string };
@@ -76,6 +77,7 @@ export function PostPage() {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<number | null>(null);
+  const look = usePostFont(post?.font ?? 'default');
   const [reporting, setReporting] = useState<Target | null>(null);
   const [blocking, setBlocking] = useState<Target | null>(null);
   const [deleting, setDeleting] = useState<Target | null>(null);
@@ -248,11 +250,21 @@ export function PostPage() {
               Only you can see this while it is checked. It may be removed if it breaks the rules.
             </InlineNotice>
           ) : null}
-          <h1 id="post-title" className="type-title break-words text-text-1" data-post-title>
+          <h1
+            id="post-title"
+            className="type-title break-words text-text-1"
+            style={look.title}
+            data-post-title
+            data-font={post.font}
+          >
             {post.title}
           </h1>
           {post.body ? (
-            <p className="type-body break-words whitespace-pre-line text-text-1" data-post-body>
+            <p
+              className="type-body break-words whitespace-pre-line text-text-1"
+              style={look.body}
+              data-post-body
+            >
               <Linked text={post.body} />
             </p>
           ) : null}

@@ -1,3 +1,4 @@
+import { emailStep } from './session';
 import { expect, test, type Page } from '@playwright/test';
 
 /** Feedback: send it from More, see it listed, read the reply; offline it waits and sends. */
@@ -12,6 +13,7 @@ test.beforeEach(({ page }) => {
 
 async function signUp(page: Page) {
   await page.goto('/sign-up?next=/feedback');
+  await emailStep(page);
   await page
     .getByRole('textbox', { name: 'Email' })
     .fill(`fb-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);

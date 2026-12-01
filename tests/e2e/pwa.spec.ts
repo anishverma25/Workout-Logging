@@ -1,3 +1,4 @@
+import { emailStep } from './session';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -64,6 +65,7 @@ test('opens and works offline after the first visit', async ({ page, context }) 
   await expect(page).toHaveURL(/\/welcome$/);
   await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
   await page.goto('/sign-up');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(`pwa-off-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-9');
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -105,6 +107,7 @@ test('caches only the app itself, never account or training data from the server
 }) => {
   await page.goto('/sign-up?next=/account');
   await waitForServiceWorker(page);
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(`pwa-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-9');
   await page.getByRole('button', { name: 'Create account' }).click();

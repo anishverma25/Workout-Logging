@@ -26,9 +26,9 @@ type Show = (message: string, action?: ToastAction) => void;
 
 const ToastContext = createContext<Show>(() => {});
 
-/** How long a toast stays: an undo stays 10 s (X4), and waits while it is focused or hovered. */
+/** How long a toast stays: an undo stays 5 s, and waits while it is focused or hovered. */
 export const TOAST_MS = 2800;
-export const ACTION_TOAST_MS = 10_000;
+export const ACTION_TOAST_MS = 5_000;
 /** A small, easy to redo action (a glass of water): long enough to reach Undo, then gone. */
 export const QUICK_UNDO_MS = 4_000;
 

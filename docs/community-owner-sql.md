@@ -8,6 +8,9 @@ Replace only the text in quotes.
 
 ## Macrotrophy Verified
 
+The tick shows on Community posts and replies by username, and (from migration 0042) on the
+global leaderboard and group boards. Granting or removing it here changes all of them.
+
 Grant the badge to the account that signed up with this email:
 
 ```sql

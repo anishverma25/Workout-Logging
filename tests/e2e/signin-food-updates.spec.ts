@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expireTrial, PASSWORD, signUpFresh, startWithDemo, uniqueEmail } from './session';
+import {
+  expireTrial,
+  PASSWORD,
+  signUpFresh,
+  startWithDemo,
+  uniqueEmail,
+  emailStep,
+} from './session';
 
 /**
  * November 2026 batch: email codes instead of links (with a spam hint and a resend), Continue
@@ -23,6 +30,7 @@ async function lastCode(email: string): Promise<string> {
 
 async function signUpWithConfirmation(page: Page, email: string) {
   await page.goto('/sign-up?next=/');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -57,6 +65,7 @@ test('signing in with a password before confirming offers a new code', async ({ 
   const email = uniqueEmail('late+confirm');
   await signUpWithConfirmation(page, email);
   await page.goto('/sign-in');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -80,6 +89,7 @@ test('an existing account signs in with an emailed code, no password', async ({ 
 
   await page.getByRole('button', { name: 'Use an email code instead' }).click();
   await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.locator('[data-code-entry="signin"]')).toBeVisible();
@@ -96,6 +106,7 @@ test('an existing account signs in with an emailed code, no password', async ({ 
   await page.waitForURL(/\/sign-in/);
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Use an email code instead' }).click();
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('nobody'));
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.getByRole('alert')).toContainText('There is no account with this email yet');
@@ -109,7 +120,7 @@ test('Continue with Google shows only once switched on, and a new account goes t
     body: JSON.stringify({ google_sign_in: false }),
   });
   await page.goto('/sign-in');
-  await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  await expect(page.locator('[data-continue-email]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0);
 
   await fetch(`${FAKE}/__test/flags`, {
@@ -226,4 +237,52 @@ test('the logger shows last time RIR, and Remove set is red', async ({ page }) =
   // #ff6b5e is rgb(255, 107, 94).
   expect(danger.toLowerCase()).toBe('#ff6b5e');
   expect(colour).toBe('rgb(255, 107, 94)');
+});
+
+test('the welcome screen: Google first, then email, the policies, and Back returns to it', async ({
+  page,
+}) => {
+  await fetch(`${FAKE}/__test/flags`, {
+    method: 'POST',
+    body: JSON.stringify({ google_sign_in: true }),
+  });
+  try {
+    await page.goto('/sign-up');
+    const welcome = page.locator('[data-auth-welcome="signup"]');
+    await expect(welcome).toBeVisible();
+    const google = welcome.getByRole('button', { name: 'Continue with Google' });
+    const email = welcome.getByRole('button', { name: 'Continue with email' });
+    expect((await google.boundingBox())!.y).toBeLessThan((await email.boundingBox())!.y);
+    await expect(welcome.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+    await expect(welcome.getByRole('link', { name: 'Terms of service' })).toHaveAttribute(
+      'href',
+      '/terms',
+    );
+    // Nothing runs off the side on a small phone.
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    // Email opens the form; the phone's back gesture and the Back button return here.
+    await email.click();
+    await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+    await page.goBack();
+    await expect(welcome).toBeVisible();
+    await email.click();
+    await page.locator('[data-auth-back]').click();
+    await expect(welcome).toBeVisible();
+    // Switching to sign in keeps where they were going.
+    await page.goto('/sign-up?next=%2Ffood');
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Ffood$/);
+    await expect(page.locator('[data-auth-welcome="signin"]')).toBeVisible();
+  } finally {
+    await fetch(`${FAKE}/__test/flags`, {
+      method: 'POST',
+      body: JSON.stringify({ google_sign_in: false }),
+    });
+  }
 });

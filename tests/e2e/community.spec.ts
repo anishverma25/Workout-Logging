@@ -166,3 +166,71 @@ test('posting can be paused by the owner without breaking reading', async ({ pag
     await owner('community_owner_switch', ['community_posting', true]);
   }
 });
+
+/** A small solid-colour PNG, drawn by the browser so no file ships with the tests. */
+async function pngFile(page: Page, colour: string, name: string) {
+  const base64 = await page.evaluate((c) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 640, 480);
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  }, colour);
+  return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
+}
+
+test('photos and fonts: remove before posting, a font on the post, then X, Escape and the back gesture close the viewer and stay on the post', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await signUpFresh(page, { tag: 'photos' });
+  await joinCommunity(page, name('pics'));
+  await page.goto('/community/new?kind=journey');
+  await expect(page.locator('[data-composer]')).toBeVisible();
+  await page.locator('[data-title]').fill(`Leg day progress ${Date.now()}`);
+  await page.locator('[data-body]').fill('Twelve weeks of squats, three photos from the gym.');
+  await page
+    .locator('[data-photo-input]')
+    .setInputFiles([
+      await pngFile(page, '#884422', 'a.png'),
+      await pngFile(page, '#224488', 'b.png'),
+      await pngFile(page, '#228844', 'c.png'),
+    ]);
+  await expect(page.locator('[data-photo-draft]')).toHaveCount(3);
+  // Remove works on the first tap and leaves the others.
+  await page.locator('[data-photo-draft]').nth(2).locator('[data-remove-photo]').click();
+  await expect(page.locator('[data-photo-draft]')).toHaveCount(2);
+  // A font, chosen in the composer, shows on the post.
+  await page.locator('[data-font-choice="marker"]').click();
+  await expect(page.locator('[data-font-choice="marker"]')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('[data-post-submit]').click();
+  await expect(page).toHaveURL(/\/community\/p\//);
+  const postUrl = page.url();
+  await expect(page.locator('[data-post-title]')).toHaveAttribute('data-font', 'marker');
+  await expect(page.locator('[data-photos] button')).toHaveCount(2);
+
+  // X closes, even with two photos (the next-photo area used to sit on top of it).
+  await page.locator('[data-photos] button').first().click();
+  const viewer = page.locator('[data-lightbox]');
+  await expect(viewer).toBeVisible();
+  await page.locator('[data-lightbox-close]').click();
+  await expect(viewer).toHaveCount(0);
+  expect(page.url().split('#')[0]).toBe(postUrl.split('#')[0]);
+
+  // Back closes the photo, not the post.
+  await page.locator('[data-photos] button').first().click();
+  await expect(viewer).toBeVisible();
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+  await expect(page.locator('[data-post-title]')).toBeVisible();
+  expect(page.url().split('#')[0]).toBe(postUrl.split('#')[0]);
+
+  // Escape closes too, and Back after that leaves the post as usual.
+  await page.locator('[data-photos] button').nth(1).click();
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+  await expect(page.locator('[data-post-title]')).toBeVisible();
+});

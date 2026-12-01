@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loadDemo, PASSWORD, signUpFresh, uniqueEmail } from './session';
+import { loadDemo, PASSWORD, signUpFresh, uniqueEmail, emailStep } from './session';
 
 /**
  * First run, in the order a new person meets it: the welcome tour (sample data, in memory
@@ -53,6 +53,7 @@ test('the tour comes first, then an account, then setup builds a personalised pl
 
   // The account.
   await expect(page).toHaveURL(/\/sign-up/);
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('tour'));
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

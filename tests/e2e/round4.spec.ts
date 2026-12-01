@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD, signUpFresh, startWithDemo, uniqueEmail } from './session';
+import { PASSWORD, signUpFresh, startWithDemo, uniqueEmail, emailStep } from './session';
 
 /**
  * Round 4: left and right reps, weight and water on Home, sharing routines and saving a workout
@@ -145,6 +145,7 @@ test('share a routine as a link; someone without an account adds it after signin
   await other.goto(link.replace(/^https?:\/\/[^/]+/, ''));
   await expect(other.getByText('A routine sent to you')).toBeVisible();
   await other.getByRole('button', { name: 'Create a free account to add it' }).click();
+  await emailStep(other);
   await other.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('share-to'));
   await other.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await other.getByRole('button', { name: 'Create account' }).click();
@@ -371,6 +372,7 @@ test('signing up with an email that has an account says so and offers sign in', 
   // As in production: email confirmation is on (the fake does this for +confirm addresses).
   const email = uniqueEmail('taken+confirm');
   await page.goto('/sign-up');
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -378,6 +380,7 @@ test('signing up with an email that has an account says so and offers sign in', 
 
   const again = await (await browser.newContext()).newPage();
   await again.goto('/sign-up');
+  await emailStep(again);
   await again.getByRole('textbox', { name: 'Email' }).fill(email);
   await again.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await again.getByRole('button', { name: 'Create account' }).click();

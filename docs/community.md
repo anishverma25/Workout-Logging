@@ -50,4 +50,19 @@ owner bans, mutes, hides, restores and verifies with `community_owner_*` (SQL ed
 
 - No automatic image screening yet (reports and holds only).
 - No owner email alert for urgent reports yet: check the queue daily.
-- Under-18 accounts (by the profile birth date) are read-only.
+- Every age can post and reply (migration `20261201000042_community_fonts_verified.sql`,
+  December 2026; under-18 accounts were read-only before). No private messages; contact
+  filters, reports, blocks and the first-post review apply to everyone.
+
+## December 2026 (migration 0042)
+
+- Fonts: a post can be set in Default, Editorial, Bold, Mono or Marker (`forum_posts.font`,
+  checked by the database). The composer sets it with `forum_set_post_font` right after
+  `forum_create_post`, so a server without 0042 just keeps the app font. Faces are the story
+  card fonts (`features/community/postFont.ts`), loaded only when a post uses them.
+- Photos: the viewer's X sits above the next-photo area; Back, Escape and a swipe down close it
+  without leaving the post (`useBackToClose`, `#photo`); swipe sideways for the next photo.
+- Verified on the leaderboards: `community_global_public` and `community_public_rows` add
+  `verified` (the same `forum_is_verified` as Community). Global board: only for people shown
+  by name or username, never on initials. Group boards: always. Controlled by the same
+  `community_owner_verify` / `community_owner_unverify`.

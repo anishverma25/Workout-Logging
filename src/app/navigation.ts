@@ -100,5 +100,7 @@ export function hidesTabBar(pathname: string, workoutOpen: boolean): boolean {
   if (/^\/workouts\/[^/]+\/summary\/?$/.test(pathname)) return true;
   // A Community thread and the composer are focused screens with their own bar at the bottom.
   if (/^\/community\/(p\/[^/]+|new)\/?$/.test(pathname)) return true;
+  // Edit profile is a focused screen with its own Save bar at the bottom.
+  if (/^\/profile\/edit\/?$/.test(pathname)) return true;
   return workoutOpen && (pathname === '/workout' || pathname === '/workout/');
 }

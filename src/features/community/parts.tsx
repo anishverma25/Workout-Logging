@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
+  ChevronLeft,
+  ChevronRight,
   CircleCheck,
   HandHeart,
   Lightbulb,
@@ -24,126 +26,18 @@ import {
   type Post,
   type ProgressCard,
 } from '@/app/forum';
-import { BottomSheet, SegmentedControl } from '@/components/kit';
+import { SegmentedControl } from '@/components/kit';
 import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
 import { cn } from '@/lib/cn';
+import { useBackToClose } from '@/lib/useBackToClose';
+import { usePostFont } from './postFont';
+import { VerifiedBadge } from './VerifiedBadge';
 
 // ---------------------------------------------------------------------------------------------
 // Brand marks
 // ---------------------------------------------------------------------------------------------
 
-/** A 12-point seal, the outline of the Macrotrophy Verified badge. */
-const SEAL = (() => {
-  const points = 12;
-  const outer = 11.6;
-  const inner = 10.1;
-  const pts: string[] = [];
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = (Math.PI * i) / points - Math.PI / 2;
-    pts.push(`${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return `M${pts.join(' L')} Z`;
-})();
-
-/**
- * Macrotrophy Verified: a lime seal with a check. Means "officially recognised by Macrotrophy",
- * never a certificate of expertise. Never drawn on anonymous content.
- */
-export function VerifiedBadge({
-  size = 16,
-  className,
-  interactive = true,
-}: {
-  size?: number;
-  className?: string;
-  interactive?: boolean;
-}) {
-  const id = useId().replace(/:/g, '');
-  const [open, setOpen] = useState(false);
-  const svg = (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="block shrink-0 drop-shadow-[0_0_6px_var(--lime-dim)]"
-    >
-      <defs>
-        <linearGradient
-          id={`vb-${id}`}
-          x1="3"
-          y1="2"
-          x2="21"
-          y2="22"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--lime) 70%, white)' }} />
-          <stop offset="0.55" style={{ stopColor: 'var(--lime)' }} />
-          <stop
-            offset="1"
-            style={{ stopColor: 'color-mix(in srgb, var(--lime) 72%, var(--gold))' }}
-          />
-        </linearGradient>
-      </defs>
-      <path d={SEAL} fill={`url(#vb-${id})`} strokeLinejoin="round" />
-      <path
-        d="M7.6 12.3l3 3 5.9-6.3"
-        fill="none"
-        stroke="var(--on-lime)"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-  if (!interactive)
-    return (
-      <span
-        role="img"
-        aria-label="Macrotrophy Verified"
-        className={cn('inline-flex', className)}
-        data-verified
-      >
-        {svg}
-      </span>
-    );
-  return (
-    <>
-      <button
-        type="button"
-        aria-label="Macrotrophy Verified"
-        className={cn('inline-flex shrink-0 items-center justify-center p-0.5 -m-0.5', className)}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpen(true);
-        }}
-        data-verified
-      >
-        {svg}
-      </button>
-      {open ? <VerifiedSheet onClose={() => setOpen(false)} /> : null}
-    </>
-  );
-}
-
-function VerifiedSheet({ onClose }: { onClose: () => void }) {
-  return (
-    <BottomSheet open onClose={onClose} title="Macrotrophy Verified">
-      <div className="flex flex-col items-center gap-3 pb-2 text-center" data-verified-sheet>
-        <VerifiedBadge size={64} interactive={false} />
-        <p className="type-body text-text-1">
-          This account is officially recognised by Macrotrophy, for example a creator we work with.
-        </p>
-        <p className="type-subhead text-text-2">
-          It is not a certificate of scientific or medical expertise. Judge advice on its evidence,
-          whoever gives it.
-        </p>
-      </div>
-    </BottomSheet>
-  );
-}
+export { VerifiedBadge };
 
 /** The Community mark: two speech bubbles, the front one holding a dumbbell. */
 export function CommunityMark({ size = 40, className }: { size?: number; className?: string }) {
@@ -372,6 +266,7 @@ function Stat({
 
 /** A post in a list. The whole card opens the thread. */
 export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
+  const look = usePostFont(post.font);
   const navigate = useNavigate();
   const thumb = post.media[0];
   const open = (focus?: boolean) => navigate(`/community/p/${post.id}${focus ? '?reply=1' : ''}`);
@@ -403,6 +298,8 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
         <h3
           id={`t-${post.id}`}
           className="type-headline line-clamp-2 text-[1.0625rem] leading-snug text-text-1"
+          style={look.title}
+          data-font={post.font}
         >
           <Link
             to={`/community/p/${post.id}`}
@@ -413,7 +310,9 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
           </Link>
         </h3>
         {post.body ? (
-          <p className="type-body line-clamp-3 whitespace-pre-line text-text-2">{post.body}</p>
+          <p className="type-body line-clamp-3 whitespace-pre-line text-text-2" style={look.body}>
+            {post.body}
+          </p>
         ) : null}
       </div>
       {thumb?.thumb ? (
@@ -537,7 +436,11 @@ export function PhotoGrid({ media, onOpen }: { media: Media[]; onOpen: (i: numbe
   );
 }
 
-/** Full-size photos, fetched one at a time, on black. */
+/**
+ * Full-size photos, fetched one at a time, on black. Close with the X, Escape, a swipe down or
+ * the phone's back gesture (which never leaves the post). Swipe or tap the sides for the next
+ * photo; the X always sits above the tap areas.
+ */
 export function Lightbox({
   media,
   start,
@@ -549,10 +452,16 @@ export function Lightbox({
 }) {
   const [index, setIndex] = useState(start);
   const [full, setFull] = useState<Record<string, string>>({});
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const startAt = useRef<{ x: number; y: number; id: number } | null>(null);
   const ref = useRef<HTMLDialogElement>(null);
+  const close = useBackToClose(onClose, 'photo');
   const m = media[index];
+  const many = media.length > 1;
+  const step = (d: number) => setIndex((i) => (i + d + media.length) % media.length);
   useEffect(() => {
-    ref.current?.showModal();
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
   }, []);
   useEffect(() => {
     if (!m || full[m.id]) return;
@@ -571,23 +480,87 @@ export function Lightbox({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onCancel={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onKeyDown={(e) => {
+        if (!many) return;
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+      }}
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-black p-0 text-white backdrop:bg-black"
       aria-label="Photo"
       data-lightbox
     >
-      <div className="relative flex h-full w-full items-center justify-center">
+      <div
+        className="relative flex h-full w-full touch-none items-center justify-center overflow-hidden select-none"
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('[data-lightbox-control]')) return;
+          startAt.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        }}
+        onPointerMove={(e) => {
+          const s = startAt.current;
+          if (!s || s.id !== e.pointerId) return;
+          setDrag({ x: e.clientX - s.x, y: e.clientY - s.y });
+        }}
+        onPointerUp={(e) => {
+          const s = startAt.current;
+          startAt.current = null;
+          setDrag(null);
+          if (!s || s.id !== e.pointerId) return;
+          const dx = e.clientX - s.x;
+          const dy = e.clientY - s.y;
+          if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return close();
+          if (many && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy))
+            return step(dx < 0 ? 1 : -1);
+          // A tap without a drag: the outer quarters move between photos.
+          if (many && Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+            const w = window.innerWidth;
+            if (e.clientX < w / 4) step(-1);
+            else if (e.clientX > (w * 3) / 4) step(1);
+          }
+        }}
+        onPointerCancel={() => {
+          startAt.current = null;
+          setDrag(null);
+        }}
+        data-lightbox-stage
+      >
         <img
           src={full[m.id] ?? m.thumb ?? ''}
-          alt=""
+          alt={many ? `Photo ${index + 1} of ${media.length}` : 'Photo'}
+          draggable={false}
           className="max-h-full max-w-full object-contain"
+          style={{
+            transform: drag
+              ? `translate(${Math.abs(drag.x) > Math.abs(drag.y) ? drag.x : 0}px, ${Math.max(0, drag.y)}px)`
+              : undefined,
+            opacity: drag && drag.y > 0 ? Math.max(0.4, 1 - drag.y / 400) : 1,
+            transition: drag
+              ? 'none'
+              : 'transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 240ms',
+          }}
         />
+        {many ? (
+          <span
+            className="type-footnote tabular absolute rounded-full bg-white/15 px-3 py-1 backdrop-blur"
+            style={{
+              top: 'calc(env(safe-area-inset-top, 0px) + 22px)',
+              left: 'calc(env(safe-area-inset-left, 0px) + 16px)',
+            }}
+            aria-hidden
+          >
+            {index + 1} / {media.length}
+          </span>
+        ) : null}
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="pressable absolute flex size-11 items-center justify-center rounded-full bg-white/15 backdrop-blur"
+          onClick={close}
+          aria-label="Close photo"
+          data-lightbox-control
+          data-lightbox-close
+          className="pressable absolute z-10 flex size-11 items-center justify-center rounded-full bg-white/15 backdrop-blur"
           style={{
             top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
             right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
@@ -595,10 +568,10 @@ export function Lightbox({
         >
           <X className="size-5" />
         </button>
-        {media.length > 1 ? (
+        {many ? (
           <div
-            className="absolute inset-x-0 flex items-center justify-center gap-2"
-            style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}
+            className="absolute inset-x-0 z-10 flex items-center justify-center gap-1"
+            style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
           >
             {media.map((x, i) => (
               <button
@@ -607,25 +580,36 @@ export function Lightbox({
                 aria-label={`Photo ${i + 1}`}
                 aria-current={i === index}
                 onClick={() => setIndex(i)}
-                className={cn('size-2.5 rounded-full', i === index ? 'bg-white' : 'bg-white/35')}
-              />
+                data-lightbox-control
+                className="flex size-8 items-center justify-center"
+              >
+                <span
+                  className={cn('size-2.5 rounded-full', i === index ? 'bg-white' : 'bg-white/35')}
+                />
+              </button>
             ))}
           </div>
         ) : null}
-        {media.length > 1 ? (
+        {many ? (
           <>
             <button
               type="button"
               aria-label="Previous photo"
-              className="absolute inset-y-0 left-0 w-1/4"
-              onClick={() => setIndex((i) => (i - 1 + media.length) % media.length)}
-            />
+              data-lightbox-control
+              onClick={() => step(-1)}
+              className="pressable absolute top-1/2 left-3 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur lg:flex"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
             <button
               type="button"
               aria-label="Next photo"
-              className="absolute inset-y-0 right-0 w-1/4"
-              onClick={() => setIndex((i) => (i + 1) % media.length)}
-            />
+              data-lightbox-control
+              onClick={() => step(1)}
+              className="pressable absolute top-1/2 right-3 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur lg:flex"
+            >
+              <ChevronRight className="size-5" />
+            </button>
           </>
         ) : null}
       </div>

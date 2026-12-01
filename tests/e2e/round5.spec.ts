@@ -106,9 +106,9 @@ test('a Smith machine bench press takes a bench angle in the logger', async ({ p
 test('a profile photo is chosen, shown in the header and removed', async ({ page }) => {
   await signUpFresh(page, { at: '/profile', tag: 'photo' });
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Fill in a form instead' }).click();
+  await page.getByRole('link', { name: 'Fill in a form instead' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Anish Verma');
-  await page.getByRole('button', { name: 'Save profile' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.locator('[data-photo-picker] [data-avatar="initials"]')).toContainText('AV');
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas');

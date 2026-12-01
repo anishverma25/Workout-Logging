@@ -283,3 +283,55 @@ describe('global leaderboard', () => {
     ).toBeTruthy();
   });
 });
+
+describe('Macrotrophy Verified on the leaderboards (0042)', () => {
+  it('shows the tick on the global and group boards, follows the owner SQL, never on initials', async () => {
+    const email = `verified.${uuid().slice(-6)}@example.com`;
+    const creator = await server.createUser(email);
+    await server.asUser(creator, (tx) =>
+      tx.query(
+        `insert into public.profiles (id, display_name, goal, experience, created_at, updated_at)
+         values ($1, 'Coach Arjun', 'strength', 'advanced', now(), now())`,
+        [uuid()],
+      ),
+    );
+    await as(creator, 'public.set_username($1)', [`coach.${uuid().slice(-5)}`]);
+    const plain = await person('Plain Member', `plain.${uuid().slice(-5)}`);
+    const viewer = await person('Viewer W', `viewer.${uuid().slice(-5)}`);
+    for (const p of [creator, plain]) await train(p, 25);
+
+    const tick = async (who: string) => {
+      const rows = (await board(viewer)).rows as (Row & { verified?: boolean })[];
+      return rows.find((r) => r.name === who)?.verified;
+    };
+    expect(await tick('Coach Arjun')).toBe(false);
+    await server.pg.query(`select public.community_owner_verify($1)`, [email]);
+    expect(await tick('Coach Arjun')).toBe(true);
+    expect(await tick('Plain Member')).toBe(false);
+
+    // Initials never carry the tick: it would point at who they are.
+    await as(creator, 'public.set_leaderboard_style($1)', ['initials']);
+    expect(await tick('C. A.')).toBe(false);
+    await as(creator, 'public.set_leaderboard_style($1)', ['name']);
+
+    // Group boards, by username.
+    const g = await as<{ id: string; code: string }>(plain, 'public.create_group($1)', ['Gym']);
+    await as(creator, 'public.join_group($1)', [g.code]);
+    const groupRows = async () =>
+      (
+        await as<{ rows: { username: string; verified: boolean; me: boolean }[] }>(
+          plain,
+          'public.get_group_board($1, $2, $3)',
+          [g.id, 'week', 0],
+        )
+      ).rows;
+    const rows = await groupRows();
+    expect(rows.find((r) => !r.me)!.verified).toBe(true);
+    expect(rows.find((r) => r.me)!.verified).toBe(false);
+
+    // The owner removes it with the same SQL as Community.
+    await server.pg.query(`select public.community_owner_unverify($1)`, [email]);
+    expect(await tick('Coach Arjun')).toBe(false);
+    expect((await groupRows()).every((r) => r.verified === false)).toBe(true);
+  });
+});

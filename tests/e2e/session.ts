@@ -28,6 +28,18 @@ export async function expireTrial(email: string, daysAgo = 1) {
   expect(res.ok).toBe(true);
 }
 
+/**
+ * Sign up and sign in open on the welcome screen (December 2026): Continue with email opens the
+ * form. Does nothing where the form is already showing.
+ */
+export async function emailStep(page: Page) {
+  const button = page.locator('[data-continue-email]');
+  const field = page.getByRole('textbox', { name: 'Email' });
+  await expect(button.or(field).first()).toBeVisible();
+  if (await button.isVisible()) await button.click();
+  await expect(field).toBeVisible();
+}
+
 /** Creates an account and returns the email it used. */
 export async function signUpFresh(page: Page, { at = '/', tag = 'e2e' } = {}): Promise<string> {
   const email = uniqueEmail(tag);
@@ -36,6 +48,7 @@ export async function signUpFresh(page: Page, { at = '/', tag = 'e2e' } = {}): P
     ? (new URLSearchParams(at.split('?')[1] ?? '').get('next') ?? '/')
     : at;
   await page.goto(`/sign-up?next=${encodeURIComponent(target)}`);
+  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

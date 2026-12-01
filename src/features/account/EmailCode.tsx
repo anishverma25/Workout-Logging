@@ -12,7 +12,6 @@ import {
 } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
 import { IconTile, InlineNotice, PrimaryButton, TextField, TextLink } from '@/components/kit';
-import { buttonClasses } from '@/components/ui/buttonStyles';
 
 /**
  * Sign-in emails (November 2026): a 6-digit code typed into the app, a plain hint about spam
@@ -184,21 +183,24 @@ function GoogleMark() {
   );
 }
 
-/**
- * Continue with Google, and an "or" line under it. Shown only when the owner has switched it on
- * (`google_sign_in`), and never in an iPhone home-screen app, where Google's page would keep
- * the sign-in to itself.
- */
-export function GoogleSignIn({ next }: { next: string }) {
+/** Whether Continue with Google can be offered here (the owner's switch, not an iPhone home-screen app). */
+export function useGoogleAvailable(): boolean {
   const flags = useAppFlags();
+  return Boolean(flags.google_sign_in) && !isIosHomeScreenApp();
+}
+
+/**
+ * Continue with Google as the first, white button on the welcome screen (December 2026).
+ * Google's mark stays in its own colours.
+ */
+export function ContinueWithGoogle({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!flags.google_sign_in || isIosHomeScreenApp()) return null;
   return (
-    <div className="mb-6 flex flex-col gap-4" data-google-sign-in>
+    <div className="flex flex-col gap-3" data-google-sign-in>
       <button
         type="button"
-        className={buttonClasses({ variant: 'secondary', size: 'lg', block: true })}
+        className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-text-1 font-semibold text-bg disabled:opacity-60"
         disabled={busy}
         onClick={() => {
           setBusy(true);
@@ -211,17 +213,10 @@ export function GoogleSignIn({ next }: { next: string }) {
           });
         }}
       >
-        <span className="inline-flex items-center gap-2.5">
-          <GoogleMark />
-          {busy ? 'Opening Google...' : 'Continue with Google'}
-        </span>
+        <GoogleMark />
+        {busy ? 'Opening Google...' : 'Continue with Google'}
       </button>
       {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
-      <div className="flex items-center gap-3" aria-hidden>
-        <span className="h-px flex-1 bg-divider" />
-        <span className="type-meta text-text-2">or with email</span>
-        <span className="h-px flex-1 bg-divider" />
-      </div>
     </div>
   );
 }
