@@ -87,9 +87,9 @@ test('an existing account signs in with an emailed code, no password', async ({ 
   await page.waitForURL(/\/sign-in/);
   await page.waitForLoadState('networkidle');
 
+  await emailStep(page);
   await page.getByRole('button', { name: 'Use an email code instead' }).click();
   await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
-  await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.locator('[data-code-entry="signin"]')).toBeVisible();

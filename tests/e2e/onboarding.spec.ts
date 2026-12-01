@@ -146,7 +146,7 @@ test('intermediate and advanced lifters choose the recommendation or their own r
   await signUpFresh(page, { at: '/setup?next=/', tag: 'adv' });
   await page.getByRole('textbox', { name: 'Your name' }).fill('Ravi');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('radio', { name: /^Strength \+ Hypertrophy/ }).click();
+  await page.getByRole('radio', { name: /^Strength and size/ }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: /^Advanced/ }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
