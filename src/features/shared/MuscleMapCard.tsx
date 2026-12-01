@@ -10,9 +10,10 @@ import {
 } from '@/domain/analytics/bodyMap';
 import type { Sex } from '@/domain/models/schemas';
 import { cn } from '@/lib/cn';
+import { heat, rgb } from '@/components/body/heat';
 
-// The drawings are large, so they load only when a workout is shown.
-const BodyMap = lazy(() => import('@/components/body/BodyMap'));
+// The body images and outlines are large, so they load only when a workout is shown.
+const RealBodyMap = lazy(() => import('@/components/body/RealBodyMap'));
 
 const setsText = (n: number) => `${n} ${n === 1 ? 'set' : 'sets'}`;
 
@@ -39,15 +40,16 @@ export function MuscleMapCard({
   const sets = useMemo(() => setsPerArea(exercises, sharesFor), [exercises]);
   const levels = useMemo(() => shadeLevels(sets), [sets]);
   const worked = useMemo(() => areasWorked(sets), [sets]);
+  const top = Math.max(1, ...worked.map((w) => w.sets));
   if (worked.length === 0) return null;
   return (
     <Card as="section" aria-labelledby={id} className={cn('p-5', className)} data-muscle-map>
       <h2 id={id} className="type-headline text-text-1">
         {title}
       </h2>
-      <div className={cn('mt-4', compact && 'mx-auto max-w-[17rem]')}>
-        <Suspense fallback={<div className="aspect-[2/1.9] w-full" aria-hidden />}>
-          <BodyMap levels={levels} sex={sex === 'female' ? 'female' : 'male'} />
+      <div className={cn('mx-auto mt-4', compact ? 'max-w-[17rem]' : 'max-w-[26rem]')}>
+        <Suspense fallback={<div className="aspect-[2/1.6] w-full" aria-hidden />}>
+          <RealBodyMap sets={sets} levels={levels} sex={sex === 'female' ? 'female' : 'male'} />
         </Suspense>
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5" data-muscle-list>
@@ -56,7 +58,7 @@ export function MuscleMapCard({
             <span
               aria-hidden
               className="size-2.5 shrink-0 rounded-full"
-              style={{ background: `var(--muscle-${levels.get(w.area) ?? 1})` }}
+              style={{ background: rgb(heat(w.sets / top)) }}
             />
             <span className="text-text-1">{BODY_AREA_LABEL[w.area]}</span>
             <span className="tabular">{setsText(w.sets)}</span>

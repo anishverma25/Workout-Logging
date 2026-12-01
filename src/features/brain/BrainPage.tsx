@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Brain, ChevronRight, FileText, HeartPulse, Scale, Utensils, Dumbbell } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ChevronRight, FileText, HeartPulse, Scale, Utensils, Dumbbell } from 'lucide-react';
 import { Link } from 'react-router';
 import { useFeature } from '@/app/entitlement';
 import { PageHeader } from '@/app/layout/PageHeader';
@@ -15,9 +15,9 @@ import { ProLock } from '../pro/ProLock';
 import { HurtsSheet } from './HurtsSheet';
 import { NextWeek } from './NextWeek';
 import { useBrain } from './useBrain';
-
-const R = 54;
-const C = 2 * Math.PI * R;
+import { BrainHero } from './BrainHero';
+import { learningProgress } from '@/domain/brain/progress';
+import { toDateKey } from '@/lib/dates';
 
 /**
  * Macrotrophy Brain: how far it has learned the person, what it read this week, what it knows
@@ -29,11 +29,6 @@ export function BrainPage() {
   const training = useTrainingData();
   const pro = useFeature('adaptive_plan');
   const [hurts, setHurts] = useState(false);
-  const [grown, setGrown] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setGrown(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   const names = useMemo(
     () => new Map((training.data?.exercises ?? []).map((e) => [e.id, e.name])),
@@ -41,10 +36,6 @@ export function BrainPage() {
   );
 
   const model: ResponseModel | null = brain.model;
-  const stage = model?.stage ?? null;
-  const learning = !stage || stage.learning;
-  const week = stage ? Math.max(1, Math.min(stage.week, stage.of)) : 1;
-  const of = stage?.of ?? 6;
   const thisWeek = brain.weeks.at(-1) ?? null;
 
   const lifts = model
@@ -54,6 +45,17 @@ export function BrainPage() {
         .slice(0, 3)
     : [];
   const found = (model?.findings ?? []).map(findingLine).filter((x): x is string => !!x);
+  const progress = learningProgress(brain.weeks, toDateKey(now));
+  // What it has learned, from the person's own numbers only: nothing is shown it does not have.
+  const facts = [
+    model?.maintenance && model.maintenance.confidence === 'personal'
+      ? `Your maintenance: ${formatNumber(Math.round(model.maintenance.value / 10) * 10)} kcal`
+      : null,
+    lifts[0]
+      ? `${names.get(lifts[0][0]) ?? 'Top lift'}: ${lifts[0][1].weekly >= 0 ? '+' : ''}${(lifts[0][1].weekly * 100).toFixed(1)}% a week`
+      : null,
+    found[0] ?? null,
+  ].filter((x): x is string => !!x);
 
   return (
     <>
@@ -67,49 +69,7 @@ export function BrainPage() {
 
       {brain.status === 'success' ? (
         <div className="flex flex-col gap-8" data-brain-page>
-          <section className="brain-hero flex flex-col items-center rounded-panel px-5 pt-7 pb-6 text-center">
-            <div className="relative size-44" aria-hidden>
-              <svg viewBox="0 0 120 120" className="size-full -rotate-90">
-                {Array.from({ length: of }, (_, i) => {
-                  const seg = C / of;
-                  const lit = learning ? i < week : true;
-                  return (
-                    <circle
-                      key={i}
-                      cx="60"
-                      cy="60"
-                      r={R}
-                      fill="none"
-                      stroke={lit ? 'var(--lime)' : 'var(--fill)'}
-                      strokeWidth="7"
-                      strokeLinecap="round"
-                      strokeDasharray={`${grown || !lit ? seg - 9 : 0} ${C}`}
-                      strokeDashoffset={-(i * seg + 4.5)}
-                      className={lit ? 'score-arc brain-seg' : undefined}
-                      style={{ transitionDelay: `${i * 110}ms` }}
-                    />
-                  );
-                })}
-              </svg>
-              <span className="brain-core absolute inset-0 m-auto grid size-24 place-items-center rounded-full text-lime">
-                <Brain className="size-11" strokeWidth={1.5} />
-              </span>
-            </div>
-            <p className="type-caption mt-4 font-semibold text-lime">
-              {learning ? `Week ${week} of ${of}` : `${model?.weeksLogged ?? 0} weeks read`}
-            </p>
-            <h2
-              className="mt-1 text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-text-1"
-              data-brain-stage
-            >
-              {learning ? 'Learning you' : 'It knows you'}
-            </h2>
-            <p className="type-subhead mt-1.5 max-w-[32ch] text-text-2">
-              {learning
-                ? `Until week ${of}, your plan uses research defaults. Every workout, meal and weigh-in teaches it how your body responds.`
-                : 'Your plan now follows how your own body has responded, and keeps checking every week.'}
-            </p>
-          </section>
+          <BrainHero learning={progress} facts={facts} />
 
           <Section title="This week it read">
             <ul className="grid grid-cols-3 gap-2">

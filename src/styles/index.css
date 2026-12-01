@@ -1973,3 +1973,145 @@ html[data-landing] #landing {
     animation: none;
   }
 }
+
+/* The Brain's learning stage (December 2026): a ring that fills day by day, a brain of lit points,
+   data flowing in, and the moment it knows you. Everything is still with reduced motion. */
+.brain-stage {
+  background:
+    radial-gradient(70% 50% at 50% 30%, rgb(198 244 50 / calc(0.04 + 0.12 * var(--k, 0))), transparent 70%),
+    linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--surface) 80%, var(--bg)));
+}
+.brain-track {
+  stroke: var(--surface-3);
+}
+.brain-tick {
+  stroke: var(--bg);
+}
+.brain-tick-on {
+  stroke: color-mix(in oklab, var(--lime) 55%, var(--bg));
+}
+.brain-arc,
+.brain-shimmer {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 15px), black calc(100% - 14px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 15px), black calc(100% - 14px));
+}
+.brain-arc {
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--lime) 62%, var(--bg)) 0deg,
+    var(--lime) var(--deg, 0deg),
+    transparent var(--deg, 0deg)
+  );
+  filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.35));
+}
+.brain-stage.is-full .brain-arc {
+  background: var(--lime);
+}
+.brain-shimmer {
+  opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0deg, rgb(255 255 255 / 0.85) 28deg, transparent 60deg);
+  mix-blend-mode: overlay;
+  transition: opacity 0.8s;
+  animation: brain-spin 5.5s linear infinite;
+}
+.brain-stage.is-full .brain-shimmer {
+  opacity: 0.9;
+}
+@keyframes brain-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.brain-head {
+  fill: var(--pro-a);
+}
+.brain-head-glow {
+  fill: var(--lime);
+  opacity: 0.22;
+}
+.brain-halo {
+  background: radial-gradient(circle, rgb(198 244 50 / 0.28), transparent 68%);
+  opacity: calc(0.25 + 0.75 * var(--k, 0));
+  animation: brain-breathe 4.2s ease-in-out infinite;
+}
+@keyframes brain-breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: calc(0.15 + 0.6 * var(--k, 0));
+  }
+}
+.brain-pulse {
+  border: 1.5px solid rgb(198 244 50 / 0.5);
+  opacity: 0;
+  animation: brain-pulse 4.2s ease-out infinite;
+}
+.brain-pulse:nth-of-type(2) {
+  animation-delay: 1.4s;
+}
+.brain-pulse:nth-of-type(3) {
+  animation-delay: 2.8s;
+}
+@keyframes brain-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.brain-outline {
+  fill: rgb(198 244 50 / 0.04);
+  stroke: var(--lime);
+}
+.brain-link {
+  stroke: var(--lime);
+}
+.brain-node {
+  fill: var(--lime);
+}
+.brain-stage.is-flash .brain-arc {
+  animation: brain-flash 1s ease-out;
+}
+@keyframes brain-flash {
+  0% {
+    filter: drop-shadow(0 0 22px rgb(198 244 50 / 1)) brightness(1.5);
+  }
+}
+.brain-swap {
+  animation: brain-swap 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes brain-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+.brain-week {
+  background: var(--surface-3);
+}
+.brain-week b {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--lime) 62%, var(--bg)), var(--lime));
+}
+.brain-fact {
+  animation: brain-swap 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.brain-stage.is-calm .brain-halo,
+.brain-stage.is-calm .brain-pulse,
+.brain-stage.is-calm .brain-shimmer,
+.brain-stage.is-calm .brain-swap,
+.brain-stage.is-calm .brain-fact {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brain-halo,
+  .brain-pulse,
+  .brain-shimmer,
+  .brain-swap,
+  .brain-fact,
+  .brain-stage.is-flash .brain-arc {
+    animation: none;
+  }
+}
