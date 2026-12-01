@@ -1,22 +1,15 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Mail, Star } from 'lucide-react';
-import { averageRating } from '@/app/marketing';
+import { Brain, Dumbbell, Flame, Mail, Trophy, Utensils, Zap, type LucideIcon } from 'lucide-react';
 import { APP_NAME } from '@/app/navigation';
 import { BrandMark } from '@/app/layout/BrandMark';
 import { ContinueWithGoogle, useGoogleAvailable } from './EmailCode';
 
-/** Real screens from the app (the same ones as the home page), fanned out behind the buttons. */
-const SCREENS = [
-  { key: 'logger', src: '/landing/screen-logger', place: 'auth-phone-left' },
-  { key: 'food', src: '/landing/screen-food', place: 'auth-phone-right' },
-  { key: 'home', src: '/landing/screen-home', place: 'auth-phone-center' },
-] as const;
-
 /**
- * The first screen of sign up and sign in (December 2026): the app itself as the background
- * (three real screens in a lime light, fading into black), the mark and one line, then
- * Continue with Google, Continue with email, and the policies. The email form is one tap away.
+ * The first screen of sign up and sign in (December 2026, second version): a calm black page
+ * with a faint glow behind the mark, one line, then Continue with Google, Continue with email
+ * and the policies. Nothing sits behind the text, so every word and button reads at once on any
+ * screen. The email form is one tap away.
  */
 export function AuthWelcome({
   kind,
@@ -31,44 +24,42 @@ export function AuthWelcome({
   const signup = kind === 'signup';
   return (
     <div className="auth-welcome relative isolate" data-auth-welcome={kind}>
-      <Backdrop />
+      <div aria-hidden className="auth-calm pointer-events-none fixed inset-0 -z-10" />
       <div
-        className="relative z-10 mx-auto flex w-full max-w-[26rem] flex-col justify-end pt-6 pb-6 lg:justify-center lg:pb-12"
+        className="relative z-10 mx-auto flex w-full max-w-[24rem] flex-col py-6"
         style={{
           minHeight:
             'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))',
         }}
       >
-        <div className="auth-welcome-in flex flex-col items-center text-center">
-          <span className="flex items-center gap-2.5">
-            <BrandMark className="size-9" />
-            <span className="type-title text-text-1">{APP_NAME}</span>
-          </span>
-          <h1 className="type-display mt-5 text-text-1 [text-wrap:balance]">
-            {signup ? 'Lift. Eat. Progress.' : 'Welcome back'}
-          </h1>
-          <p className="type-body mt-2 max-w-[22rem] text-text-2 [text-wrap:balance]">
-            {signup
-              ? 'Your workouts, your food and a plan that learns how your body responds.'
-              : 'Everything you logged is waiting for you.'}
-          </p>
-        </div>
+        <div className="flex flex-1 flex-col justify-center">
+          <div className="auth-welcome-in flex flex-col items-center text-center">
+            <Orbit />
+            <p className="type-headline mt-4 font-semibold text-text-2">{APP_NAME}</p>
+            <h1 className="type-display mt-2 text-text-1 [text-wrap:balance]">
+              {signup ? 'Create your account' : 'Welcome back'}
+            </h1>
+            <p className="type-body mt-2 max-w-[20rem] text-text-2 [text-wrap:balance]">
+              {signup
+                ? 'Track workouts and food in one place, with a plan that learns how your body responds.'
+                : 'Sign in to pick up where you left off.'}
+            </p>
+          </div>
 
-        <div className="auth-welcome-in auth-welcome-in-2 mt-8 flex flex-col gap-3">
-          {google ? <ContinueWithGoogle next={next} /> : null}
-          <button
-            type="button"
-            onClick={onEmail}
-            className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-surface-2 font-semibold text-text-1 ring-1 ring-divider"
-            data-continue-email
-          >
-            <Mail className="size-5" aria-hidden />
-            Continue with email
-          </button>
-        </div>
+          <div className="auth-welcome-in auth-welcome-in-2 mt-10 flex flex-col gap-3">
+            {google ? <ContinueWithGoogle next={next} /> : null}
+            <button
+              type="button"
+              onClick={onEmail}
+              className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-surface-2 font-semibold text-text-1 ring-1 ring-divider ring-inset"
+              data-continue-email
+            >
+              <Mail className="size-5" aria-hidden />
+              Continue with email
+            </button>
+          </div>
 
-        <div className="auth-welcome-in auth-welcome-in-3 mt-6 flex flex-col items-center gap-4">
-          <p className="type-body text-text-2">
+          <p className="auth-welcome-in auth-welcome-in-3 type-body mt-6 text-center text-text-2">
             {signup ? 'Already have an account? ' : 'New here? '}
             <Link
               to={`${signup ? '/sign-in' : '/sign-up'}?next=${encodeURIComponent(next)}`}
@@ -77,11 +68,15 @@ export function AuthWelcome({
               {signup ? 'Sign in' : 'Create an account'}
             </Link>
           </p>
-          <nav aria-label="Policies" className="flex items-center gap-5">
-            <PolicyLink to="/privacy">Privacy policy</PolicyLink>
-            <PolicyLink to="/terms">Terms of service</PolicyLink>
-          </nav>
         </div>
+
+        <nav
+          aria-label="Policies"
+          className="auth-welcome-in auth-welcome-in-3 mt-8 flex items-center justify-center gap-5"
+        >
+          <PolicyLink to="/privacy">Privacy policy</PolicyLink>
+          <PolicyLink to="/terms">Terms of service</PolicyLink>
+        </nav>
       </div>
     </div>
   );
@@ -98,37 +93,64 @@ function PolicyLink({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-/** Decorative: hidden from assistive technology, still with reduced motion. */
-function Backdrop() {
+/** Small tiles in the app's colours that circle the mark: training, food, the Brain, records. */
+const OUTER: { icon: LucideIcon; color: string; at: number }[] = [
+  { icon: Dumbbell, color: 'var(--lime)', at: 20 },
+  { icon: Utensils, color: 'var(--warning)', at: 110 },
+  { icon: Brain, color: 'var(--info)', at: 200 },
+  { icon: Trophy, color: 'var(--gold)', at: 290 },
+];
+const INNER: { icon: LucideIcon; color: string; at: number }[] = [
+  { icon: Flame, color: 'var(--rival)', at: 60 },
+  { icon: Zap, color: 'var(--lime)', at: 240 },
+];
+
+/**
+ * The mark in the middle of two faint rings, with tiles slowly orbiting it over a fine grid
+ * that fades out. Decorative and above the text, never behind it; still with reduced motion.
+ */
+function Orbit() {
   return (
-    <div
-      aria-hidden
-      className="auth-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-    >
-      <div className="auth-art-glow absolute inset-0" />
-      <div className="auth-art-grid absolute inset-0" />
-      <div className="auth-stage absolute inset-x-0 top-0">
-        {SCREENS.map((s) => (
-          <div key={s.key} className={`auth-phone ${s.place}`}>
-            <img
-              src={`${s.src}-390.webp`}
-              srcSet={`${s.src}-390.webp 390w, ${s.src}-780.webp 780w`}
-              sizes="(min-width: 64rem) 300px, 45vw"
-              width={390}
-              height={794}
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              className="block h-full w-full object-cover object-top"
-            />
-          </div>
+    <div className="auth-orbit" aria-hidden data-auth-orbit>
+      <div className="auth-orbit-grid" />
+      <div className="auth-orbit-ring auth-orbit-ring-outer" />
+      <div className="auth-orbit-ring auth-orbit-ring-inner" />
+      <div className="auth-orbit-spin">
+        {OUTER.map((c) => (
+          <Chip key={c.at} {...c} ring="outer" />
         ))}
-        <span className="auth-art-chip auth-backdrop-chip type-caption absolute flex items-center gap-1.5 rounded-full bg-surface-2/90 px-3 py-1.5 font-semibold text-text-1 backdrop-blur">
-          <Star className="size-3.5 fill-gold text-gold" strokeWidth={0} />
-          {averageRating()} from members
-        </span>
       </div>
-      <div className="auth-backdrop-shade absolute inset-0" />
+      <div className="auth-orbit-spin auth-orbit-spin-reverse">
+        {INNER.map((c) => (
+          <Chip key={c.at} {...c} ring="inner" />
+        ))}
+      </div>
+      <span className="auth-mark absolute top-1/2 left-1/2 flex size-[4.5rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[1.35rem]">
+        <BrandMark className="size-[4.5rem] rounded-[1.35rem]" />
+      </span>
     </div>
+  );
+}
+
+function Chip({
+  icon: Icon,
+  color,
+  at,
+  ring,
+}: {
+  icon: LucideIcon;
+  color: string;
+  at: number;
+  ring: 'outer' | 'inner';
+}) {
+  return (
+    <span
+      className={`auth-orbit-slot auth-orbit-slot-${ring}`}
+      style={{ '--at': `${at}deg` } as React.CSSProperties}
+    >
+      <span className="auth-orbit-chip" style={{ '--chip': color } as React.CSSProperties}>
+        <Icon className="size-[1.125rem]" strokeWidth={2} />
+      </span>
+    </span>
   );
 }

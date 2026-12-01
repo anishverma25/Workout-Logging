@@ -1833,73 +1833,114 @@ html[data-landing] #landing {
   }
 }
 
-/* The welcome screen of sign up and sign in (December 2026): three real screens large behind
-   the buttons, fading into black so the text and buttons always read. */
-.auth-stage {
-  height: 70dvh;
-}
-.auth-stage .auth-phone-center {
-  --pw: min(13.5rem, 44vw);
-  top: max(2.5rem, 7dvh);
-}
-.auth-stage .auth-phone-left,
-.auth-stage .auth-phone-right {
-  --pw: min(11rem, 36vw);
-  top: calc(max(2.5rem, 7dvh) + 2.5rem);
-}
-.auth-stage .auth-phone-left {
-  --dx: calc(-50% - min(9.5rem, 30vw));
-}
-.auth-stage .auth-phone-right {
-  --dx: calc(-50% + min(9.5rem, 30vw));
-}
-.auth-backdrop-chip {
-  left: 50%;
-  top: max(1rem, 3dvh);
-  transform: translateX(-50%);
-  z-index: 4;
-  animation: none;
-}
-.auth-backdrop-shade {
+/* The welcome screen of sign up and sign in (December 2026, second version): black, with one
+   faint lime light behind the mark and nothing behind the text or buttons. */
+.auth-calm {
   background:
-    linear-gradient(
-      to bottom,
-      transparent 0%,
-      transparent 28%,
-      color-mix(in oklab, var(--bg) 70%, transparent) 46%,
-      var(--bg) 60%
-    );
+    radial-gradient(
+      42rem 26rem at 50% 30%,
+      color-mix(in oklab, var(--lime) 9%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
 }
-@media (min-width: 64rem) {
-  .auth-stage {
-    height: 100dvh;
+/* The orbit above the title: the mark, two rings, tiles in the app's colours circling slowly. */
+.auth-orbit {
+  --size: min(16rem, 30dvh, 78vw);
+  --r-outer: calc(var(--size) * 0.46);
+  --r-inner: calc(var(--size) * 0.29);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.auth-orbit-grid {
+  position: absolute;
+  inset: -18%;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--lime) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--lime) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(closest-side, black 30%, transparent 100%);
+  mask-image: radial-gradient(closest-side, black 30%, transparent 100%);
+  animation: auth-grid-drift 18s linear infinite;
+}
+@keyframes auth-grid-drift {
+  to {
+    background-position: 22px 22px;
   }
-  .auth-stage .auth-phone-center {
-    --pw: 17rem;
-    top: 8dvh;
-    margin-top: 0;
+}
+.auth-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--lime) 18%, transparent);
+  transform: translate(-50%, -50%);
+}
+.auth-orbit-ring-outer {
+  width: calc(var(--r-outer) * 2);
+  height: calc(var(--r-outer) * 2);
+}
+.auth-orbit-ring-inner {
+  width: calc(var(--r-inner) * 2);
+  height: calc(var(--r-inner) * 2);
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--text-1) 10%, transparent);
+}
+.auth-orbit-spin {
+  position: absolute;
+  inset: 0;
+  animation: auth-orbit-turn 48s linear infinite;
+}
+.auth-orbit-spin-reverse {
+  animation-duration: 36s;
+  animation-direction: reverse;
+}
+@keyframes auth-orbit-turn {
+  to {
+    transform: rotate(360deg);
   }
-  .auth-stage .auth-phone-left,
-  .auth-stage .auth-phone-right {
-    --pw: 14rem;
-    top: calc(8dvh + 3rem);
-    margin-top: 0;
-  }
-  .auth-stage .auth-phone-left {
-    --dx: calc(-50% - 16rem);
-  }
-  .auth-stage .auth-phone-right {
-    --dx: calc(-50% + 16rem);
-  }
-  .auth-backdrop-shade {
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      transparent 34%,
-      color-mix(in oklab, var(--bg) 75%, transparent) 52%,
-      var(--bg) 66%
-    );
-  }
+}
+.auth-orbit-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.auth-orbit-slot-outer {
+  transform: rotate(var(--at)) translateY(calc(var(--r-outer) * -1)) rotate(calc(var(--at) * -1));
+}
+.auth-orbit-slot-inner {
+  transform: rotate(var(--at)) translateY(calc(var(--r-inner) * -1)) rotate(calc(var(--at) * -1));
+}
+/* Each tile turns back against its ring, so the icons stay upright. */
+.auth-orbit-chip {
+  position: absolute;
+  left: -1.125rem;
+  top: -1.125rem;
+  display: flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: var(--chip);
+  background: color-mix(in oklab, var(--chip) 14%, var(--surface));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--chip) 28%, transparent),
+    0 8px 24px -10px color-mix(in oklab, var(--chip) 60%, transparent);
+  animation: auth-orbit-turn 48s linear infinite reverse;
+}
+.auth-orbit-spin-reverse .auth-orbit-chip {
+  animation-duration: 36s;
+  animation-direction: normal;
+}
+.auth-mark {
+  animation: auth-mark-glow 4.5s ease-in-out infinite;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--lime) 12%, transparent),
+    0 18px 48px -18px color-mix(in oklab, var(--lime) 45%, transparent);
 }
 .auth-welcome-in {
   animation: auth-welcome-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -1916,8 +1957,19 @@ html[data-landing] #landing {
     transform: translateY(12px);
   }
 }
+@keyframes auth-mark-glow {
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--lime) 22%, transparent),
+      0 18px 60px -12px color-mix(in oklab, var(--lime) 65%, transparent);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .auth-welcome-in {
+  .auth-welcome-in,
+  .auth-orbit-grid,
+  .auth-orbit-spin,
+  .auth-orbit-chip,
+  .auth-mark {
     animation: none;
   }
 }
