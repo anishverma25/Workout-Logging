@@ -205,8 +205,12 @@ const records = (page) =>
 /** Signs up on the version being served and waits until its offline copy is in charge. */
 async function signUp(page) {
   await page.goto(`${BASE}/sign-up?next=/more`);
-  await page
-    .getByRole('textbox', { name: 'Email' })
+  // From December 2026 sign up opens on a welcome screen; older versions show the form at once.
+  const email = page.getByRole('textbox', { name: 'Email' });
+  const welcome = page.locator('[data-continue-email]');
+  await email.or(welcome).first().waitFor({ timeout: 30_000 });
+  if (await welcome.isVisible()) await welcome.click();
+  await email
     .fill(`update-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-9');
   await page.getByRole('button', { name: 'Create account' }).click();
