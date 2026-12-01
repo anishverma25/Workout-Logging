@@ -1,11 +1,16 @@
 import { MARK_LIME, MARK_WHITE } from '@/app/brandPaths';
 import type { MapArt } from './mapArt';
 import {
+  BASE_SCALE,
   boxGeometry,
   CARD_H,
   CARD_W,
   DEFAULT_PLACEMENT,
+  FRAME_BOTTOM,
+  FRAME_TOP,
+  moveBox,
   SAFE_BOTTOM,
+  SIZE_MIN,
   SAFE_TOP,
   type BoxGeometry,
   type BoxPlacement,
@@ -1324,6 +1329,8 @@ export interface RenderInput {
 
 export interface BoxResult {
   geometry: BoxGeometry;
+  /** Where the box was drawn from: the stored placement, or the fitted one for an untouched map. */
+  placement: BoxPlacement;
   /** The box's natural size, for moving and resizing in the editor. */
   w0: number;
   h0: number;
@@ -1341,8 +1348,37 @@ export function mapBoxSize(art: MapArt) {
   return { w0: figW * 2 + gap, h0: figW / art.aspect, figW, gap };
 }
 
-function renderMapBox(ctx: Ctx, art: MapArt, place: BoxPlacement): BoxResult {
+const isDefaultMap = (p: BoxPlacement) =>
+  p.px === DEFAULT_MAP_PLACEMENT.px &&
+  p.py === DEFAULT_MAP_PLACEMENT.py &&
+  p.size === DEFAULT_MAP_PLACEMENT.size &&
+  p.tilt === DEFAULT_MAP_PLACEMENT.tilt;
+
+/**
+ * Where an untouched map goes (December 2026): centred in the free room above the stats (or
+ * below them, when the stats sit high and there is more room there), made smaller only when the
+ * room is short, so the map and the stats never cover each other. Once the person moves or
+ * resizes the map, their placement is used as it is.
+ */
+export function fittedMapPlacement(art: MapArt, stats: BoxGeometry): BoxPlacement {
+  const { w0, h0 } = mapBoxSize(art);
+  const gap = 32;
+  const above = stats.top - gap - FRAME_TOP;
+  const below = FRAME_BOTTOM - (stats.top + stats.h) - gap;
+  const room = Math.max(above, below);
+  const size = Math.max(
+    SIZE_MIN,
+    Math.min(DEFAULT_MAP_PLACEMENT.size, Math.floor((100 * room) / (h0 * BASE_SCALE))),
+  );
+  const base: BoxPlacement = { px: 0.5, py: above >= below ? 0 : 1, size, tilt: 0 };
+  const g = boxGeometry(base, w0, h0);
+  const spare = Math.max(0, room - g.h);
+  return moveBox(base, 0, above >= below ? spare / 2 : -spare / 2, w0, h0);
+}
+
+function renderMapBox(ctx: Ctx, art: MapArt, stored: BoxPlacement, stats: BoxGeometry): BoxResult {
   const { w0, h0, figW, gap } = mapBoxSize(art);
+  const place = isDefaultMap(stored) ? fittedMapPlacement(art, stats) : stored;
   const g = boxGeometry(place, w0, h0);
   ctx.save();
   ctx.translate(g.left, g.top);
@@ -1355,7 +1391,7 @@ function renderMapBox(ctx: Ctx, art: MapArt, place: BoxPlacement): BoxResult {
   ctx.drawImage(art.front, 0, 0, figW, h0);
   ctx.drawImage(art.back, figW + gap, 0, figW, h0);
   ctx.restore();
-  return { geometry: g, w0, h0 };
+  return { geometry: g, placement: place, w0, h0 };
 }
 
 function drawBackground(ctx: Ctx, style: StoryStyle, photo: StoryPhoto | null) {
@@ -1570,9 +1606,6 @@ export function renderStory(
   }
   brand(ctx, style, content, name, theme);
 
-  const mapBox =
-    showsMap(style) && input.map ? renderMapBox(ctx, input.map, style.mapPlacement) : null;
-
   const w0 = design.width * U;
   const solid = theme.bo >= 0.7;
   const ink = style.design === 'E' && solid ? '#10130a' : theme.tx;
@@ -1590,6 +1623,9 @@ export function renderStory(
   const h0 = DESIGN_DRAW[design.id](args(true, 0));
   ctx.restore();
   const g = boxGeometry(style.placement, w0, h0);
+  // The map is drawn first, under the stats, placed knowing where the stats are.
+  const mapBox =
+    showsMap(style) && input.map ? renderMapBox(ctx, input.map, style.mapPlacement, g) : null;
   ctx.save();
   ctx.translate(g.left, g.top);
   ctx.scale(g.scale, g.scale);
@@ -1601,5 +1637,5 @@ export function renderStory(
   ctx.restore();
   blurSource = null;
   baseTransform = null;
-  return { geometry: g, w0, h0, map: mapBox };
+  return { geometry: g, placement: style.placement, w0, h0, map: mapBox };
 }

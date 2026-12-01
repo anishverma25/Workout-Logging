@@ -257,6 +257,13 @@ export function StoryEditor({
       { content, style: styleRef.current, photo, name, map: art },
       { editing: true, guides },
     );
+    // Where each box landed, in card pixels, for the layout checks in the e2e tests.
+    const box = (g: { left: number; top: number; w: number; h: number }) =>
+      [g.left, g.top, g.w, g.h].map((v) => Math.round(v)).join(',');
+    canvas.dataset.box = box(last.current.geometry);
+    canvas.dataset.design = styleRef.current.design;
+    if (last.current.map) canvas.dataset.mapBox = box(last.current.map.geometry);
+    else delete canvas.dataset.mapBox;
     // The round resize handles follow their box's corner.
     const rect = canvas.getBoundingClientRect();
     const k = rect.width / CARD_W;
@@ -306,8 +313,11 @@ export function StoryEditor({
     w0: boxOf(target)?.w0 ?? 1,
     h0: boxOf(target)?.h0 ?? 1,
   });
+  // The map starts from where it was drawn (fitted above the stats until first moved).
   const placementOf = (target: Target) =>
-    target === 'map' ? styleRef.current.mapPlacement : styleRef.current.placement;
+    target === 'map'
+      ? (last.current?.map?.placement ?? styleRef.current.mapPlacement)
+      : styleRef.current.placement;
 
   function onDown(e: PointerEvent<HTMLElement>, handle: Target | null) {
     const r = last.current;
