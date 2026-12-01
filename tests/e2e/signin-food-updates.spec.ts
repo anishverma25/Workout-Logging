@@ -105,8 +105,8 @@ test('an existing account signs in with an emailed code, no password', async ({ 
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(/\/sign-in/);
   await page.waitForLoadState('networkidle');
-  await page.getByRole('button', { name: 'Use an email code instead' }).click();
   await emailStep(page);
+  await page.getByRole('button', { name: 'Use an email code instead' }).click();
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('nobody'));
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.getByRole('alert')).toContainText('There is no account with this email yet');

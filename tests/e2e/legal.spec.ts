@@ -48,7 +48,9 @@ test('the refund policy says plainly that payments are not refunded', async ({ p
 
 test('sign up and the Pro page link to the policies', async ({ page }) => {
   await page.goto('/sign-up');
-  await page.getByRole('link', { name: 'Terms', exact: true }).click();
+  // The welcome screen carries both policies.
+  await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeVisible();
+  await page.getByRole('link', { name: 'Terms of service' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Terms and conditions' })).toBeVisible();
   await signUpFresh(page, { at: '/pro', tag: 'legal' });
   await page
