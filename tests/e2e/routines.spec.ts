@@ -134,7 +134,8 @@ test('custom exercise: create, find, edit, delete', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'Delete exercise' }).click();
 
-  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('landmine');
+  // "landmine" alone also finds the library's Meadows row (a landmine row), so search the name.
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('half-kneeling landmine');
   await expect(page.getByText('Nothing matches those filters.')).toBeVisible();
 });
 
