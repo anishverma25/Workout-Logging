@@ -143,7 +143,12 @@ function Figure({
         })}
         {masks.map((m, i) =>
           heatOf.has(m.group) ? (
-            <g key={`m${i}`} mask={`url(#${id}-m${i})`} data-muscle={m.group}>
+            <g
+              key={`m${i}`}
+              mask={`url(#${id}-m${i})`}
+              data-muscle={m.group}
+              data-heat={heatOf.get(m.group)!.toFixed(2)}
+            >
               <image href={href} width={VIEW_W} height={VIEW_H} filter={`url(#${id}-t${i})`} />
             </g>
           ) : null,
