@@ -84,6 +84,13 @@ export const Exercise = z.object({
   loadMode: LoadMode,
   instructions: z.string().nullable(),
   isCustom: z.boolean(),
+  /**
+   * Own exercises only (December 2026): the detailed muscle groups chosen ("forearms", "traps",
+   * "obliques"; `domain/muscles/custom.ts`). primaryMuscle and secondaryMuscles keep the nearest
+   * of the 12 stored groups, which older app versions read.
+   */
+  primaryGroup: z.string().min(1).max(40).nullish(),
+  secondaryGroups: z.array(z.string().min(1).max(40)).max(12).nullish(),
 });
 export type Exercise = z.infer<typeof Exercise>;
 
@@ -561,6 +568,9 @@ export const CustomExerciseInput = z.object({
   trackingType: TrackingType,
   loadMode: LoadMode,
   instructions: z.string().trim().max(1000).nullable(),
+  /** The detailed groups (December 2026); when set, the 12-group fields follow from them. */
+  primaryGroup: z.string().min(1).max(40).nullish(),
+  secondaryGroups: z.array(z.string().min(1).max(40)).max(12).nullish(),
 });
 export type CustomExerciseInput = z.infer<typeof CustomExerciseInput>;
 

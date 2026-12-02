@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chips, MultiChips, TextArea, TextField } from '@/components/ui/Fields';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -6,6 +6,10 @@ import { Sheet } from '@/components/ui/Sheet';
 import { readableError } from '@/lib/errors';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
+import { Switch } from '@/components/kit';
+import { shareExercise, ShareExerciseError } from '@/app/sharedExercises';
+import { useAccount } from '@/app/account';
+import { EXERCISE_GROUPS, GROUP_FOR_LEGACY, legacyMuscles } from '@/domain/muscles/custom';
 import { useLiveData } from '@/data/hooks';
 import {
   createCustomExercise,
@@ -16,17 +20,14 @@ import {
   CATEGORY_LABELS,
   EQUIPMENT_LABELS,
   LOAD_MODE_LABELS,
-  MUSCLE_LABELS,
   TRACKING_HINTS,
   TRACKING_LABELS,
 } from '@/domain/models/labels';
 import {
   Equipment,
-  MUSCLE_GROUPS,
   TrackingType,
   type CustomExerciseInput,
   type Exercise,
-  type MuscleGroup,
 } from '@/domain/models/schemas';
 
 interface Props {
@@ -43,6 +44,8 @@ const blank = (name = ''): CustomExerciseInput => ({
   name,
   primaryMuscle: 'chest',
   secondaryMuscles: [],
+  primaryGroup: 'pecs',
+  secondaryGroups: [],
   equipment: 'barbell',
   category: 'compound',
   trackingType: 'weight_reps',
@@ -59,9 +62,21 @@ const fromExercise = (e: Exercise): CustomExerciseInput => ({
   trackingType: e.trackingType,
   loadMode: e.loadMode,
   instructions: e.instructions ?? '',
+  // Exercises saved before December 2026 had only the 12 groups: start from the nearest one.
+  primaryGroup: e.primaryGroup ?? GROUP_FOR_LEGACY[e.primaryMuscle],
+  secondaryGroups:
+    e.secondaryGroups ??
+    e.secondaryMuscles.map((m) => GROUP_FOR_LEGACY[m]).filter((g) => g !== 'cardio'),
 });
 
-const muscles = MUSCLE_GROUPS.map((m) => ({ value: m, label: MUSCLE_LABELS[m] }));
+/** The muscle groups by body region, in the order of the body (chest first, neck last). */
+const REGIONS = [...new Set(EXERCISE_GROUPS.map((g) => g.region))].map((region) => ({
+  region,
+  options: EXERCISE_GROUPS.filter((g) => g.region === region).map((g) => ({
+    value: g.id,
+    label: g.label,
+  })),
+}));
 
 /** Form state lives in the open sheet only, so each opening starts from the current values. */
 export function CustomExerciseSheet(props: Props) {
@@ -75,6 +90,9 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [forEveryone, setForEveryone] = useState(false);
+  const signedIn = useAccount().status === 'signedIn';
+  const shareLabel = useId();
   const editing = !!exercise;
 
   const deps = useLiveData(
@@ -84,6 +102,17 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
   const trackingLocked = editing && (deps.data?.loggedSets ?? 0) > 0;
   const set = <K extends keyof CustomExerciseInput>(key: K, value: CustomExerciseInput[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+  // The detailed groups decide the 12-group fields older app versions read.
+  const setGroups = (primary: string, secondary: string[]) => {
+    const sec = [...new Set(secondary)].filter((g) => g !== primary && g !== 'cardio');
+    setForm((f) => ({
+      ...f,
+      primaryGroup: primary,
+      secondaryGroups: sec,
+      ...legacyMuscles(primary, sec),
+    }));
+  };
+  const pickPrimary = (g: string) => setGroups(g, form.secondaryGroups ?? []);
 
   async function save() {
     setBusy(true);
@@ -92,7 +121,18 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
       const saved = editing
         ? await updateCustomExercise(db, exercise.id, form)
         : await createCustomExercise(db, form);
-      toast(editing ? 'Exercise updated' : `${saved.name} added to your exercises`);
+      let note = editing ? 'Exercise updated' : `${saved.name} added to your exercises`;
+      if (forEveryone) {
+        try {
+          const { existing } = await shareExercise(saved);
+          note = existing
+            ? `${note}. The library already has an exercise named ${saved.name}.`
+            : `${note}, and to the library for everyone.`;
+        } catch (e) {
+          note = `${note}. ${e instanceof ShareExerciseError ? e.message : 'It could not be added for everyone.'}`;
+        }
+      }
+      toast(note);
       onSaved?.(saved);
       onClose();
     } catch (err) {
@@ -149,37 +189,50 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
           placeholder="For example, landmine press"
         />
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium text-muted">Primary muscle</legend>
-          <Chips
-            label="Primary muscle"
-            options={muscles}
-            value={form.primaryMuscle}
-            onChange={(m) =>
-              m &&
-              setForm((f) => ({
-                ...f,
-                primaryMuscle: m,
-                secondaryMuscles: f.secondaryMuscles.filter((x) => x !== m),
-              }))
-            }
-            className="sm:flex-wrap"
-          />
+        <fieldset className="flex flex-col gap-3" data-primary-groups>
+          <legend className="mb-2 text-sm font-medium text-muted">Main muscle</legend>
+          {REGIONS.map((r) => (
+            <div key={r.region}>
+              <p className="type-caption mb-1.5 text-text-2">{r.region}</p>
+              <Chips
+                label={`Main muscle, ${r.region}`}
+                options={r.options}
+                value={
+                  r.options.some((o) => o.value === form.primaryGroup) ? form.primaryGroup! : null
+                }
+                onChange={(g) => g && pickPrimary(g)}
+              />
+            </div>
+          ))}
         </fieldset>
 
-        <fieldset>
+        <fieldset className="flex flex-col gap-3" data-secondary-groups>
           <legend className="mb-2 text-sm font-medium text-muted">
-            Secondary muscles <span className="font-normal text-faint">(optional)</span>
+            Also works <span className="font-normal text-faint">(optional)</span>
           </legend>
-          <MultiChips<MuscleGroup>
-            label="Secondary muscles"
-            options={muscles.filter((m) => m.value !== form.primaryMuscle)}
-            value={form.secondaryMuscles}
-            onChange={(v) => set('secondaryMuscles', v)}
-          />
-          <p className="mt-2 text-sm text-faint">
-            Muscle workload counts a working set as 1 for the primary muscle and 0.5 for each
-            secondary muscle.
+          {REGIONS.filter((r) => r.region !== 'Cardio').map((r) => (
+            <div key={r.region}>
+              <p className="type-caption mb-1.5 text-text-2">{r.region}</p>
+              <MultiChips<string>
+                label={`Also works, ${r.region}`}
+                options={r.options.filter((o) => o.value !== form.primaryGroup)}
+                value={(form.secondaryGroups ?? []).filter((g) =>
+                  r.options.some((o) => o.value === g),
+                )}
+                onChange={(v) =>
+                  setGroups(form.primaryGroup!, [
+                    ...(form.secondaryGroups ?? []).filter(
+                      (g) => !r.options.some((o) => o.value === g),
+                    ),
+                    ...v,
+                  ])
+                }
+              />
+            </div>
+          ))}
+          <p className="text-sm text-faint">
+            Muscle workload counts a working set as 1 for the main muscle and 0.5 for each one it
+            also works.
           </p>
         </fieldset>
 
@@ -249,6 +302,23 @@ function CustomExerciseForm({ onClose, exercise, initialName, onSaved }: Props) 
           onChange={(e) => set('instructions', e.target.value)}
           placeholder="Setup and cues you want to remember"
         />
+
+        {signedIn ? (
+          <div
+            className="flex items-start gap-3 rounded-nested bg-surface-2 px-4 py-3"
+            data-share-exercise
+          >
+            <div className="min-w-0 flex-1">
+              <p id={shareLabel} className="type-headline text-text-1">
+                Add it to the library for everyone
+              </p>
+              <p className="type-caption mt-0.5 text-text-2">
+                Anyone can then find it and add it to their routines. Your name is never shown.
+              </p>
+            </div>
+            <Switch checked={forEveryone} onChange={setForEveryone} aria-labelledby={shareLabel} />
+          </div>
+        ) : null}
       </form>
     </Sheet>
   );

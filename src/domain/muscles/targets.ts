@@ -1545,10 +1545,21 @@ const BY_ID = new Map(
  * use the groups you chose for them (no head or region is guessed for them).
  */
 export function targetsFor(
-  exercise: Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles'>,
+  exercise: Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles'> &
+    Partial<Pick<Exercise, 'primaryGroup' | 'secondaryGroups'>>,
 ): ExerciseTargets {
   const known = BY_ID.get(exercise.id);
   if (known) return known;
+  // Own exercises with detailed groups (December 2026) work exactly those groups.
+  if (exercise.primaryGroup) {
+    return {
+      primary: exercise.primaryGroup === 'cardio' ? [] : [exercise.primaryGroup],
+      secondary: (exercise.secondaryGroups ?? []).filter((g) => g !== 'cardio'),
+      stabilizers: [],
+      pattern: exercise.primaryGroup === 'cardio' ? 'cardio' : 'anti-movement',
+      actions: '',
+    };
+  }
   return {
     primary: LEGACY_GROUPS[exercise.primaryMuscle] ?? [],
     secondary: exercise.secondaryMuscles.flatMap((m) => LEGACY_GROUPS[m] ?? []),
@@ -1574,8 +1585,11 @@ export function worksMuscle(targets: ExerciseTargets, nodeId: string): 0 | 1 | 2
 export type ShownGroup = MuscleGroup | 'forearms' | 'neck';
 
 export function shownGroup(
-  exercise: Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles'>,
+  exercise: Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles'> &
+    Partial<Pick<Exercise, 'primaryGroup'>>,
 ): ShownGroup {
+  if (exercise.primaryGroup === 'forearms') return 'forearms';
+  if (exercise.primaryGroup?.startsWith('neck-')) return 'neck';
   const known = BY_ID.get(exercise.id);
   if (known && known.primary.length) {
     const forearms = within('forearms');

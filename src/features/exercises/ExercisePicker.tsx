@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { EXERCISE_ALIASES } from '@/data/library/shares';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +15,14 @@ import {
 } from '@/domain/exercises/search';
 import { pluralize } from '@/lib/format';
 import type { MuscleGroup } from '@/domain/models/schemas';
+import { useAccount } from '@/app/account';
+import {
+  adoptSharedExercises,
+  loadSharedExercises,
+  sharedAsExercise,
+  useSharedExercises,
+} from '@/app/sharedExercises';
+import { db } from '@/data/db';
 import { CustomExerciseSheet } from './CustomExerciseSheet';
 import { ExerciseFilterChips, SearchField } from './ExerciseFilters';
 import { ExerciseRow } from './ExerciseRow';
@@ -56,7 +64,23 @@ function PickerContent({
   const [busy, setBusy] = useState(false);
   const query = useDeferredValue(filters.query);
 
-  const exercises = catalog.data?.exercises;
+  // Exercises members added for everyone (December 2026), shown until used, then the person's own.
+  const account = useAccount();
+  const accountId = account.user?.id ?? 'device';
+  const shared = useSharedExercises();
+  useEffect(() => {
+    void loadSharedExercises();
+  }, []);
+  const { exercises, memberIds } = useMemo(() => {
+    const own = catalog.data?.exercises;
+    if (!own) return { exercises: own, memberIds: new Set<string>() };
+    const ids = new Set(own.map((e) => e.id));
+    const names = new Set(own.map((e) => e.name.trim().toLowerCase()));
+    const extra = shared
+      .map((x) => sharedAsExercise(x, accountId))
+      .filter((e) => !ids.has(e.id) && !names.has(e.name.toLowerCase()));
+    return { exercises: [...own, ...extra], memberIds: new Set(extra.map((e) => e.id)) };
+  }, [catalog.data, shared, accountId]);
   const results = useMemo(
     () => (exercises ? filterExercises(exercises, { ...filters, query }, EXERCISE_ALIASES) : []),
     [exercises, filters, query],
@@ -76,7 +100,7 @@ function PickerContent({
     if (ids.length === 0) return;
     setBusy(true);
     try {
-      await onPick(ids);
+      await onPick(await adoptSharedExercises(db, ids, shared, accountId));
       onClose();
     } finally {
       setBusy(false);
@@ -96,7 +120,16 @@ function PickerContent({
         selected={selected.includes(e.id)}
         onSelect={() => toggle(e.id)}
         trailing={
-          present.has(e.id) ? <span className="text-sm text-faint">Current</span> : undefined
+          present.has(e.id) ? (
+            <span className="text-sm text-faint">Current</span>
+          ) : memberIds.has(e.id) ? (
+            <span
+              className="type-caption rounded-full bg-fill px-2 py-0.5 font-semibold text-text-2"
+              data-member-exercise
+            >
+              Member
+            </span>
+          ) : undefined
         }
       />
     </li>

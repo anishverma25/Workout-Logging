@@ -9,9 +9,14 @@ describe('columns added after release', () => {
     expect(LATE_COLUMNS.routine_exercises).toEqual(['by_side']);
     expect(LATE_COLUMNS.profiles).toEqual(['avatar']);
     expect(LATE_COLUMNS.custom_foods).toEqual(['recipe_lines']);
+    expect(LATE_COLUMNS.user_exercises).toEqual(['primary_group', 'secondary_groups']);
     // The profile photo and recipe lines may be left behind (the row's numbers still sync);
     // side reps and by-side wait for the migration.
-    expect(DROPPABLE_COLUMNS).toEqual({ profiles: ['avatar'], custom_foods: ['recipe_lines'] });
+    expect(DROPPABLE_COLUMNS).toEqual({
+      user_exercises: ['primary_group', 'secondary_groups'],
+      profiles: ['avatar'],
+      custom_foods: ['recipe_lines'],
+    });
   });
 
   it('a server without the migration is recognised from its error', () => {

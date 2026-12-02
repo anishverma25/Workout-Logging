@@ -115,9 +115,14 @@ export const TABLE_SPECS: TableSpec[] = [
       'trackingType',
       'loadMode',
       'instructions',
+      'primaryGroup',
+      'secondaryGroups',
     ],
     schema: Exercise,
     implied: { isCustom: true },
+    // Migration 0044 (December 2026). Until it runs, the exercise syncs with its 12-group fields.
+    optional: ['primaryGroup', 'secondaryGroups'],
+    dropWhenMissing: ['primaryGroup', 'secondaryGroups'],
   },
   {
     local: 'routines',
