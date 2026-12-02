@@ -171,7 +171,7 @@ function CustomFoodForm({
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'recipe', label: 'Home recipe' },
+            { value: 'recipe', label: 'Family recipe' },
             { value: 'label', label: 'From a label' },
           ]}
         />
