@@ -164,6 +164,12 @@
   /* Progress accents (November 2026): lime for good, sky for information, amber for "look at
      this". Everything else on Progress stays grey. */
   --info: #5cc8ff;
+  /* Macro rings on Food: protein is the one that matters, so it is the warmest. */
+  --macro-protein: #ff6b5e;
+  --macro-protein-dim: rgb(255 107 94 / 0.16);
+  --macro-carbs: #ffb340;
+  --macro-fat: #5cc8ff;
+  --macro-fibre: #4cd98a;
   --danger: #ff453a;
   /* Destructive text and field errors: --danger is 4.1:1 on --surface-2, this is 5.0:1. */
   --danger-text: #ff6b5e;

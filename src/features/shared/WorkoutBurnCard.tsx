@@ -1,14 +1,13 @@
 import { useId, useMemo, useState } from 'react';
-import { Flame } from 'lucide-react';
-import { Card, TextLink } from '@/components/kit';
+import { Flame, Info } from 'lucide-react';
+import { Card, CapsuleButton } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { setWorkoutKcal } from '@/data/repositories/workouts';
-import { workoutBurn } from '@/domain/activity/burn';
+import { ESTIMATE_WARNING, workoutBurn } from '@/domain/activity/burn';
 import type { BodyWeightEntry, Workout, WorkoutSet } from '@/domain/models/schemas';
 import { cn } from '@/lib/cn';
 import { EvidenceLink } from '../science/EvidenceLink';
-import { EstimateNote } from '../activity/EstimateNote';
 import { KcalSheet } from '../activity/KcalSheet';
 
 /**
@@ -49,10 +48,10 @@ export function WorkoutBurnCard({
       </div>
       {burn ? (
         <div className="mt-3 flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface-2 text-text-2">
-            <Flame className="size-5" aria-hidden />
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-tile bg-lime-dim text-lime">
+            <Flame className="size-6" aria-hidden />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="type-stat tabular text-text-1" data-burn-kcal>
               {burn.source === 'estimated' ? '~' : ''}
               {burn.kcal.toLocaleString('en-GB')}
@@ -64,19 +63,27 @@ export function WorkoutBurnCard({
                 : 'From your watch or tracker'}
             </p>
           </div>
+          <CapsuleButton onClick={() => setTyping(true)} data-enter-kcal>
+            {burn.source === 'typed' ? 'Change' : 'Enter'}
+          </CapsuleButton>
         </div>
       ) : (
-        <p className="type-meta mt-2 text-text-2">
-          Add a weigh-in on the Body page to estimate calories burned, or type a number from your
-          tracker.
-        </p>
+        <>
+          <p className="type-meta mt-2 text-text-2">
+            Add a weigh-in on the Body page to estimate calories burned, or type a number from your
+            tracker.
+          </p>
+          <div className="mt-3">
+            <CapsuleButton onClick={() => setTyping(true)} data-enter-kcal>
+              Enter from my watch or app
+            </CapsuleButton>
+          </div>
+        </>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <TextLink small onClick={() => setTyping(true)} data-enter-kcal>
-          {burn?.source === 'typed' ? 'Change the number' : 'Enter from my watch or app'}
-        </TextLink>
-      </div>
-      <EstimateNote className="mt-3" />
+      <p className="type-caption mt-3 flex items-start gap-1.5 text-text-2">
+        <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span data-estimate-note>{ESTIMATE_WARNING}</span>
+      </p>
       <KcalSheet
         open={typing}
         onClose={() => setTyping(false)}
