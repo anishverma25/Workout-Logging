@@ -1,7 +1,15 @@
 import { streakTargetOf } from '@/domain/analytics/week';
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Share } from 'lucide-react';
-import { FullScreenSheet, ChipGroup, PrimaryButton, SecondaryButton } from '@/components/kit';
+import {
+  ChipGroup,
+  FullScreenFooter,
+  FullScreenSheet,
+  PrimaryButton,
+  SecondaryButton,
+} from '@/components/kit';
+import { sharesFor } from '@/data/library/shares';
+import { setsPerArea } from '@/domain/analytics/bodyMap';
 import { useToast } from '@/components/ui/Toast';
 import { usePreferences, useTrainingData } from '@/data/hooks';
 import { badgesEarnedIn, computeBadges } from '@/domain/achievements/badges';
@@ -100,6 +108,23 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
     return out;
   }, [cards, badgeId]);
 
+  // The workout's sets per muscle, for the muscle map on its card (December 2026).
+  const muscleMap = useMemo(() => {
+    if (!data || !workoutId) return null;
+    const session = buildSessions(data).find((s) => s.workout.id === workoutId);
+    if (!session) return null;
+    const sets = setsPerArea(
+      session.exercises.map((e) => ({
+        exerciseId: e.workoutExercise.exerciseId,
+        exercise: e.exercise,
+        sets: e.sets,
+      })),
+      sharesFor,
+    );
+    if (![...sets.values()].some((v) => v >= 0.5)) return null;
+    return { sets, sex: data.profile?.sex === 'female' ? ('female' as const) : ('male' as const) };
+  }, [data, workoutId]);
+
   const [picked, setPicked] = useState<Kind | null>(null);
   const kind = picked ?? kinds[0] ?? null;
   const [image, setImage] = useState<{ kind: Kind; blob: Blob; url: string } | null>(null);
@@ -169,7 +194,13 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
     return (
       <div className="flex flex-col gap-3">
         {chips}
-        <StoryEditor key={kind} content={story} name={first} fileName={fileName} />
+        <StoryEditor
+          key={kind}
+          content={story}
+          name={first}
+          fileName={fileName}
+          map={kind === 'workout' ? muscleMap : null}
+        />
       </div>
     );
 
@@ -224,26 +255,30 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-2 pb-1">
-        {canShareFile ? (
-          <PrimaryButton
-            block
-            icon={<Share aria-hidden />}
-            loading={busy}
-            onClick={() => void share()}
-          >
-            Share
-          </PrimaryButton>
-        ) : null}
-        <SecondaryButton block icon={<Download aria-hidden />} disabled={!ready} onClick={save}>
-          Save image
-        </SecondaryButton>
-        <p className="type-meta text-center text-text-2">
-          {canShareFile
-            ? 'Pick Instagram and then Story, or WhatsApp and then My status.'
-            : 'Save it, then add it to your Instagram story or WhatsApp status from your photos.'}
-        </p>
-      </div>
+      <FullScreenFooter>
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-2 pt-3" data-story-actions>
+          <div className="flex gap-2">
+            {canShareFile ? (
+              <PrimaryButton
+                block
+                icon={<Share aria-hidden />}
+                loading={busy}
+                onClick={() => void share()}
+              >
+                Share
+              </PrimaryButton>
+            ) : null}
+            <SecondaryButton block icon={<Download aria-hidden />} disabled={!ready} onClick={save}>
+              {canShareFile ? 'Save' : 'Save image'}
+            </SecondaryButton>
+          </div>
+          <p className="type-caption text-center text-text-2">
+            {canShareFile
+              ? 'Pick Instagram, then Story. Or WhatsApp, then My status.'
+              : 'Save it, then post it to your Instagram story or WhatsApp status from your photos.'}
+          </p>
+        </div>
+      </FullScreenFooter>
     </div>
   );
 }

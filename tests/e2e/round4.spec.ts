@@ -56,7 +56,9 @@ test('one-arm exercise: left and right reps, volume both sides, shown in history
   // The muscle map: the triceps carried the workout.
   const map = page.locator('[data-muscle-map]');
   await expect(map).toBeVisible();
-  await expect(map.locator('[data-area="triceps"][data-level="3"]').first()).toBeAttached();
+  // The realistic map (December 2026) tints the triceps at full strength: the most trained.
+  await expect(map.locator('[data-real-body-map="ready"]')).toBeVisible({ timeout: 15_000 });
+  await expect(map.locator('[data-muscle="triceps"][data-heat="1.00"]').first()).toBeAttached();
   await expect(map.locator('[data-muscle-list]')).toContainText('Triceps');
 
   await page.goto('/history');

@@ -40,6 +40,10 @@ export function saneStyle(raw: unknown): StoryStyle {
     // A photo is never remembered, so a stored "photo" background starts on the brand one.
     background: oneOf(o.background, ['bg1', 'bg2', 'bg3', 'bg4'] as const, 'bg1'),
     placement: sanePlacement(o.placement as never),
+    map: typeof o.map === 'boolean' ? o.map : false,
+    mapPlacement: o.mapPlacement
+      ? sanePlacement(o.mapPlacement as never)
+      : DEFAULT_STYLE.mapPlacement,
   };
 }
 

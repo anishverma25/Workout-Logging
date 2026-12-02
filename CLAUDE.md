@@ -682,3 +682,19 @@ Read README.md for setup, architecture and calculation rules.
     account); `coupon_payments` lists each payment with its code, owner note and member.
   - Release `2026-11-community` (five cards with real screens in `src/assets/release`),
     `CACHE_EPOCH` `ui-21`.
+- December releases 1 and 2 (migration `20261201000042_community_fonts_verified.sql` in release
+  1, none in release 2, Dexie unchanged):
+  - Release 1: Community for all ages, photo viewer closes with X and Back, Macrotrophy Verified
+    tick on leaderboards (SQL), 5 s undo, `/profile/edit`, full-page share editor
+    (`FullScreenSheet`, Back closes it), welcome screen before sign in and sign up (`AuthWelcome`).
+  - Muscle map: real illustrations (`src/assets/body/*.webp`, bundled and precached) toned red
+    inside traced masks (`realMasks.ts`, `heat.ts`, `RealBodyMap`), same sets as before.
+  - Brain stage: the ring fills by days of logged weeks (`domain/brain/progress.ts`
+    `learningProgress`); "It knows you" when the sixth logged week ends. Engine maths unchanged.
+  - Why on each Next week change (`domain/brain/why.ts`): the engine's own reason, the change's
+    numbers and steps by cause; never a new estimate.
+  - Story cards: design H Muscle map and an Add the muscle map switch; the map is its own box
+    (`mapPlacement`, `mapArt.ts`). Share and Save live in `FullScreenFooter`. No size
+    comparisons. Positions are fractions of a safe frame (`FRAME_X`, `FRAME_TOP`,
+    `FRAME_BOTTOM` in `domain/share/layout.ts`); dragging still reaches 85% off the card.
+    Headers wrap the subtitle instead of cutting (`headRow`); two stats use two columns.

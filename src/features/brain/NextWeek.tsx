@@ -16,12 +16,13 @@ import {
   X,
 } from 'lucide-react';
 import { useFeature } from '@/app/entitlement';
-import { PrimaryButton, SecondaryButton, TextButton } from '@/components/kit';
+import { BottomSheet, PrimaryButton, SecondaryButton, TextButton } from '@/components/kit';
 import { Skeleton } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { applyDecision, keepPlan, removePlanItem } from '@/data/repositories/plan';
 import type { Change, Text } from '@/domain/brain/engine';
+import { explainChange } from '@/domain/brain/why';
 import { EVENT_LABEL } from '@/domain/brain/life';
 import { addDays } from '@/lib/dates';
 import { ProLock } from '../pro/ProLock';
@@ -99,6 +100,7 @@ export function NextWeek({ lang, now }: { lang: Lang; now: Date }) {
   const [comingUp, setComingUp] = useState(false);
   const [whatIf, setWhatIf] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
+  const [why, setWhy] = useState<Change | null>(null);
   const t = (text: Text) => text[lang];
 
   if (brain.status === 'loading') return <Skeleton className="mt-6 h-40 rounded-panel" />;
@@ -232,12 +234,14 @@ export function NextWeek({ lang, now }: { lang: Lang; now: Date }) {
                           <p className="type-headline text-text-1">{t(c.title)}</p>
                           <p className="type-subhead mt-0.5 text-text-2">{t(c.reason)}</p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <Link
-                              to={`/science#${c.topic}`}
+                            <button
+                              type="button"
+                              onClick={() => setWhy(c)}
                               className="pressable type-footnote font-semibold text-lime"
+                              data-plan-why
                             >
                               {t(COPY.why)}
-                            </Link>
+                            </button>
                             {c.until ? (
                               <span className="type-footnote text-text-2">
                                 {t(COPY.until)} {dayMonth(c.until)}
@@ -358,6 +362,82 @@ export function NextWeek({ lang, now }: { lang: Lang; now: Date }) {
       {brain.model && brain.input ? (
         <WhatIfSheet open={whatIf} onClose={() => setWhatIf(false)} brain={brain} />
       ) : null}
+      <WhySheet change={why} lang={lang} onClose={() => setWhy(null)} />
+    </section>
+  );
+}
+
+const WHY_COPY = {
+  saw: { en: 'What it saw in your logs', hi: 'Aapke logs mein kya dikha' },
+  does: { en: 'What this changes', hi: 'Isse kya badlega' },
+  steps: { en: 'What you can do', hi: 'Aap kya kar sakte hain' },
+  evidence: { en: 'The research behind it', hi: 'Iske peeche ki research' },
+  nothing: {
+    en: 'Nothing changes until you tap Apply, and you can keep your plan instead.',
+    hi: 'Jab tak aap Apply nahi dabate kuch nahi badlega, aur aap apna plan rakh bhi sakte hain.',
+  },
+} satisfies Record<string, Text>;
+
+/**
+ * Why one change is proposed (December 2026): what the Brain saw in the person's own logs, what
+ * the change does, and what they can do, in place. The science page is the last line, for anyone
+ * who wants the research.
+ */
+function WhySheet({
+  change,
+  lang,
+  onClose,
+}: {
+  change: Change | null;
+  lang: Lang;
+  onClose: () => void;
+}) {
+  const t = (text: Text) => text[lang];
+  if (!change) return null;
+  const w = explainChange(change);
+  return (
+    <BottomSheet open onClose={onClose} title={t(change.title)}>
+      <div className="flex flex-col gap-5 pb-1" data-why-sheet={change.kind}>
+        <WhyBlock title={t(WHY_COPY.saw)}>
+          <p className="type-body text-text-1" data-why-saw>
+            {t(w.saw)}
+          </p>
+        </WhyBlock>
+        <WhyBlock title={t(WHY_COPY.does)}>
+          <p className="type-body text-text-1" data-why-does>
+            {t(w.does)}
+          </p>
+        </WhyBlock>
+        <WhyBlock title={t(WHY_COPY.steps)}>
+          <ol className="flex flex-col gap-2.5" data-why-steps>
+            {w.steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="type-caption tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-fill font-semibold text-lime">
+                  {i + 1}
+                </span>
+                <span className="type-body text-text-1">{t(s)}</span>
+              </li>
+            ))}
+          </ol>
+        </WhyBlock>
+        <p className="type-footnote text-text-2">{t(WHY_COPY.nothing)}</p>
+        <Link
+          to={`/science#${change.topic}`}
+          className="pressable type-footnote self-start font-semibold text-lime"
+          data-why-evidence
+        >
+          {t(WHY_COPY.evidence)}
+        </Link>
+      </div>
+    </BottomSheet>
+  );
+}
+
+function WhyBlock({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="type-caption mb-1.5 font-semibold text-text-2">{title}</h3>
+      {children}
     </section>
   );
 }

@@ -208,6 +208,7 @@ test('a workout makes story cards the person arranges, saved as 1080 × 1920 ima
     'Die-cut sticker',
     'Caption note',
     'Rings widget',
+    'Muscle map',
   ]) {
     await sheet.getByRole('button', { name: design, exact: true }).click();
     await expect(sheet.getByRole('button', { name: design, exact: true })).toHaveAttribute(
@@ -215,6 +216,20 @@ test('a workout makes story cards the person arranges, saved as 1080 × 1920 ima
       'true',
     );
   }
+
+  // The muscle map design has its own box to move (December 2026).
+  await expect(sheet.locator('[data-story-map-handle]')).toBeVisible();
+
+  // The Share and Save bar sits below the controls, never over them (December 2026): scrolled
+  // to the end, the last control ends above the bar.
+  const bar = sheet.locator('[data-fullscreen-footer]');
+  await expect(bar.locator('[data-story-actions]')).toBeVisible();
+  const last = sheet.locator('[data-story-editor] section').last();
+  await last.scrollIntoViewIfNeeded();
+  const barBox = (await bar.boundingBox())!;
+  const lastBox = (await last.boundingBox())!;
+  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(barBox.y + 1);
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual(vp.height + 1);
 
   // A photo from the phone becomes the background, without leaving the device.
   const png = Buffer.from(

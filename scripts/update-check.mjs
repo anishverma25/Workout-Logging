@@ -210,8 +210,7 @@ async function signUp(page) {
   const welcome = page.locator('[data-continue-email]');
   await email.or(welcome).first().waitFor({ timeout: 30_000 });
   if (await welcome.isVisible()) await welcome.click();
-  await email
-    .fill(`update-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
+  await email.fill(`update-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-9');
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.waitForURL(/\/more/, { timeout: 30_000 });

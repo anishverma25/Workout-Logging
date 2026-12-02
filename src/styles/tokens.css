@@ -241,11 +241,18 @@
   --chart-1: var(--lime);
   --chart-2: rgb(255 255 255 / 0.6);
   --chart-grid: var(--grid);
-  /* Muscle map: untrained muscles in grey, trained ones in three strengths of the accent. */
+  /* Muscle map: untrained muscles in grey, trained ones in three strengths of red (December
+     2026, with the realistic map; small drawings in lists use the same three). */
   --muscle-rest: var(--surface-3);
-  --muscle-1: rgb(198 244 50 / 0.32);
-  --muscle-2: rgb(198 244 50 / 0.62);
-  --muscle-3: var(--lime);
+  --muscle-1: rgb(205 34 36 / 0.38);
+  --muscle-2: rgb(220 44 40 / 0.68);
+  --muscle-3: rgb(255 78 60);
+  /* The realistic muscle map (December 2026): a red heat scale, dark brick for few sets to
+     bright red for the most, and its glow. Read by components/body/heat.ts as well. */
+  --heat-1: rgb(120 22 26);
+  --heat-2: rgb(205 34 36);
+  --heat-3: rgb(255 78 60);
+  --heat-glow: rgb(255 58 46);
   --body-detail: var(--surface-2);
   --body-outline: rgb(255 255 255 / 0.22);
 

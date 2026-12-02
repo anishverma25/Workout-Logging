@@ -1,6 +1,9 @@
 import { Brain, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { brainSummary } from '@/domain/brain/homeEntry';
+import { LEARNING_WEEKS } from '@/domain/brain/limits';
+import { learningProgress } from '@/domain/brain/progress';
+import { toDateKey } from '@/lib/dates';
 import type { useBrain } from '../brain/useBrain';
 
 const R = 12;
@@ -12,17 +15,15 @@ const C = 2 * Math.PI * R;
  */
 export function BrainButton({ brain }: { brain: ReturnType<typeof useBrain> }) {
   if (brain.status !== 'success') return null;
+  // The same day-by-day count as the Brain page's ring (December 2026).
+  const lp = learningProgress(brain.weeks, toDateKey(new Date()));
   const s = brainSummary({
-    stage: brain.model?.stage ?? null,
+    stage: { learning: !lp.learned, week: lp.week, of: LEARNING_WEEKS },
     changes: brain.decision ? brain.decision.changes.length : null,
     decided: brain.record?.outcome ?? null,
     pro: true,
   });
-  const stage = brain.model?.stage;
-  const short =
-    s.stage === 'learning' && stage
-      ? `Week ${Math.max(1, Math.min(stage.week, stage.of))} of ${stage.of}`
-      : 'Knows you';
+  const short = lp.learned ? 'Knows you' : `Week ${lp.week} of ${LEARNING_WEEKS}`;
   return (
     <Link
       to="/brain"
@@ -41,7 +42,7 @@ export function BrainButton({ brain }: { brain: ReturnType<typeof useBrain> }) {
             stroke="var(--lime)"
             strokeWidth="2"
             strokeLinecap="round"
-            strokeDasharray={`${s.progress * C} ${C}`}
+            strokeDasharray={`${lp.progress * C} ${C}`}
             className="score-arc"
           />
         </svg>

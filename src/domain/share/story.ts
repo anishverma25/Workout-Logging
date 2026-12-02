@@ -1,6 +1,6 @@
 import { formatDayMonthFixed, shortDayName } from '@/lib/format/dates';
 import { formatWeightValue, type WeightUnit } from '@/lib/units';
-import { compareVolume, type PrCard, type StreakCard, type WorkoutCard } from './cards';
+import { type PrCard, type StreakCard, type WorkoutCard } from './cards';
 
 /**
  * What a story card says, in words and numbers, for every design (share cards 2.0, November
@@ -105,7 +105,6 @@ export const restText = (sec: number) =>
   `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 
 /** A comparison label ("A city bus") as the end of a sentence ("More than a city bus"). */
-const moreThan = (label: string) => `More than ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 
 // ---------------------------------------------------------------------------------------------
 // Workout
@@ -118,14 +117,12 @@ export function workoutStory(
   const { unit } = opts;
   const lifted = w.volumeKg > 0;
   const volume = thousands(Number(formatWeightValue(w.volumeKg, unit, 0).replace(/,/g, '')));
-  const comparison = lifted ? compareVolume(w.volumeKg) : null;
   const exercises = w.lines.length;
   const big: StoryStat = lifted
     ? { v: volume, u: unit, l: 'Total lifted' }
     : { v: String(w.workingSets), u: '', l: 'Working sets' };
-  const note = comparison
-    ? moreThan(comparison.beat.label)
-    : `${exercises} ${plural(exercises, 'exercise')}`;
+  // The note is the workout itself (December 2026: no "more than an elephant" comparisons).
+  const note = `${exercises} ${plural(exercises, 'exercise')}`;
   const stats: StoryStat[] = [];
   if (w.minutes !== null) stats.push({ v: String(w.minutes), u: 'min', l: 'Time' });
   else stats.push({ v: String(exercises), u: '', l: 'Exercises' });
@@ -267,11 +264,11 @@ export function prStory(pr: PrCard, opts: { unit: WeightUnit }): StoryContent {
     stats: stats.slice(0, 3),
     more,
     chips,
-    ach: { h: 'New personal record', s: `${pr.exerciseName}, ${big.l.toLowerCase()}` },
+    ach: { h: 'New personal record', s: `${pr.exerciseName}. ${note}` },
     hand: 'new pr!',
     tier: null,
     rings,
-    ringsNote: 'Each out of this record',
+    ringsNote: 'Measured against this record',
     extra: {
       type: 'bars',
       items: pr.ladder.map((l) => ({
