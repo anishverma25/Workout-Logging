@@ -96,6 +96,9 @@ test('a family recipe is made once and each person logs a share', async ({ page 
       .filter({ hasText: new RegExp(query.split(' ')[0]!, 'i') })
       .first()
       .click();
+    // Wait for the amount step before asking whether it offers grams: under load the check
+    // could run first, leave the measure on pieces and ask for 100 onions.
+    await expect(page.locator('[data-recipe-amount]')).toBeVisible();
     const g = page.getByRole('radio', { name: 'grams', exact: true });
     if (await g.count()) await g.click();
     await page
