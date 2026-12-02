@@ -33,7 +33,12 @@ import {
   type GenericFile,
 } from '@/domain/import/generic';
 import { ColumnsStep } from './OtherApp';
-import { OTHER_APPS, otherAppName, type OtherAppKey } from './otherApps';
+import {
+  importAppFromParam,
+  OTHER_APPS,
+  otherAppName,
+  type OtherAppKey,
+} from './otherApps';
 import { planImport, type ExerciseChoice, type ImportPlan } from '@/domain/import/plan';
 import { ROUTINE_WINDOW_DAYS, type InferredRoutine } from '@/domain/import/routine';
 import { localeDateOrder } from '@/domain/import/dates';
@@ -43,7 +48,8 @@ import { MUSCLE_LABELS } from '@/domain/models/labels';
 import { formatCalendarDate, pluralize } from '@/lib/format';
 
 /**
- * Bringing training history over from Hevy, Strong or any other app (December 2026). Offered right after sign-up (with
+ * Bringing training history over from Hevy, Strong or any other app (December 2026). Offered in
+ * setup's first step (with
  * `welcome`), and any time from More and Settings. Nothing is saved until the person has seen
  * what will come in and what each exercise becomes; saving the same export twice adds nothing.
  */
@@ -86,8 +92,10 @@ export function ImportPage() {
   const prefs = usePreferences();
   const catalog = useExerciseCatalog();
 
-  const [step, setStep] = useState<Step>('choose');
-  const [source, setSource] = useState<ImportSource>('hevy');
+  // An app chosen before (in setup, `app` in the link) opens its steps directly.
+  const [picked] = useState(() => importAppFromParam(params.get('app')));
+  const [step, setStep] = useState<Step>(picked ? 'files' : 'choose');
+  const [source, setSource] = useState<ImportSource>(picked?.source ?? 'hevy');
   const [strongUnit, setStrongUnit] = useState<'kg' | 'lb'>(prefs.weightUnit);
   const [log, setLog] = useState<ImportedLog | null>(null);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
@@ -98,7 +106,9 @@ export function ImportPage() {
   const [makeRoutine, setMakeRoutine] = useState(true);
   const fileInput = useId();
   // Another app (December 2026): which app, the file as read, and its columns.
-  const [otherApp, setOtherApp] = useState<OtherAppKey>('lyfta');
+  const [otherApp, setOtherApp] = useState<OtherAppKey>(
+    picked?.source === 'other' ? picked.otherApp : 'lyfta',
+  );
   const [generic, setGeneric] = useState<{ file: GenericFile; name: string } | null>(null);
   const [map, setMap] = useState<ColumnMap | null>(null);
   const [otherUnit, setOtherUnit] = useState<'kg' | 'lb'>(prefs.weightUnit);
@@ -232,7 +242,7 @@ export function ImportPage() {
               {welcome ? 'Coming from another app?' : 'Import your training'}
             </h1>
             <p className="type-body mt-2 mb-8 text-text-2 [text-wrap:balance]">
-              Bring your workouts, records and body weight from Hevy, Strong or any other app.
+              Bring your workouts, records and body weight from any app you used before.
               Macrotrophy carries on from your last session, with every chart and record built from
               your full history.
             </p>
@@ -246,7 +256,7 @@ export function ImportPage() {
                       ? 'Workouts and measurements'
                       : s === 'strong'
                         ? 'Workouts'
-                        : 'Lyfta, FitNotes, JEFIT, Fitbod, Boostcamp or a spreadsheet'
+                        : 'Lyfta, FitNotes, JEFIT, Fitbod, Boostcamp, StrongLifts, Gravl or a spreadsheet'
                   }
                   icon={<History />}
                   selected={source === s}

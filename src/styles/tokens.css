@@ -85,7 +85,8 @@
   /* Raised from 0.38 to reach 4.5:1 (WCAG AA) on --bg, --surface and --surface-2 (batch 16, X1). */
   --text-3: rgb(238 237 233 / 0.55);
 
-  /* The one accent, sampled from the Start button. Dimmer lime is the same hue with opacity. */
+  /* The one accent: champagne gold (owner, 3 Dec 2026; was lime #c6f432). The token keeps the
+     name `lime` so no component changes; dimmer gold is the same hue with opacity. */
   --lime: #d8be8a;
   --lime-dim: rgb(216 190 138 / 0.14);
   /* Macrotrophy AI answer surfaces: a faint lime wash and edge. */
@@ -109,8 +110,8 @@
   --tier-silver-2: #9aa3ad;
   --tier-gold-1: #ffdd73;
   --tier-gold-2: #c9971a;
-  --tier-legend-1: #d8ff5a;
-  --tier-legend-2: #78a300;
+  --tier-legend-1: #f3e6c8;
+  --tier-legend-2: #8a6fc9;
   /* Badges 2.0 (November 2026): three metal stops, the ink printed on the metal, and the glow
      of the unlock moment. Legend is holographic: four stops that slowly shift hue. */
   --tier-bronze-a: #f6c896;
@@ -131,7 +132,7 @@
   --tier-gold-ink: #2a1c00;
   --tier-gold-glow: rgb(255 205 70 / 0.6);
   --tier-gold-text: #ffd75e;
-  /* The Pro tag on boards (November 2026): a lime metal with a sheen. */
+  /* The Pro tag on boards (November 2026): a champagne metal with a sheen. */
   --pro-a: #f6e8c6;
   --pro-b: #d8be8a;
   --pro-c: #a3824a;
@@ -141,13 +142,13 @@
   --rival: #ff5a4e;
   --rival-dim: rgb(255 90 78 / 0.14);
   --rival-glow: rgb(255 90 78 / 0.45);
-  --tier-legend-a: #d2f25c;
+  --tier-legend-a: #f3e6c8;
   --tier-legend-b: #5cc8ff;
   --tier-legend-c: #c58bff;
   --tier-legend-d: #ff8f6b;
-  --tier-legend-ink: #0d1006;
+  --tier-legend-ink: #141109;
   --tier-legend-glow: rgb(197 139 255 / 0.55);
-  --tier-legend-text: #d2f25c;
+  --tier-legend-text: #f3e6c8;
 
   --focus: #ffffff;
   --warning: #ffb340;

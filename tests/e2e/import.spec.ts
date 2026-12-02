@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, signUpFresh, uniqueEmail, emailStep } from './session';
 
-/** Bringing history over from Hevy and Strong, right after sign-up and from More. */
+/** Bringing history over from another app, in setup's first step and from More. */
 
 const FIXTURES = 'src/domain/import/fixtures';
 
@@ -22,10 +22,9 @@ test('a new account imports from Hevy, checks the matches, and carries on in set
 
   // Sign up opens setup, which offers the import on its first step.
   await expect(page).toHaveURL(/\/setup/);
-  await page.getByRole('link', { name: 'Bring your history first' }).click();
-  await expect(page.getByRole('heading', { name: 'Coming from another app?' })).toBeVisible();
-  await page.getByRole('radio', { name: /^Hevy/ }).click();
-  await page.getByRole('button', { name: 'Continue with Hevy' }).click();
+  // Every app is listed; tapping one opens its steps directly.
+  await expect(page.getByRole('heading', { name: 'Used another app before?' })).toBeVisible();
+  await page.getByRole('link', { name: 'Import from Hevy' }).click();
   await expect(page.getByRole('heading', { name: 'Export from Hevy' })).toBeVisible();
   await page
     .getByLabel('Hevy export file')
@@ -61,6 +60,8 @@ test('a new account imports from Hevy, checks the matches, and carries on in set
   ).toBeVisible();
   await page.getByRole('button', { name: 'Continue setting up' }).click();
   await expect(page).toHaveURL(/\/setup/);
+  // Back in setup, the questions start at the name, not the import offer again.
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toBeVisible();
 
   // The routine is theirs to start from and edit.
   await page.goto('/routines');
@@ -79,7 +80,7 @@ test('an existing account imports from Strong in pounds, and a second import add
   page,
 }) => {
   await signUpFresh(page, { at: '/more', tag: 'strong' });
-  await page.getByRole('link', { name: 'Import from Hevy or Strong' }).click();
+  await page.getByRole('link', { name: /^Import your data/ }).click();
   await expect(page.getByRole('heading', { name: 'Import your training' })).toBeVisible();
   await page.getByRole('radio', { name: /^Strong/ }).click();
   await page.getByRole('button', { name: 'Continue with Strong' }).click();

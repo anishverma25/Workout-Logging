@@ -85,15 +85,17 @@ Rules:
 | `--text-1`        | `#FFFFFF`                                                 | Primary text                                                        |
 | `--text-2`        | `rgba(235,235,245,0.60)`                                  | Secondary text, all informative small text (about 5.8:1 on surface) |
 | `--text-3`        | `rgba(235,235,245,0.38)`                                  | Decorative, disabled, placeholders, large text only (about 3.2:1)   |
-| `--lime`          | sampled from the current Start button; fallback `#C8F43A` | The one accent                                                      |
+| `--lime`          | champagne gold `#D8BE8A` (December 2026; was lime)        | The one accent (the token keeps its name)                           |
 | `--lime-dim`      | lime at 14% opacity                                       | Soft accent chips and fills                                         |
-| `--on-lime`       | `#000000`                                                 | Text and icons on lime                                              |
+| `--on-lime`       | `#1A1408`                                                 | Text and icons on the accent                                        |
 | `--focus`         | `#FFFFFF`                                                 | Focus outline                                                       |
 | `--overlay`       | `rgba(0,0,0,0.60)`                                        | Sheet and dialog backdrop                                           |
 | `--warning`       | `#FFB340`                                                 | Real warnings only                                                  |
 | `--danger`        | `#FF453A`                                                 | Destructive only                                                    |
 
 - Lighter or dimmer lime is the same hue with opacity, never a different hue.
+- December 2026: the accent is champagne gold; `lime` in token and class names now means it.
+  Canvas drawings, the PDF and public images use the same `#D8BE8A`; no yellow-green anywhere.
 - Remove everywhere: other limes, olive, yellow-green, blue, periwinkle, purple, orange, bronze,
   avatar gradients, and all light-theme tokens.
 - **Lime rule.** Lime only for: primary buttons, the active tab or sidebar item icon, progress fills,

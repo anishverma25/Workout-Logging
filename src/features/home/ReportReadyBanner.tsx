@@ -8,6 +8,7 @@ import { buildSessions } from '@/domain/analytics/sessions';
 import { reportBannerDue } from '@/domain/brain/homeEntry';
 import type { WeekFacts } from '@/domain/brain/facts';
 import { addDays, toDateKey } from '@/lib/dates';
+import { hideReportBanner, readHiddenWeeks } from './reportBannerSeen';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const weekRange = (start: Date) => {
@@ -17,20 +18,10 @@ const weekRange = (start: Date) => {
     : `${start.getDate()} ${MONTHS[start.getMonth()]} to ${end.getDate()} ${MONTHS[end.getMonth()]}`;
 };
 
-const HIDDEN_KEY = (account: string) => `overload.reportBannerHidden.${account}`;
-function readHidden(account: string | null): string[] {
-  if (!account) return [];
-  try {
-    const v = JSON.parse(localStorage.getItem(HIDDEN_KEY(account)) ?? '[]') as unknown;
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
 /**
  * "Your weekly report is ready": shown on Home once the week has closed and until the report for
- * that week is made, for everyone (free members see what the report is, the page asks for Pro).
+ * that week is made or the report page has been opened, for everyone (free members see what the
+ * report is, the page asks for Pro). The cross hides it for that week.
  */
 export function ReportReadyBanner({
   data,
@@ -46,7 +37,7 @@ export function ReportReadyBanner({
   const win = useMemo(() => reportWindow(now, 1), [now]);
   const openKey = toDateKey(win.open);
   const [saved, setSaved] = useState(() => cachedReports(userId).map((r) => r.weekStart));
-  const [hidden, setHidden] = useState(() => readHidden(userId));
+  const [hidden, setHidden] = useState(() => readHiddenWeeks(userId));
 
   const counts = useMemo(() => {
     const end = addDays(win.open, 7);
@@ -77,22 +68,14 @@ export function ReportReadyBanner({
   }, [userId, due]);
 
   if (!due) return null;
-  const hide = () => {
-    const next = [...hidden.filter((w) => w >= toDateKey(addDays(win.open, -28))), openKey];
-    setHidden(next);
-    if (userId)
-      try {
-        localStorage.setItem(HIDDEN_KEY(userId), JSON.stringify(next));
-      } catch {
-        // Private mode: hidden until the page reloads.
-      }
-  };
+  const hide = () => setHidden(hideReportBanner(userId, win.open));
   return (
     <div className="report-ready mb-4 flex items-center rounded-full pl-1" data-report-ready>
       <Link
         to="/report"
         className="pressable chrome flex min-w-0 flex-1 items-center gap-2.5 py-1.5 pl-1"
         data-report-ready-open
+        onClick={hide}
         aria-label={`Your weekly report is ready: week of ${weekRange(win.open)}`}
       >
         <span

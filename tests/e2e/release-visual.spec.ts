@@ -89,7 +89,7 @@ test('story cards: every design stays in the safe frame, and the map never cover
   const sheet = page.getByRole('dialog', { name: 'Share to your story' });
   const canvas = sheet.locator('[data-story-canvas]');
   await expect(canvas).toBeVisible();
-  await sheet.getByRole('button', { name: 'Lime glow' }).click();
+  await sheet.getByRole('button', { name: 'Champagne glow' }).click();
 
   const problems: string[] = [];
   let first = true;

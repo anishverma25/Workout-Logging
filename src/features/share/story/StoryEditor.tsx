@@ -68,8 +68,8 @@ import { loadStyle, saveStyle } from './styleStore';
 const BACKGROUNDS: { id: Exclude<Background, 'photo'>; label: string; css: string }[] = [
   {
     id: 'bg1',
-    label: 'Lime glow',
-    css: 'radial-gradient(70% 60% at 50% 30%,rgba(210,242,92,.55),transparent 70%),#0a0b08',
+    label: 'Champagne glow',
+    css: 'radial-gradient(70% 60% at 50% 30%,rgba(216,190,138,.5),transparent 70%),#0b0a08',
   },
   {
     id: 'bg2',

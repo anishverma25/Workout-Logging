@@ -1,6 +1,6 @@
 /**
- * The Macrotrophy mark as path data, traced from the brand artwork: an M (white) holding a lime
- * Y. 100 units wide, centred on 0,0. The same shapes as `public/landing/mark.svg`; share cards
+ * The Macrotrophy mark as path data, traced from the brand artwork: an M (white) holding a
+ * champagne gold Y (lime until December 2026; the export keeps its name). 100 units wide, centred on 0,0. The same shapes as `public/landing/mark.svg`; share cards
  * draw them with Path2D. Rebuild with `scripts/generate-icons.mjs` after changing the mark.
  */
 export const MARK_WHITE =

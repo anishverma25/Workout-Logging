@@ -121,3 +121,42 @@ export function previewOf(
     };
   }
 }
+
+/**
+ * Every app we import from, in the order people move from them (December 2026): shown in setup
+ * and on the import page so nobody thinks only Hevy and Strong work. `app` in the import link
+ * opens that app's steps directly.
+ */
+export type ImportAppKey = 'hevy' | 'strong' | OtherAppKey;
+
+export const IMPORT_APPS: { key: ImportAppKey; name: string }[] = [
+  { key: 'hevy', name: 'Hevy' },
+  { key: 'strong', name: 'Strong' },
+  ...OTHER_APPS.filter((a) => a.key !== 'other' && a.key !== 'sheet').map((a) => ({
+    key: a.key,
+    name: a.name,
+  })),
+  { key: 'sheet', name: 'Spreadsheet' },
+  { key: 'other', name: 'Any other app' },
+];
+
+/** The apps named in one line, for rows that open the import page. */
+export const IMPORT_APPS_LINE = 'Hevy, Strong, Lyfta, FitNotes, JEFIT and more';
+
+/** Reads `app` from an import link: Hevy and Strong have their own readers, the rest go through
+ * the any-app reader with that app's steps. Anything unknown is ignored. */
+export function importAppFromParam(
+  value: string | null,
+): { source: 'hevy' | 'strong' } | { source: 'other'; otherApp: OtherAppKey } | null {
+  if (value === 'hevy' || value === 'strong') return { source: value };
+  const other = OTHER_APPS.find((a) => a.key === value);
+  return other ? { source: 'other', otherApp: other.key } : null;
+}
+
+export function importLink(next: string, opts: { app?: ImportAppKey; welcome?: boolean } = {}) {
+  const q = new URLSearchParams();
+  if (opts.welcome) q.set('welcome', '1');
+  if (opts.app) q.set('app', opts.app);
+  q.set('next', next);
+  return `/import?${q.toString()}`;
+}

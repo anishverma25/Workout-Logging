@@ -9,10 +9,10 @@ const mark = readFileSync('public/landing/mark.svg', 'utf8')
   .replace(/^<svg[^>]*>/, '')
   .replace(/<\/svg>\s*$/, '');
 
-/** The mark on a near-black square with a faint lime glow in two corners, as in the artwork. */
+/** The mark on a near-black square with a faint champagne glow in two corners, as in the artwork. */
 function icon({ width, rx }) {
   const glow = (id, at, o) =>
-    `<radialGradient id="${id}" cx="${at}" cy="${at}" r="0.7"><stop offset="0" stop-color="#C6F432" stop-opacity="${o}"/><stop offset="1" stop-color="#C6F432" stop-opacity="0"/></radialGradient>`;
+    `<radialGradient id="${id}" cx="${at}" cy="${at}" r="0.7"><stop offset="0" stop-color="#D8BE8A" stop-opacity="${o}"/><stop offset="1" stop-color="#D8BE8A" stop-opacity="0"/></radialGradient>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>${glow('a', 0, 0.18)}${glow('b', 1, 0.14)}</defs>
 <rect width="512" height="512" rx="${rx}" fill="#050505"/><rect width="512" height="512" rx="${rx}" fill="url(#a)"/><rect width="512" height="512" rx="${rx}" fill="url(#b)"/>
 <g transform="translate(256 262) scale(${(width / 100).toFixed(3)})">${mark}</g>

@@ -530,7 +530,7 @@ html[data-landing] #landing {
 }
 @keyframes row-flash {
   from {
-    background-color: rgb(200 245 66 / 0.24);
+    background-color: rgb(216 190 138 / 0.24);
   }
 }
 @keyframes check-in {

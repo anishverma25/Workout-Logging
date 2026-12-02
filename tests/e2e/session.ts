@@ -40,6 +40,12 @@ export async function emailStep(page: Page) {
   await expect(field).toBeVisible();
 }
 
+/** Setup's first step offers the import from another app; tests about setup go past it. */
+export async function skipImportOffer(page: Page) {
+  await page.locator('[data-import-skip]').click();
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toBeVisible();
+}
+
 /** Creates an account and returns the email it used. */
 export async function signUpFresh(page: Page, { at = '/', tag = 'e2e' } = {}): Promise<string> {
   const email = uniqueEmail(tag);
@@ -55,7 +61,10 @@ export async function signUpFresh(page: Page, { at = '/', tag = 'e2e' } = {}): P
   await expect(page).not.toHaveURL(/sign-up/);
   // A new account always opens setup first; tests that are not about setup leave it.
   await expect(page).toHaveURL(/\/setup/);
-  if (at.startsWith('/setup')) return email;
+  if (at.startsWith('/setup')) {
+    await skipImportOffer(page);
+    return email;
+  }
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(page).not.toHaveURL(/\/setup/);
   return email;
