@@ -92,3 +92,19 @@ exercise whose main muscles are all forearm muscles (wrist flexors and extensors
 pronators, supinator, thumb and hand, not the brachioradialis) shows as Forearms, and neck work
 as Neck ("Forearms · Barbell"). The Exercises filter has a Forearms chip after Triceps; wrist
 work is listed there and no longer under Biceps.
+
+## Own exercises and the shared library (December 2026, migration 0044)
+
+- An own exercise picks its main muscle and the others it works from any of the 26 groups (plus
+  cardio), grouped by region in `CustomExerciseSheet`. Stored as `primaryGroup` and
+  `secondaryGroups` (late columns on `user_exercises`); `primaryMuscle` and `secondaryMuscles`
+  keep the nearest of the 12 groups (`legacyOf` in `domain/muscles/custom.ts`), so older app
+  versions read every exercise. Labels come from `primaryMuscleLabel` and
+  `secondaryMuscleLabels` in `domain/models/labels.ts`.
+- "Add it to the library for everyone": `share_exercise` (blocked words, 10 a day, one per name
+  whatever the spelling) and `get_shared_exercises` (never who added it). The table
+  `shared_exercises` has no grants; the owner hides or edits rows with the SQL in
+  `docs/admin-shared-exercises.md`.
+- Pickers list shared exercises tagged Member. Picking one makes it the person's own exercise
+  with an id only their account uses (`adoptedId`), so it syncs and keeps history like any other;
+  a name they already have is used instead of a copy (`app/sharedExercises.ts`).
