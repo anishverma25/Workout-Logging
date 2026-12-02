@@ -131,6 +131,13 @@ export const router = createBrowserRouter([
             path: 'food/plan',
             lazy: page(() => import('@/features/food/MealPlanPage'), 'MealPlanPage'),
           },
+          {
+            path: 'food/recipe/:id',
+            lazy: page(
+              () => import('@/features/food/recipe/RecipeBuilderPage'),
+              'RecipeBuilderPage',
+            ),
+          },
           { path: 'water', element: <Navigate to="/food#water" replace /> },
           {
             path: 'activity',

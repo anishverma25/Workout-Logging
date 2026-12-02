@@ -102,5 +102,7 @@ export function hidesTabBar(pathname: string, workoutOpen: boolean): boolean {
   if (/^\/community\/(p\/[^/]+|new)\/?$/.test(pathname)) return true;
   // Edit profile is a focused screen with its own Save bar at the bottom.
   if (/^\/profile\/edit\/?$/.test(pathname)) return true;
+  // The recipe builder is a focused screen with its own Save bar (December 2026).
+  if (/^\/food\/recipe\/[^/]+\/?$/.test(pathname)) return true;
   return workoutOpen && (pathname === '/workout' || pathname === '/workout/');
 }

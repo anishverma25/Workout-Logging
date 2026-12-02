@@ -1,26 +1,20 @@
-import { useMemo, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import {
   BottomSheet,
   NumberField,
   PrimaryButton,
-  SearchField,
   SegmentedControl,
-  Stepper,
   Switch,
   TextField,
 } from '@/components/kit';
 import { SuggestError, suggestFood, suggestionFrom } from '@/app/sharedFoods';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
-import { RECIPE_INGREDIENTS, recipePer100 } from '@/data/library/foods';
 import { FoodError, saveCustomFood } from '@/data/repositories/food';
 import { dietFromName } from '@/domain/nutrition/label';
 import type { CustomFood } from '@/domain/models/schemas';
-import { normalize } from '@/domain/exercises/search';
-import { phonetic } from '@/domain/nutrition/search';
 import { fillMacros } from '@/domain/nutrition/fillMacros';
-import { NutrientLine } from './PortionEditor';
 
 type Mode = 'recipe' | 'label';
 type Basis = 'serving' | 'per100';
@@ -35,8 +29,8 @@ const LABEL_FIELDS: [LabelKey, string, string][] = [
 ];
 
 /**
- * A food of their own: a family recipe made once for the whole pot (each person then logs a
- * share), or a packaged food from its label.
+ * A food of their own: a packaged food from its label, or the way into the recipe builder
+ * (December 2026) for a dish made at home.
  */
 export function CustomFoodSheet({
   open,
@@ -54,7 +48,7 @@ export function CustomFoodSheet({
       open={open}
       onClose={onClose}
       title={editing ? `Edit ${editing.name}` : 'Add your own'}
-      subtitle="A family recipe, or a packaged food from its label"
+      subtitle="A packaged food from its label, or a recipe made at home"
       wide
     >
       {open ? (
@@ -78,6 +72,7 @@ function CustomFoodForm({
   onDone: () => void;
 }) {
   const toast = useToast();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>(editing?.kind === 'food' ? 'label' : 'recipe');
   const [name, setName] = useState(editing?.name ?? initialName);
   const [busy, setBusy] = useState(false);
@@ -87,14 +82,6 @@ function CustomFoodForm({
   );
   const diet = pickedDiet ?? dietFromName(name);
   const [error, setError] = useState<string | null>(null);
-
-  // Recipe
-  const [lines, setLines] = useState<{ id: string; grams: number | null }[]>(
-    editing?.ingredients?.map((l) => ({ id: l.id, grams: l.grams })) ?? [],
-  );
-  const [servings, setServings] = useState(editing?.servings ?? 4);
-  const [cookedG, setCookedG] = useState<number | null>(editing?.cookedG ?? null);
-  const [q, setQ] = useState('');
 
   // Label: typed for one serving (the usual way people know a food) or per 100 g.
   const [basis, setBasis] = useState<Basis>(editing?.kind === 'food' ? 'per100' : 'serving');
@@ -131,19 +118,6 @@ function CustomFoodForm({
   };
   const servingMissing = mode === 'label' && basis === 'serving' && !(pieceG && pieceG > 0);
 
-  const matches = useMemo(() => {
-    const words = normalize(q).split(' ').filter(Boolean).map(phonetic);
-    if (!words.length) return [];
-    return RECIPE_INGREDIENTS.filter((i) => {
-      const t = normalize(i.name).split(' ').map(phonetic);
-      return words.every((w) => t.some((x) => x.startsWith(w)));
-    }).slice(0, 6);
-  }, [q]);
-
-  const valid = lines.filter((l): l is { id: string; grams: number } => (l.grams ?? 0) > 0);
-  const preview = valid.length ? recipePer100(valid, cookedG) : null;
-  const share = preview ? preview.cookedG / servings : null;
-
   async function save() {
     setError(null);
     if (servingMissing) {
@@ -157,20 +131,18 @@ function CustomFoodForm({
     try {
       const saved = await saveCustomFood(
         db,
-        mode === 'recipe'
-          ? { name, recipe: { ingredients: valid, cookedG, servings } }
-          : {
-              name,
-              pieceG,
-              diet,
-              per100: {
-                kcal: per100(label.kcal) ?? NaN,
-                proteinG: per100(label.proteinG) ?? 0,
-                carbsG: per100(label.carbsG) ?? 0,
-                fatG: per100(label.fatG) ?? 0,
-                fibreG: per100(label.fibreG) ?? 0,
-              },
-            },
+        {
+          name,
+          pieceG,
+          diet,
+          per100: {
+            kcal: per100(label.kcal) ?? NaN,
+            proteinG: per100(label.proteinG) ?? 0,
+            carbsG: per100(label.carbsG) ?? 0,
+            fatG: per100(label.fatG) ?? 0,
+            fibreG: per100(label.fibreG) ?? 0,
+          },
+        },
         editing?.id,
       );
       let note = `Saved ${name.trim()}`;
@@ -199,7 +171,7 @@ function CustomFoodForm({
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'recipe', label: 'Family recipe' },
+            { value: 'recipe', label: 'Home recipe' },
             { value: 'label', label: 'From a label' },
           ]}
         />
@@ -226,104 +198,26 @@ function CustomFoodForm({
       ) : null}
 
       {mode === 'recipe' ? (
-        <>
-          <div>
-            <p className="type-meta mb-1.5 text-text-2">
-              Raw ingredients for the whole pot, in grams
-            </p>
-            <ul className="flex flex-col gap-2">
-              {lines.map((l, i) => {
-                const ing = RECIPE_INGREDIENTS.find((x) => x.id === l.id);
-                return (
-                  <li key={`${l.id}-${i}`} className="flex items-end gap-2">
-                    <NumberField
-                      label={ing?.name ?? l.id}
-                      value={l.grams}
-                      onValueChange={(grams) =>
-                        setLines((list) => list.map((x, j) => (j === i ? { ...x, grams } : x)))
-                      }
-                      allowDecimal
-                      min={0}
-                      max={10000}
-                      unit="g"
-                      className="flex-1"
-                    />
-                    <button
-                      type="button"
-                      aria-label={`Remove ${ing?.name ?? l.id}`}
-                      onClick={() => setLines((list) => list.filter((_, j) => j !== i))}
-                      className="pressable tap-target mb-2 inline-flex size-9 items-center justify-center rounded-full text-text-2"
-                    >
-                      <Trash2 className="size-5" aria-hidden />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <SearchField
-              label="Add an ingredient"
-              value={q}
-              onChange={setQ}
-              placeholder="Toor dal, onion, ghee…"
-              className="mt-2"
-            />
-            {matches.length ? (
-              <ul className="mt-1 flex flex-wrap gap-2">
-                {matches.map((m) => (
-                  <li key={m.id}>
-                    <button
-                      type="button"
-                      className="pressable chrome type-meta h-9 rounded-full bg-surface-2 px-3 font-semibold text-text-1"
-                      onClick={() => {
-                        setLines((list) => [...list, { id: m.id, grams: null }]);
-                        setQ('');
-                      }}
-                    >
-                      {m.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-          <NumberField
-            label="Cooked weight of the pot (optional)"
-            value={cookedG}
-            onValueChange={setCookedG}
-            min={1}
-            max={20000}
-            unit="g"
-            error={undefined}
-          />
-          <p className="type-meta -mt-2 text-text-2">
-            Weigh the pot after cooking and take away the empty pot. Without it the raw weight is
-            used.
+        <div className="rounded-nested bg-surface-2 p-4" data-open-recipe-builder>
+          <p className="type-headline text-text-1">Build it in the recipe builder</p>
+          <p className="type-meta mt-1 text-text-2">
+            A full screen for a dish made at home: any food from the database in grams or spoons,
+            the people it feeds, the cooked weight, and the numbers for one share as you go.
           </p>
-          <div className="flex items-center justify-between gap-3">
-            <span className="type-headline text-text-1">Feeds</span>
-            <Stepper
-              label="People it feeds"
-              value={servings}
-              onChange={setServings}
-              min={1}
-              max={50}
-              step={1}
-              size="headline"
-              format={(v) => `${v} ${v === 1 ? 'person' : 'people'}`}
-            />
-          </div>
-          {preview && share ? (
-            <div className="rounded-nested bg-surface-2 p-4">
-              <p className="type-meta text-text-2">One share, {Math.round(share)} g:</p>
-              <NutrientLine
-                kcal={(preview.per100.kcal * share) / 100}
-                proteinG={(preview.per100.proteinG * share) / 100}
-                carbsG={(preview.per100.carbsG * share) / 100}
-                fatG={(preview.per100.fatG * share) / 100}
-              />
-            </div>
-          ) : null}
-        </>
+          <PrimaryButton
+            block
+            className="mt-3"
+            onClick={() => {
+              onDone();
+              navigate(
+                `/food/recipe/new${name.trim() ? `?name=${encodeURIComponent(name.trim())}` : ''}`,
+              );
+            }}
+            data-open-builder
+          >
+            Open the recipe builder
+          </PrimaryButton>
+        </div>
       ) : (
         <>
           <NumberField
@@ -396,9 +290,11 @@ function CustomFoodForm({
           {error}
         </p>
       ) : null}
-      <PrimaryButton block loading={busy} onClick={() => void save()}>
-        Save
-      </PrimaryButton>
+      {mode === 'label' ? (
+        <PrimaryButton block loading={busy} onClick={() => void save()}>
+          Save
+        </PrimaryButton>
+      ) : null}
     </div>
   );
 }

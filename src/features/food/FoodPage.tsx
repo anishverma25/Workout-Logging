@@ -2,9 +2,9 @@ import { useOnce } from '@/lib/useOnce';
 import { EatNextCard } from './EatNextCard';
 import { FoodThanks } from './FoodThanks';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useFeature } from '@/app/entitlement';
-import { Crown, Lock, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
+import { ChefHat, Crown, Lock, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
   Card,
@@ -58,6 +58,7 @@ export function FoodPage() {
   }, []);
   const now = useNow();
   const ctx = useFoodContext(now);
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const { date, today, go, label: dayLabel } = useDayParam(now);
   // A meal's own + logs to that meal only; the main Add food button lets the person choose.
@@ -189,6 +190,15 @@ export function FoodPage() {
             </li>
             <li>
               <ListRow
+                title="Build a recipe"
+                subtitle="A dish made at home: any food, in grams. Log a share of the pot."
+                leading={<ChefHat className="size-5 text-text-2" aria-hidden />}
+                chevron
+                to="/food/recipe/new"
+              />
+            </li>
+            <li>
+              <ListRow
                 title="How the numbers work"
                 subtitle="Home recipes, USDA ingredient values, your own katori"
                 leading={<UtensilsCrossed className="size-5 text-text-2" aria-hidden />}
@@ -233,7 +243,9 @@ export function FoodPage() {
         customFoods={ctx.customFoods}
         onEditFood={(food) => {
           setSettings(false);
-          setCustom({ name: food.name, editing: food });
+          // Recipes open in the recipe builder; label foods in their sheet.
+          if (food.kind === 'recipe') navigate(`/food/recipe/${food.id}`);
+          else setCustom({ name: food.name, editing: food });
         }}
       />
     </>
