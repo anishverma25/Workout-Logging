@@ -166,9 +166,9 @@ test('logged foods show their protein to Pro and trial members, never to free on
   const row = page.locator('[data-meal="lunch"] [data-row-protein]').first();
   await expect(row).toBeVisible();
   await expect(row).toHaveText(/^\d+(\.\d)? g protein$/);
-  // And each meal shows its carbs, fat and protein in grams, like MyFitnessPal.
+  // And each meal shows its protein, carbs and fat in grams, protein first (December release 4).
   await expect(page.locator('[data-meal-macros="lunch"]')).toHaveText(
-    /C\s*\d+ g\s*F\s*\d+ g\s*P\s*\d+ g/,
+    /^P\s*\d+ g\s*C\s*\d+ g\s*F\s*\d+ g/,
   );
 
   await expireTrial(email);

@@ -568,7 +568,7 @@ function MealCard({
             F {n(total.fatG)} g
           </span>
           <span className="sr-only">
-            Carbs {n(total.carbsG)} grams, fat {n(total.fatG)} grams, protein {n(total.proteinG)}{' '}
+            Protein {n(total.proteinG)} grams, carbs {n(total.carbsG)} grams, fat {n(total.fatG)}{' '}
             grams
           </span>
         </p>
