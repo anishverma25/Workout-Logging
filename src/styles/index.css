@@ -54,6 +54,9 @@
   --color-on-lime: var(--on-lime);
   --color-focus: var(--focus);
   --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-protein-dim: var(--macro-protein-dim);
   --color-report-food: var(--report-food);
   --color-report-body: var(--report-body);
   --color-danger-text: var(--danger-text);

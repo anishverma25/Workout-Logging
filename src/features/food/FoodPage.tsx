@@ -4,7 +4,16 @@ import { FoodThanks } from './FoodThanks';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useFeature } from '@/app/entitlement';
-import { ChefHat, Crown, Lock, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
+import {
+  ChefHat,
+  Crown,
+  History,
+  Lock,
+  Plus,
+  Settings2,
+  Target,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
   Card,
@@ -14,7 +23,6 @@ import {
   ListRow,
   Metric,
   PrimaryButton,
-  ProgressBar,
   Skeleton,
   TextButton,
 } from '@/components/kit';
@@ -28,7 +36,6 @@ import { dayTotals, mealsOn, mealTemplates } from '@/domain/nutrition/analysis';
 import { portionText, roundNutrients, sumNutrients } from '@/domain/nutrition/calc';
 import { MEALS, type Meal } from '@/domain/nutrition/types';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/cn';
 import { addDays, toDateKey } from '@/lib/dates';
 import { useNow } from '@/lib/useNow';
 import { AddFoodSheet } from './AddFoodSheet';
@@ -141,7 +148,7 @@ export function FoodPage() {
               Meals
             </h2>
             {/* The four meals as rows of one group (UI v3, S10.4). */}
-            <div className="divide-y-[0.5px] divide-divider rounded-card bg-surface px-4">
+            <div className="flex flex-col gap-3">
               {MEALS.map((m) => (
                 <MealCard
                   key={m}
@@ -268,10 +275,20 @@ function DaySummary({
   // bars against targets are Pro.
   const macros = useFeature('macro_tracking');
   const bars = [
-    { label: 'Protein', value: totals.proteinG, target: proteinG },
-    { label: 'Carbs', value: totals.carbsG, target: ctx.targets.carbsG },
-    { label: 'Fat', value: totals.fatG, target: ctx.targets.fatG },
-    { label: 'Fibre', value: totals.fibreG, target: ctx.targets.fibreG },
+    { label: 'Protein', value: totals.proteinG, target: proteinG, color: 'var(--macro-protein)' },
+    {
+      label: 'Carbs',
+      value: totals.carbsG,
+      target: ctx.targets.carbsG,
+      color: 'var(--macro-carbs)',
+    },
+    { label: 'Fat', value: totals.fatG, target: ctx.targets.fatG, color: 'var(--macro-fat)' },
+    {
+      label: 'Fibre',
+      value: totals.fibreG,
+      target: ctx.targets.fibreG,
+      color: 'var(--macro-fibre)',
+    },
   ];
   return (
     <section aria-labelledby="day-totals" data-day-totals>
@@ -326,30 +343,21 @@ function DaySummary({
           </Link>
         ) : null}
         {macros ? (
-          <ul className="mt-4 grid grid-cols-4 gap-3" data-macro-bars>
-            {bars.map((b) => {
-              const met = b.label === 'Protein' && b.target !== null && b.value >= b.target;
-              return (
-                <li key={b.label} className="min-w-0">
-                  <p className="type-meta font-semibold text-text-2">{b.label}</p>
-                  <p className="type-headline tabular whitespace-nowrap text-text-1">
-                    {b.value.toFixed(0)} g
-                  </p>
-                  {b.target !== null ? (
-                    <p className="type-caption tabular text-text-2">of {n(b.target)} g</p>
-                  ) : null}
-                  {b.target ? (
-                    <ProgressBar
-                      value={Math.min(b.value, b.target)}
-                      max={b.target}
-                      label={b.label}
-                      thickness={4}
-                      className={cn('mt-1', !met && '[&>div]:bg-text-1/85')}
-                    />
-                  ) : null}
-                </li>
-              );
-            })}
+          <ul className="mt-4 grid grid-cols-4 gap-2" data-macro-bars>
+            {bars.map((b) => (
+              <li
+                key={b.label}
+                className="flex min-w-0 flex-col items-center rounded-nested bg-surface-2 px-1 pt-3 pb-2.5"
+              >
+                <MacroRing value={b.value} target={b.target} color={b.color} label={b.label} />
+                <p className="type-caption mt-1.5 font-semibold" style={{ color: b.color }}>
+                  {b.label}
+                </p>
+                <p className="type-caption tabular text-text-2">
+                  {b.target !== null ? `of ${n(b.target)} g` : 'eaten'}
+                </p>
+              </li>
+            ))}
           </ul>
         ) : null}
       </div>
@@ -368,6 +376,64 @@ function DaySummary({
         </p>
       )}
     </section>
+  );
+}
+
+/** A small ring for one macro: the grams eaten inside, filled towards the day's target. */
+function MacroRing({
+  value,
+  target,
+  color,
+  label,
+}: {
+  value: number;
+  target: number | null;
+  color: string;
+  label: string;
+}) {
+  const size = 56;
+  const stroke = 6;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const f = target ? Math.min(1, Math.max(0, value / target)) : 0;
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90"
+        aria-hidden
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeOpacity={0.2}
+          strokeWidth={stroke}
+        />
+        {f > 0 ? (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - f)}
+            className="ring-arc"
+          />
+        ) : null}
+      </svg>
+      <span className="type-subhead tabular absolute inset-0 flex items-center justify-center font-semibold text-text-1">
+        {value.toFixed(0)}
+        <span className="sr-only"> g {label}</span>
+      </span>
+    </div>
   );
 }
 
@@ -454,8 +520,17 @@ function MealCard({
   const [logging, once] = useOnce();
   const id = `meal-${meal}`;
   return (
-    <section aria-labelledby={id} data-meal={meal} className="py-3">
-      <div className="flex min-h-8 items-center gap-3">
+    <section aria-labelledby={id} data-meal={meal} className="relative rounded-card bg-surface p-4">
+      {/* The whole tile opens the food list; the + stays as the labelled control for it. */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={onAdd}
+        className="pressable absolute inset-0 rounded-card"
+        data-meal-tile={meal}
+      />
+      <div className="pointer-events-none relative flex min-h-8 items-center gap-3">
         <h3 id={id} className="type-headline min-w-0 flex-1 truncate text-text-1">
           {MEAL_LABEL[meal]}
         </h3>
@@ -468,7 +543,7 @@ function MealCard({
           type="button"
           onClick={onAdd}
           aria-label={`Add food to ${MEAL_LABEL[meal].toLowerCase()}`}
-          className="pressable tap-target inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-text-1"
+          className="pressable tap-target pointer-events-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-lime text-on-lime"
         >
           <Plus className="size-4" aria-hidden />
         </button>
@@ -477,17 +552,20 @@ function MealCard({
           never drawn at all for free members. */}
       {items.length && proteinPro ? (
         <p
-          className="type-meta tabular mt-0.5 flex flex-wrap gap-x-3.5 text-text-2"
+          className="type-caption tabular pointer-events-none relative mt-2 flex flex-wrap gap-1.5 text-text-2"
           data-meal-macros={meal}
         >
-          <span aria-hidden>
-            <span className="font-semibold text-text-1">C</span> {n(total.carbsG)} g
+          <span
+            aria-hidden
+            className="rounded-full bg-macro-protein-dim px-2.5 py-0.5 font-semibold text-macro-protein"
+          >
+            P {n(total.proteinG)} g
           </span>
-          <span aria-hidden>
-            <span className="font-semibold text-text-1">F</span> {n(total.fatG)} g
+          <span aria-hidden className="rounded-full bg-fill px-2.5 py-0.5">
+            C {n(total.carbsG)} g
           </span>
-          <span aria-hidden>
-            <span className="font-semibold text-text-1">P</span> {n(total.proteinG)} g
+          <span aria-hidden className="rounded-full bg-fill px-2.5 py-0.5">
+            F {n(total.fatG)} g
           </span>
           <span className="sr-only">
             Carbs {n(total.carbsG)} grams, fat {n(total.fatG)} grams, protein {n(total.proteinG)}{' '}
@@ -496,7 +574,7 @@ function MealCard({
         </p>
       ) : null}
       {items.length ? (
-        <ul className="mt-1.5 flex flex-col">
+        <ul className="pointer-events-auto relative mt-1.5 flex flex-col divide-y-[0.5px] divide-divider">
           {items.map((l) => {
             const food = ctx.foodById.get(l.foodId);
             const portion = portionText(l.amount, l.unit, l.size, food ?? null);
@@ -520,7 +598,7 @@ function MealCard({
                     </span>
                   }
                   onClick={() => onEdit(l)}
-                  className="pl-3"
+                  className="pr-0"
                 />
               </li>
             );
@@ -529,7 +607,7 @@ function MealCard({
       ) : offer && !usualPro ? (
         <Link
           to="/pro"
-          className="pressable chrome type-meta mt-2 inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-fill px-3 text-text-1"
+          className="pressable chrome type-meta relative mt-3 inline-flex h-9 max-w-full items-center gap-1.5 rounded-full bg-fill px-3.5 text-text-1"
           data-usual-locked={meal}
         >
           <span className="truncate">
@@ -543,7 +621,7 @@ function MealCard({
       ) : offer ? (
         <button
           type="button"
-          className="pressable chrome type-meta mt-2 inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-fill px-3 text-text-1"
+          className="pressable chrome type-meta relative mt-3 inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-lime-dim px-3.5 text-text-1"
           data-usual={meal}
           aria-label={`Log ${offerLabel.toLowerCase()} ${MEAL_LABEL[meal].toLowerCase()}: ${offer.items.map((i) => i.foodName).join(', ')}`}
           disabled={logging}
@@ -571,13 +649,18 @@ function MealCard({
             )
           }
         >
+          <History className="size-3.5 shrink-0 text-lime" aria-hidden />
           <span className="truncate">
             {offerLabel} · {offer.items.map((i) => i.foodName).join(', ')}
           </span>
-          <span className="shrink-0 font-semibold text-lime">Log</span>
+          <span className="shrink-0 font-semibold text-lime">
+            Log · {n(offer.items.reduce((t, i) => t + i.kcal, 0))} kcal
+          </span>
         </button>
       ) : (
-        <p className="type-subhead mt-0.5 text-text-2">Nothing logged yet</p>
+        <p className="type-subhead pointer-events-none relative mt-0.5 text-text-2">
+          Nothing logged yet
+        </p>
       )}
     </section>
   );
