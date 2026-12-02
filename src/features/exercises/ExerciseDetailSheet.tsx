@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CalendarPlus, Pencil, Trash2 } from 'lucide-react';
+import { CalendarPlus, Globe, Pencil, Trash2 } from 'lucide-react';
+import { shareExercise, ShareExerciseError } from '@/app/sharedExercises';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
@@ -27,6 +28,7 @@ import { formatWeight } from '@/lib/units';
 import { CustomExerciseSheet } from './CustomExerciseSheet';
 import { MuscleShares } from './MuscleShares';
 import { MusclesWorked } from './MuscleDetail';
+import { useShareableExercises } from './ShareOwnExercises';
 import { sharesFor } from '@/data/library/shares';
 import { readableError } from '@/lib/errors';
 
@@ -60,6 +62,28 @@ export function ExerciseDetailSheet({ exercise, onClose }: Props) {
       mostReps: pick((p) => p.mostReps),
     } as const;
   }, [exercise, training.data]);
+
+  // Owner, 2 Dec: an own exercise made before sharing existed can be added from here too.
+  const canShare = useShareableExercises(exercise ? [exercise] : undefined).length > 0;
+  const [sharingBusy, setSharingBusy] = useState(false);
+  const [sharedId, setSharedId] = useState<string | null>(null);
+  async function addForEveryone() {
+    if (!exercise) return;
+    setSharingBusy(true);
+    try {
+      const { existing } = await shareExercise(exercise);
+      setSharedId(exercise.id);
+      toast(
+        existing
+          ? `The library already has an exercise named ${exercise.name}`
+          : `${exercise.name} added to the library`,
+      );
+    } catch (err) {
+      toast(err instanceof ShareExerciseError ? err.message : 'It could not be added right now.');
+    } finally {
+      setSharingBusy(false);
+    }
+  }
 
   if (!exercise) return null;
   const shares = sharesFor(exercise.id);
@@ -117,6 +141,17 @@ export function ExerciseDetailSheet({ exercise, onClose }: Props) {
                 >
                   Delete
                 </Button>
+                {canShare && sharedId !== exercise.id ? (
+                  <Button
+                    variant="secondary"
+                    icon={<Globe className="size-4" aria-hidden />}
+                    disabled={sharingBusy}
+                    onClick={() => void addForEveryone()}
+                    data-share-this-exercise
+                  >
+                    Add to the library for everyone
+                  </Button>
+                ) : null}
               </>
             ) : null}
           </div>

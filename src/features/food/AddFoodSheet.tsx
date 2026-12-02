@@ -9,7 +9,17 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Camera, ChevronLeft, Crown, Minus, Plus, ScanText, Sparkles, X } from 'lucide-react';
+import {
+  Camera,
+  ChevronLeft,
+  Crown,
+  History,
+  Minus,
+  Plus,
+  ScanText,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import {
   BottomSheet,
@@ -512,13 +522,21 @@ interface RowProps {
 function FoodRow({ food, rows }: { food: Food; rows: RowProps }) {
   const step = rows.stepFor(food);
   const detail = describe(step, rows.ctx.katoriMl, rows.hasHistory(food));
+  const protein = proteinOf(step, rows.ctx.katoriMl);
   const there = rows.onPlate.get(food.id);
   return (
-    <li className="flex items-center gap-1">
+    // Owner, 2 Dec: each food in its own slim box. The name on one line; the portion, calories
+    // and the protein pill together on the next, so the row stays two lines tall.
+    <li
+      className={cn(
+        'flex items-center gap-2 rounded-nested bg-surface-2 py-1 pr-3 pl-1',
+        there && 'ring-1 ring-lime/60',
+      )}
+    >
       <button
         type="button"
         onClick={() => rows.onPick(food)}
-        className="pressable chrome flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-nested px-1 py-2 text-left"
+        className="pressable chrome flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-nested px-2.5 py-2 text-left"
         data-food-row={food.id}
       >
         {/* The whole name, wrapped: a cut-off name cannot be told apart from its neighbours. */}
@@ -526,9 +544,25 @@ function FoodRow({ food, rows }: { food: Food; rows: RowProps }) {
           {food.variant ? food.variant.groupName : food.name}
         </span>
         {food.variant ? <VariantHint food={food} foods={rows.ctx.foods} /> : null}
-        {detail ? <span className="type-meta tabular block text-text-2">{detail}</span> : null}
+        {detail || protein ? (
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {detail ? (
+              <span className="type-meta tabular inline-flex items-center gap-1 text-text-2">
+                {detail}
+              </span>
+            ) : null}
+            {protein ? (
+              <span
+                className="type-caption tabular inline-flex h-5 items-center rounded-full bg-macro-protein-dim px-2 font-semibold whitespace-nowrap text-macro-protein"
+                data-row-protein
+              >
+                {protein}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         {there ? (
-          <span className="type-caption tabular block font-semibold text-lime" data-on-plate>
+          <span className="type-caption tabular mt-0.5 block font-semibold text-lime" data-on-plate>
             On your plate: {portionText(there.amount, there.unit, there.size, food)}
           </span>
         ) : null}
@@ -551,7 +585,7 @@ function FoodRow({ food, rows }: { food: Food; rows: RowProps }) {
         aria-label={`Add ${portionText(step.amount, step.unit, step.size, food)} of ${food.name} to plate`}
         className={cn(
           'pressable tap-target inline-flex size-10 shrink-0 items-center justify-center rounded-full',
-          there ? 'bg-lime text-on-lime' : 'bg-surface-2 text-text-1',
+          'bg-lime text-on-lime',
         )}
         data-quick-add
         data-keep-keyboard
@@ -583,16 +617,30 @@ function VariantHint({ food, foods }: { food: Food; foods: readonly Food[] }) {
  * "Last time: 2 rotis · 204 kcal · 7 g protein" (or the usual portion for a food not eaten
  * before): exactly what one tap of + adds, numbers in bold.
  */
+function proteinOf(p: FoodPortion, katoriMl: number | null) {
+  try {
+    return `${measurePortion(p, katoriMl).nutrients.proteinG.toFixed(0)} g protein`;
+  } catch {
+    return null;
+  }
+}
+
 function describe(p: FoodPortion, katoriMl: number | null, fromHistory: boolean) {
   try {
     const m = measurePortion(p, katoriMl);
     return (
       <>
-        {fromHistory ? 'Last time: ' : ''}
-        {portionText(p.amount, p.unit, p.size, p.food)} ·{' '}
-        <strong className="font-semibold text-text-1">{m.nutrients.kcal} kcal</strong> ·{' '}
-        <strong className="font-semibold text-text-1">{m.nutrients.proteinG.toFixed(0)} g</strong>{' '}
-        protein
+        {/* Last time's amount (what + adds) shows as a small clock, to keep the row short. */}
+        {fromHistory ? (
+          <>
+            <History className="size-3.5 shrink-0" aria-hidden />
+            <span className="sr-only">Last time: </span>
+          </>
+        ) : null}
+        <span>
+          {portionText(p.amount, p.unit, p.size, p.food)} ·{' '}
+          <strong className="font-semibold text-text-1">{m.nutrients.kcal} kcal</strong>
+        </span>
       </>
     );
   } catch {
@@ -876,7 +924,7 @@ function FoodList({
       <h3 id={id} className="type-meta mb-1 font-semibold text-text-2">
         {title}
       </h3>
-      <ul className="flex flex-col">
+      <ul className="flex flex-col gap-2">
         {foods.map((f) => (
           <FoodRow key={f.id} food={f} rows={rows} />
         ))}

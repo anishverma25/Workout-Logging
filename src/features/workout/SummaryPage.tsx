@@ -18,6 +18,7 @@ import {
   TextLink,
 } from '@/components/kit';
 import { ShareSheet } from '@/features/share/ShareSheet';
+import { ShareStoryPrompt } from '@/features/share/ShareStoryPrompt';
 import { RestCard } from '@/features/shared/RestCard';
 import { MuscleMapCard } from '@/features/shared/MuscleMapCard';
 import { WorkoutBurnCard } from '@/features/shared/WorkoutBurnCard';
@@ -195,6 +196,11 @@ export function SummaryPage() {
           <StatItem label="Records" value={String(summary.prs.length)} />
         ) : null}
       </dl>
+      <ShareStoryPrompt
+        className="mt-3"
+        records={summary.prs.length}
+        onShare={() => setSharing(true)}
+      />
       <ShareSheet workoutId={session.workout.id} open={sharing} onClose={() => setSharing(false)} />
       {shareBadge ? (
         <ShareSheet

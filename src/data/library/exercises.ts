@@ -2115,6 +2115,291 @@ const SEEDS: ExerciseSeed[] = [
     instructions:
       'Lie on your side with the head off the end of a bench, or use a harness or your hand for resistance. Slowly bend the ear towards the shoulder and back, without turning the head. Go light, do one side, then the other, and log each side.',
   },
+  // December 2026: science-based and powerlifting additions (seeded by migration 0045).
+  {
+    key: 'paused-bench-press',
+    name: 'Paused bench press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Set up as for the bench press. Lower the bar to the chest under control and hold it there, still and tight, for a one to three second count without letting it sink. Then press it up. Use a little less weight than for touch-and-go reps.',
+  },
+  {
+    key: 'tempo-bench-press',
+    name: 'Tempo bench press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Bench press with a slow, counted lowering, usually three to five seconds down, then a normal press. Keep the same count on every rep and use less weight than usual.',
+  },
+  {
+    key: 'spoto-press',
+    name: 'Spoto press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Lower the bar as for a bench press but stop it 2 to 5 cm above the chest. Hold it there for a moment without touching, then press it up. Named after the powerlifter Eric Spoto.',
+  },
+  {
+    key: 'larsen-press',
+    name: 'Larsen press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Bench press with the legs held out straight and the feet off the floor, so the legs give no drive. Keep the shoulder blades pulled back, stay balanced on the bench and press with the upper body only.',
+  },
+  {
+    key: 'barbell-floor-press',
+    name: 'Barbell floor press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Lie on the floor under a racked bar, knees bent or legs straight. Lower the bar until the upper arms rest on the floor, pause for a moment, then press back up. The floor cuts the range short, so the top half gets most of the work.',
+  },
+  {
+    key: 'pin-press',
+    name: 'Pin press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Set the safety pins in a rack so the bar rests just above the chest, or at the point you want to train. Start each rep with the bar on the pins, press to lockout, then lower it back to rest on the pins. Every rep starts from a dead stop.',
+  },
+  {
+    key: 'board-press',
+    name: 'Board press',
+    primary: 'chest',
+    secondary: ['triceps', 'shoulders'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Have a partner hold, or a strap fix, a stack of one to three boards on your chest. Lower the bar to touch the boards, then press. It trains the top half of the bench press with more weight than a full bench.',
+  },
+  {
+    key: 'paused-squat',
+    name: 'Paused squat',
+    primary: 'quads',
+    secondary: ['glutes', 'hamstrings'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Squat down as usual and hold the bottom position, braced and still, for one to three seconds. Then drive up without bouncing. Use less weight than for a normal squat.',
+  },
+  {
+    key: 'tempo-squat',
+    name: 'Tempo squat',
+    primary: 'quads',
+    secondary: ['glutes', 'hamstrings'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Back squat with a slow, counted descent, usually three to five seconds, then a normal drive up. Keep the count steady on every rep and use less weight than usual.',
+  },
+  {
+    key: 'pin-squat',
+    name: 'Pin squat',
+    primary: 'quads',
+    secondary: ['glutes', 'hamstrings'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Set the safety pins in a rack at the depth you want. Squat down until the bar rests on the pins, stay braced for a moment, then drive up from the dead stop.',
+  },
+  {
+    key: 'safety-bar-squat',
+    name: 'Safety bar squat',
+    primary: 'quads',
+    secondary: ['glutes', 'hamstrings', 'back'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Squat with a safety squat bar: the padded yoke sits on the shoulders and you hold the handles in front. Keep the chest up as the bar tries to tip you forward, sit down to depth and drive up.',
+  },
+  {
+    key: 'paused-deadlift',
+    name: 'Paused deadlift',
+    primary: 'back',
+    secondary: ['glutes', 'hamstrings', 'quads'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Pull the bar from the floor and stop it just below the knees, or just off the floor, for one to two seconds. Keep the back flat and the bar close, then finish the lift and lower under control.',
+  },
+  {
+    key: 'deficit-deadlift',
+    name: 'Deficit deadlift',
+    primary: 'back',
+    secondary: ['glutes', 'hamstrings', 'quads'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Stand on a plate or low platform, 2 to 10 cm high, and deadlift from there. The longer pull makes the start off the floor harder. Keep the back flat in the deeper start position.',
+  },
+  {
+    key: 'rack-pull',
+    name: 'Rack pull',
+    primary: 'back',
+    secondary: ['glutes', 'hamstrings'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Set the bar on safety pins or blocks at about knee height. Grip it, set the back flat and stand up with it, then lower it back to the pins. A shorter pull for the lockout and the upper back.',
+  },
+  {
+    key: 'snatch-grip-deadlift',
+    name: 'Snatch-grip deadlift',
+    primary: 'back',
+    secondary: ['glutes', 'hamstrings', 'quads'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Take a very wide grip, about where the bar would sit in a snatch, and deadlift as usual. The wide grip lowers the hips and makes the upper back work harder. Straps are common.',
+  },
+  {
+    key: 'pendulum-squat',
+    name: 'Pendulum squat',
+    primary: 'quads',
+    secondary: ['glutes'],
+    equipment: 'machine',
+    category: 'compound',
+    instructions:
+      'Stand on the platform with the shoulder pads on and the back flat on the pad. Sink as deep as is comfortable, letting the knees travel forward, then press back up. The machine keeps the quads loaded in the deep range.',
+  },
+  {
+    key: 'belt-squat',
+    name: 'Belt squat',
+    primary: 'quads',
+    secondary: ['glutes', 'adductors'],
+    equipment: 'machine',
+    category: 'compound',
+    instructions:
+      'Fix the belt around the hips and stand on the platform. Squat straight down with an upright torso and drive back up. The load hangs from the hips, so the spine carries none of it.',
+  },
+  {
+    key: 'smith-machine-squat',
+    name: 'Smith machine squat',
+    primary: 'quads',
+    secondary: ['glutes'],
+    equipment: 'machine',
+    category: 'compound',
+    instructions:
+      'Set the bar on the upper back with the feet a little in front of the hips. Unhook, sit down to at least parallel and drive up. The fixed bar path lets you push the legs hard with less balance needed.',
+  },
+  {
+    key: 'seal-row',
+    name: 'Seal row',
+    primary: 'back',
+    secondary: ['biceps'],
+    equipment: 'barbell',
+    category: 'compound',
+    instructions:
+      'Lie face down on a high flat bench with a barbell, or two dumbbells, under it. Row the weight up to the bench, squeezing the shoulder blades together, then lower to a full stretch. The bench takes the lower back and any swing out of it.',
+  },
+  {
+    key: 'meadows-row',
+    name: 'Meadows row',
+    primary: 'back',
+    secondary: ['biceps'],
+    equipment: 'barbell',
+    category: 'compound',
+    eachSide: true,
+    instructions:
+      'Stand side-on to a landmine bar in a staggered stance and grip the end of the bar overhand. Hinge over and row the bar up towards the hip, then lower to a long stretch. Do one side, then the other. Log the weight on the bar.',
+  },
+  {
+    key: 'machine-preacher-curl',
+    name: 'Machine preacher curl',
+    primary: 'biceps',
+    equipment: 'machine',
+    category: 'isolation',
+    instructions:
+      'Set the seat so the upper arms lie flat on the pad. Curl the handles up, then lower slowly to nearly straight arms. Most of the challenge is near the bottom, where the biceps are stretched.',
+  },
+  {
+    key: 'jm-press',
+    name: 'JM press',
+    primary: 'triceps',
+    secondary: ['chest', 'shoulders'],
+    equipment: 'barbell',
+    category: 'isolation',
+    instructions:
+      'Lie on a bench with a close grip, as for a close-grip bench press. Lower the bar by bending the elbows, letting it travel towards the chin and upper chest with the elbows pointing forward, then press back up. It sits halfway between a close-grip bench press and a skull crusher.',
+  },
+  {
+    key: 'cable-y-raise',
+    name: 'Cable Y-raise',
+    primary: 'shoulders',
+    secondary: ['back'],
+    equipment: 'cable',
+    category: 'isolation',
+    instructions:
+      'Set both pulleys low and cross the cables: the left handle in the right hand and the right in the left. Raise the arms up and out into a Y, thumbs up, to about head height, then lower slowly.',
+  },
+  {
+    key: 'lean-in-lateral-raise',
+    name: 'Lean-in dumbbell lateral raise',
+    primary: 'shoulders',
+    equipment: 'dumbbell',
+    category: 'isolation',
+    loadMode: 'per_hand',
+    eachSide: true,
+    instructions:
+      'Hold a post or rack with one hand and lean your body towards it, feet close to it. With the dumbbell in the other hand, raise it out to the side to about shoulder height, then lower slowly. Leaning in makes the bottom of the lift harder. Do one side, then the other.',
+  },
+  {
+    key: 'incline-smith-machine-press',
+    name: 'Incline Smith machine press',
+    primary: 'chest',
+    secondary: ['shoulders', 'triceps'],
+    equipment: 'machine',
+    category: 'compound',
+    instructions:
+      'Set a bench at about 30 degrees under the Smith bar so it lowers to the upper chest. Unhook, lower with control to touch the upper chest, then press up.',
+  },
+  {
+    key: 'single-leg-hip-thrust',
+    name: 'Single-leg hip thrust',
+    primary: 'glutes',
+    secondary: ['hamstrings'],
+    equipment: 'dumbbell',
+    category: 'isolation',
+    eachSide: true,
+    instructions:
+      'Rest the upper back on a bench with one foot flat on the floor and the other leg lifted. Hold a dumbbell on the working hip. Drive through the heel to lift the hips until the body is straight, then lower. Do one side, then the other.',
+  },
+  {
+    key: 'front-foot-elevated-reverse-lunge',
+    name: 'Front-foot-elevated reverse lunge',
+    primary: 'glutes',
+    secondary: ['quads', 'hamstrings'],
+    equipment: 'dumbbell',
+    category: 'compound',
+    loadMode: 'per_hand',
+    eachSide: true,
+    instructions:
+      'Stand with the front foot on a low step or plate, dumbbells at your sides. Step the other foot back and lower until the back knee nearly touches the floor, sinking deep into the front hip, then drive back up through the front foot. Do one side, then the other.',
+  },
+  {
+    key: 'cable-pull-through',
+    name: 'Cable pull-through',
+    primary: 'glutes',
+    secondary: ['hamstrings'],
+    equipment: 'cable',
+    category: 'compound',
+    instructions:
+      'Face away from a low pulley with a rope between the legs. Hinge back, letting the rope pull the hands through, with the back flat. Then drive the hips forward to stand tall and squeeze the glutes.',
+  },
 ];
 
 /** Fixed timestamp so system records are identical on every device and every load. */

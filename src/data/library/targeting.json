@@ -2644,6 +2644,414 @@
         { "region": "Upper traps", "share": 5 }
       ],
       "sources": ["add42-s12"]
+    },
+    {
+      "key": "paused-bench-press",
+      "confidence": "moderate",
+      "technique": "Bar held still on the chest for 1 to 3 seconds before each press; same muscles as the touch-and-go bench.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 35 },
+        { "region": "Lower chest (costal pec)", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "tempo-bench-press",
+      "confidence": "moderate",
+      "technique": "Slow counted lowering (3 to 5 seconds) with a normal press; same muscles as the bench press.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 35 },
+        { "region": "Lower chest (costal pec)", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "spoto-press",
+      "confidence": "moderate",
+      "technique": "Bar paused a few centimetres above the chest; same muscles as the bench press.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 35 },
+        { "region": "Lower chest (costal pec)", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "larsen-press",
+      "confidence": "moderate",
+      "technique": "Legs out straight and off the floor, so no leg drive; same pressing muscles as the bench press.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 35 },
+        { "region": "Lower chest (costal pec)", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "barbell-floor-press",
+      "confidence": "low",
+      "technique": "Upper arms stop on the floor, a shorter range than the bench press, so the triceps share more.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 30 },
+        { "region": "Triceps lateral & medial heads", "share": 25 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Lower chest (costal pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 10 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "pin-press",
+      "confidence": "moderate",
+      "technique": "Each rep starts from safety pins set near the chest; same muscles as the bench press.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 35 },
+        { "region": "Lower chest (costal pec)", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "board-press",
+      "confidence": "low",
+      "technique": "Bar stops on boards above the chest, a shorter range than the bench press, so the triceps share more.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid chest (sternal pec)", "share": 30 },
+        { "region": "Triceps lateral & medial heads", "share": 25 },
+        { "region": "Front delts", "share": 15 },
+        { "region": "Lower chest (costal pec)", "share": 10 },
+        { "region": "Triceps long head", "share": 10 },
+        { "region": "Upper chest (clavicular pec)", "share": 10 }
+      ],
+      "sources": ["rodriguezRidao2020", "coratella2020bench"]
+    },
+    {
+      "key": "paused-squat",
+      "confidence": "low-moderate",
+      "technique": "Still in the bottom for 1 to 3 seconds before driving up; same muscles as the back squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 45 },
+        { "region": "Glute max", "share": 25 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Spinal erectors", "share": 10 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["kubo2019", "contreras2015", "schoenfeld2010"]
+    },
+    {
+      "key": "tempo-squat",
+      "confidence": "low-moderate",
+      "technique": "Slow counted descent (3 to 5 seconds) with a normal drive up; same muscles as the back squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 45 },
+        { "region": "Glute max", "share": 25 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Spinal erectors", "share": 10 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["kubo2019", "contreras2015", "schoenfeld2010"]
+    },
+    {
+      "key": "pin-squat",
+      "confidence": "low-moderate",
+      "technique": "Bar settles on safety pins at the bottom before each drive; same muscles as the back squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 45 },
+        { "region": "Glute max", "share": 25 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Spinal erectors", "share": 10 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["kubo2019", "contreras2015", "schoenfeld2010"]
+    },
+    {
+      "key": "safety-bar-squat",
+      "confidence": "low",
+      "technique": "Safety squat bar on the shoulders; the forward pull adds upper back work compared with a back squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 45 },
+        { "region": "Glute max", "share": 20 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Spinal erectors", "share": 10 },
+        { "region": "Mid traps & rhomboids", "share": 5 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["kubo2019", "contreras2015", "schoenfeld2010"]
+    },
+    {
+      "key": "paused-deadlift",
+      "confidence": "low-moderate",
+      "technique": "Bar held still below the knee (or just off the floor) for 1 to 2 seconds; same muscles as the deadlift.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Glute max", "share": 25 },
+        { "region": "Spinal erectors", "share": 25 },
+        { "region": "Hamstrings", "share": 15 },
+        { "region": "Quads – vasti", "share": 15 },
+        { "region": "Adductor magnus", "share": 10 },
+        { "region": "Upper traps", "share": 5 },
+        { "region": "Finger flexors (grip)", "share": 5 }
+      ],
+      "sources": []
+    },
+    {
+      "key": "deficit-deadlift",
+      "confidence": "low-moderate",
+      "technique": "Standing on a 2 to 10 cm platform for a longer pull; same muscles as the deadlift, with a harder start.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Glute max", "share": 25 },
+        { "region": "Spinal erectors", "share": 25 },
+        { "region": "Hamstrings", "share": 15 },
+        { "region": "Quads – vasti", "share": 15 },
+        { "region": "Adductor magnus", "share": 10 },
+        { "region": "Upper traps", "share": 5 },
+        { "region": "Finger flexors (grip)", "share": 5 }
+      ],
+      "sources": []
+    },
+    {
+      "key": "rack-pull",
+      "confidence": "low",
+      "technique": "Bar starts on pins or blocks near knee height, so the legs do less than in a full deadlift.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Glute max", "share": 25 },
+        { "region": "Spinal erectors", "share": 25 },
+        { "region": "Hamstrings", "share": 15 },
+        { "region": "Upper traps", "share": 15 },
+        { "region": "Finger flexors (grip)", "share": 10 },
+        { "region": "Mid traps & rhomboids", "share": 10 }
+      ],
+      "sources": []
+    },
+    {
+      "key": "snatch-grip-deadlift",
+      "confidence": "low",
+      "technique": "Very wide grip, so the hips start lower and the upper back holds the bar.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Glute max", "share": 25 },
+        { "region": "Spinal erectors", "share": 20 },
+        { "region": "Hamstrings", "share": 15 },
+        { "region": "Quads – vasti", "share": 15 },
+        { "region": "Mid traps & rhomboids", "share": 10 },
+        { "region": "Adductor magnus", "share": 5 },
+        { "region": "Finger flexors (grip)", "share": 5 },
+        { "region": "Upper traps", "share": 5 }
+      ],
+      "sources": []
+    },
+    {
+      "key": "pendulum-squat",
+      "confidence": "low",
+      "technique": "Pendulum machine with a deep knee bend; muscles as in the hack squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 65 },
+        { "region": "Glute max", "share": 20 },
+        { "region": "Adductor magnus", "share": 10 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["escamilla2001", "kubo2019"]
+    },
+    {
+      "key": "belt-squat",
+      "confidence": "low",
+      "technique": "Load from a hip belt, torso upright; no spinal loading.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 55 },
+        { "region": "Glute max", "share": 20 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Glute med & min", "share": 5 },
+        { "region": "Rectus femoris", "share": 5 }
+      ],
+      "sources": ["escamilla2001", "kubo2019", "contreras2015", "schoenfeld2010"]
+    },
+    {
+      "key": "smith-machine-squat",
+      "confidence": "low",
+      "technique": "Feet slightly forward of the hips; the fixed bar needs less back and balance than a free squat.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Quads – vasti", "share": 50 },
+        { "region": "Glute max", "share": 25 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Rectus femoris", "share": 5 },
+        { "region": "Spinal erectors", "share": 5 }
+      ],
+      "sources": ["kubo2019", "contreras2015", "schoenfeld2010", "escamilla2001"]
+    },
+    {
+      "key": "seal-row",
+      "confidence": "low",
+      "technique": "Lying face down on a high bench; muscles as in the chest-supported row.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Mid traps & rhomboids", "share": 40 },
+        { "region": "Lats", "share": 20 },
+        { "region": "Rear delts", "share": 15 },
+        { "region": "Biceps brachii", "share": 10 },
+        { "region": "Teres major", "share": 5 },
+        { "region": "Brachialis", "share": 5 },
+        { "region": "Brachioradialis", "share": 5 }
+      ],
+      "sources": ["vasconcelos2023", "lehman2004"]
+    },
+    {
+      "key": "meadows-row",
+      "confidence": "low",
+      "technique": "One arm on a landmine bar, overhand grip; muscles as in the one-arm dumbbell row.",
+      "laterality": "unilateral",
+      "regions": [
+        { "region": "Lats", "share": 45 },
+        { "region": "Mid traps & rhomboids", "share": 20 },
+        { "region": "Teres major", "share": 10 },
+        { "region": "Biceps brachii", "share": 10 },
+        { "region": "Brachialis", "share": 5 },
+        { "region": "Rear delts", "share": 5 },
+        { "region": "Brachioradialis", "share": 5 }
+      ],
+      "sources": ["fenwick2009", "lehman2004"]
+    },
+    {
+      "key": "machine-preacher-curl",
+      "confidence": "low-moderate",
+      "technique": "Preacher curl machine; muscles as in the preacher curl.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Biceps brachii", "share": 55 },
+        { "region": "Brachialis", "share": 35 },
+        { "region": "Brachioradialis", "share": 10 }
+      ],
+      "sources": ["oliveira2009"]
+    },
+    {
+      "key": "jm-press",
+      "confidence": "low",
+      "technique": "Close grip, elbows forward, bar lowered towards the chin; between a close-grip bench and a skull crusher.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Triceps lateral & medial heads", "share": 50 },
+        { "region": "Triceps long head", "share": 30 },
+        { "region": "Front delts", "share": 10 },
+        { "region": "Mid chest (sternal pec)", "share": 10 }
+      ],
+      "sources": ["rodriguezRidao2020", "maeo2023"]
+    },
+    {
+      "key": "cable-y-raise",
+      "confidence": "low",
+      "technique": "Cables crossed, arms raised into a Y; mostly side delts with some lower traps.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Side delts", "share": 60 },
+        { "region": "Lower traps", "share": 15 },
+        { "region": "Front delts", "share": 10 },
+        { "region": "Serratus anterior", "share": 5 },
+        { "region": "Supraspinatus", "share": 5 },
+        { "region": "Upper traps", "share": 5 }
+      ],
+      "sources": ["coratella2020raise"]
+    },
+    {
+      "key": "lean-in-lateral-raise",
+      "confidence": "low-moderate",
+      "technique": "One arm, body leaning towards a support; muscles as in the dumbbell lateral raise.",
+      "laterality": "unilateral",
+      "regions": [
+        { "region": "Side delts", "share": 75 },
+        { "region": "Upper traps", "share": 10 },
+        { "region": "Front delts", "share": 5 },
+        { "region": "Supraspinatus", "share": 5 },
+        { "region": "Serratus anterior", "share": 5 }
+      ],
+      "sources": ["coratella2020raise", "campos2020"]
+    },
+    {
+      "key": "incline-smith-machine-press",
+      "confidence": "low-moderate",
+      "technique": "About 30° incline on a Smith machine; muscles as in the incline barbell bench press.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Upper chest (clavicular pec)", "share": 40 },
+        { "region": "Mid chest (sternal pec)", "share": 20 },
+        { "region": "Front delts", "share": 20 },
+        { "region": "Triceps lateral & medial heads", "share": 15 },
+        { "region": "Triceps long head", "share": 5 }
+      ],
+      "sources": ["rodriguezRidao2020", "lauver2016", "coratella2020bench"]
+    },
+    {
+      "key": "single-leg-hip-thrust",
+      "confidence": "low",
+      "technique": "One leg on the floor, dumbbell on the hip; as the hip thrust, with the side glutes steadying the pelvis.",
+      "laterality": "unilateral",
+      "regions": [
+        { "region": "Glute max", "share": 70 },
+        { "region": "Adductor magnus", "share": 10 },
+        { "region": "Hamstrings", "share": 10 },
+        { "region": "Glute med & min", "share": 5 },
+        { "region": "Quads – vasti", "share": 5 }
+      ],
+      "sources": ["contreras2015", "neto2020"]
+    },
+    {
+      "key": "front-foot-elevated-reverse-lunge",
+      "confidence": "low",
+      "technique": "Front foot on a low step and a long step back, for a deep hip bend.",
+      "laterality": "unilateral",
+      "regions": [
+        { "region": "Glute max", "share": 35 },
+        { "region": "Quads – vasti", "share": 35 },
+        { "region": "Adductor magnus", "share": 15 },
+        { "region": "Glute med & min", "share": 10 },
+        { "region": "Hamstrings", "share": 5 }
+      ],
+      "sources": ["muyor2020", "neto2020", "mackey2021"]
+    },
+    {
+      "key": "cable-pull-through",
+      "confidence": "low",
+      "technique": "Rope from a low pulley between the legs; a hip hinge like the Romanian deadlift, with more glutes.",
+      "laterality": "bilateral",
+      "regions": [
+        { "region": "Glute max", "share": 50 },
+        { "region": "Hamstrings", "share": 30 },
+        { "region": "Adductor magnus", "share": 10 },
+        { "region": "Spinal erectors", "share": 10 }
+      ],
+      "sources": ["mcallister2014", "martinfuentes2020", "contreras2015", "neto2020"]
     }
   ],
   "aliases": {
@@ -2720,7 +3128,52 @@
       "single rear delt cable",
       "single-arm cable rear delt fly"
     ],
-    "neck-extension": ["neck harness extension", "weighted neck extension", "weighted neck raise"]
+    "neck-extension": ["neck harness extension", "weighted neck extension", "weighted neck raise"],
+    "paused-bench-press": [
+      "pause bench",
+      "paused bench",
+      "competition bench",
+      "3 count pause bench",
+      "comp bench"
+    ],
+    "tempo-bench-press": ["tempo bench", "slow eccentric bench", "eccentric bench press"],
+    "spoto-press": ["spoto bench", "spoto"],
+    "larsen-press": ["larsen bench", "feet up bench", "legs up bench press"],
+    "barbell-floor-press": ["floor press", "bb floor press"],
+    "pin-press": ["dead bench", "pin bench press", "bench from pins", "dead stop bench"],
+    "board-press": ["2 board press", "board bench", "three board press"],
+    "paused-squat": ["pause squat", "paused back squat", "pause back squat"],
+    "tempo-squat": ["tempo back squat", "slow eccentric squat"],
+    "pin-squat": ["dead stop squat", "squat from pins", "anderson squat"],
+    "safety-bar-squat": ["ssb squat", "safety squat bar", "yoke bar squat", "ssb"],
+    "paused-deadlift": ["pause deadlift", "paused conventional deadlift"],
+    "deficit-deadlift": ["deficit pull", "deficit conventional deadlift"],
+    "rack-pull": ["block pull", "rack deadlift", "pin pull", "block deadlift"],
+    "snatch-grip-deadlift": ["snatch grip deadlift", "wide grip deadlift", "sgdl"],
+    "pendulum-squat": ["pendulum", "pendulum squat machine"],
+    "belt-squat": ["belt squat machine", "hip belt squat"],
+    "smith-machine-squat": ["smith squat", "smith machine back squat"],
+    "seal-row": ["bench row", "prone row", "seal rows"],
+    "meadows-row": ["landmine row", "meadow row", "meadows rows"],
+    "machine-preacher-curl": ["preacher machine", "machine curl", "preacher curl machine"],
+    "jm-press": ["jm", "smith jm press", "jm presses"],
+    "cable-y-raise": ["y raise", "cable y raise", "cross body y raise"],
+    "lean-in-lateral-raise": ["lean in lateral raise", "leaning lateral raise", "lean-in lateral"],
+    "incline-smith-machine-press": ["incline smith press", "incline smith bench", "smith incline"],
+    "single-leg-hip-thrust": [
+      "single leg hip thrust",
+      "one leg hip thrust",
+      "single leg dumbbell hip thrust"
+    ],
+    "front-foot-elevated-reverse-lunge": [
+      "deficit reverse lunge",
+      "ffe reverse lunge",
+      "elevated reverse lunge",
+      "front foot elevated lunge"
+    ],
+    "cable-pull-through": ["pull through", "rope pull through", "cable pull through"],
+    "deadlift": ["conventional", "conventional deadlift"],
+    "sumo-deadlift": ["sumo", "sumo pull"]
   },
   "citations": [
     {

@@ -67,6 +67,8 @@ Read README.md for setup, architecture and calculation rules.
   stalled step. The app counts as open when the router has drawn and the account is known.
 - Full e2e takes about 10 minutes; in a sandbox with a 10 minute command limit, run it in the
   background and poll the log.
+- CI splits the browser tests across 4 machines (`e2e-shard`, `--shard=n/4`); the `e2e` job is
+  green only when all four passed. Each machine has its own fake Supabase.
 - In a sandbox that cannot download Playwright's browser, point `PW_CHROMIUM_PATH` at a local
   Chromium, for example `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`.
 
@@ -713,3 +715,21 @@ Read README.md for setup, architecture and calculation rules.
     everyone (`shared_exercises`, `share_exercise`, `get_shared_exercises`, owner SQL in
     `docs/admin-shared-exercises.md`), tagged Member in pickers and adopted with a per-account id
     (`docs/muscles.md`).
+- December release 4 (migration `20261202000045_science_powerlifting_exercises.sql`, Dexie
+  unchanged):
+  - Food: macro rings (`MacroRing`, tokens `--macro-*`), each meal its own tile; the whole tile
+    opens Add food (`data-meal-tile`, an aria-hidden overlay button; the + stays the labelled
+    control), the Last time chip shows its calories. Add food rows are slim boxes: name, then a
+    clock for last time's amount, kcal and a protein pill (`data-row-protein`) on one line.
+  - Calories burned and Rest cards restyled at the same size (`RestRing`).
+  - Story sharing: `ShareStoryPrompt` on the workout summary and Share as a story
+    (`data-share-story`) under Start this workout.
+  - Own exercises made before sharing existed can be added to the library: `ShareOwnRow` and
+    `ShareOwnSheet` on Exercises, a button in the exercise sheet; `shareableExercises` and
+    `shareGroups` in `domain/exercises/sharing.ts` (legacy muscles map through `GROUP_FOR_LEGACY`).
+  - Muscle map: `--heat-1` orange-red (few sets), `--heat-2` red, `--heat-3` deep dark red (most).
+  - Workout page: Routines is a lime `CapsuleButton`.
+  - 28 powerlifting and science-based exercises (paused, tempo and pin variations, Spoto, Larsen,
+    floor and board press, safety bar squat, rack pull, snatch-grip and deficit deadlift, pendulum
+    and belt squat, seal and Meadows row, JM press, cable Y-raise and others) with targets and
+    shares derived from the parent movement's sources (`TARGETING_SIZE` 201 in `seed.ts`).

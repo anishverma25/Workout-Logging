@@ -108,3 +108,23 @@ work is listed there and no longer under Biceps.
 - Pickers list shared exercises tagged Member. Picking one makes it the person's own exercise
   with an id only their account uses (`adoptedId`), so it syncs and keeps history like any other;
   a name they already have is used instead of a copy (`app/sharedExercises.ts`).
+- Exercises made before sharing existed (December release 4): Exercises shows "Add yours to the
+  library" while any own exercise is not in it (`shareableExercises`: own, not deleted, not a
+  copy taken from the library, no shared exercise with the same name key). The sheet adds them
+  one at a time; the exercise sheet has the same button. An exercise without detailed groups is
+  sent with the groups the app already shows for it (`shareGroups`, `GROUP_FOR_LEGACY`).
+
+## December 2026 additions (migration 0045)
+
+28 exercises for powerlifting and science-based training. Names were checked against coaching
+sources (Stronger by Science, PowerliftingTechnique, Jeff Nippard's rankings): paused, tempo and
+pin bench press and squat, Spoto press, Larsen press, barbell floor press, board press, safety bar
+squat, paused and deficit deadlift, rack pull (also found as block pull), snatch-grip deadlift,
+pendulum squat, belt squat, Smith machine squat, seal row, Meadows row, machine preacher curl, JM
+press, cable Y-raise, lean-in dumbbell lateral raise, incline Smith machine press, single-leg hip
+thrust, front-foot-elevated reverse lunge and cable pull-through. Conventional and sumo
+deadlifts were already in the library; search now finds them by those words.
+
+Variations of the same movement (paused, tempo, pin, Spoto, Larsen) keep the parent lift's
+reviewed targets and muscle shares, with the parent's sources. The others are estimates from the
+closest reviewed movement (marked low confidence), each with its sources.

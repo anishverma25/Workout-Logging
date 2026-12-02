@@ -6,9 +6,9 @@
 type Rgb = [number, number, number];
 
 const FALLBACK: Record<'1' | '2' | '3', Rgb> = {
-  '1': [120, 22, 26],
-  '2': [205, 34, 36],
-  '3': [255, 78, 60],
+  '1': [255, 122, 64],
+  '2': [222, 38, 38],
+  '3': [142, 12, 20],
 };
 
 let cached: Record<'1' | '2' | '3', Rgb> | null = null;

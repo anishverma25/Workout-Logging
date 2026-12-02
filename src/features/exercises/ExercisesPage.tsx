@@ -21,6 +21,7 @@ import { ExerciseDetailSheet } from './ExerciseDetailSheet';
 import { MuscleDetailButton, MuscleDetailSheet } from './MuscleDetail';
 import { ExerciseFilterChips, SearchField } from './ExerciseFilters';
 import { ExerciseRow } from './ExerciseRow';
+import { ShareOwnRow, ShareOwnSheet, useShareableExercises } from './ShareOwnExercises';
 
 const GROUP = 'divide-y-[0.5px] divide-divider rounded-card bg-surface px-4';
 
@@ -31,8 +32,10 @@ export function ExercisesPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [sharingOwn, setSharingOwn] = useState(false);
 
   const data = catalog.data;
+  const shareable = useShareableExercises(data?.exercises);
   const results = useMemo(
     () => (data ? filterExercises(data.exercises, { ...filters, query }, EXERCISE_ALIASES) : []),
     [data, filters, query],
@@ -103,7 +106,11 @@ export function ExercisesPage() {
           onOpen={() => setDetailOpen(true)}
           onClear={() => setFilters((f) => ({ ...f, detail: null }))}
         />
+        {shareable.length > 0 ? (
+          <ShareOwnRow count={shareable.length} onOpen={() => setSharingOwn(true)} />
+        ) : null}
       </div>
+      <ShareOwnSheet open={sharingOwn} onClose={() => setSharingOwn(false)} exercises={shareable} />
       <MuscleDetailSheet
         open={detailOpen}
         onClose={() => setDetailOpen(false)}

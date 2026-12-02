@@ -20,6 +20,8 @@ export const TRAINING_DETAILS_SIZE = 104;
 export const ROUND_2_SIZE = 109;
 /** Library size after migration 0016 (round 4); the targeting sheet's additions go in 0039. */
 export const ROUND_4_SIZE = 120;
+/** Library size after migration 0039 (the targeting sheet); December additions go in 0045. */
+export const TARGETING_SIZE = 201;
 
 export function exerciseSeedSql(from = 0, to = FIRST_LIBRARY_SIZE): string {
   const rows = SYSTEM_EXERCISES.slice(from, to).map((e, j) => {

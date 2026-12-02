@@ -64,41 +64,89 @@ export function RestCard({
         </h2>
         <EvidenceLink topic="rest-analysis" about="rest" />
       </div>
-      <dl className="mt-3 grid grid-cols-3 gap-3">
-        <div className="min-w-0">
-          <dt className="type-meta text-text-2">Between sets</dt>
-          <dd className="type-headline tabular mt-0.5 text-text-1">
-            {rest.betweenSets.median !== null ? formatRest(rest.betweenSets.median) : 'None'}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="type-meta text-text-2">Between exercises</dt>
-          <dd className="type-headline tabular mt-0.5 text-text-1">
-            {rest.betweenExercises.median !== null
-              ? formatRest(rest.betweenExercises.median)
-              : 'None'}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="type-meta text-text-2">Total</dt>
-          <dd className="type-headline tabular mt-0.5 text-text-1">
-            {Math.round(rest.totalSeconds / 60)} min
-            {share !== null && share <= 100 ? (
-              <span className="type-meta text-text-2"> · {share}%</span>
-            ) : null}
-          </dd>
-        </div>
-      </dl>
+      <div className="mt-3 flex items-center gap-4">
+        <RestRing share={share} minutes={Math.round(rest.totalSeconds / 60)} />
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-3">
+          <div className="min-w-0 rounded-nested bg-surface-2 px-3 py-2.5">
+            <dt className="type-caption text-text-2">Between sets</dt>
+            <dd className="type-headline tabular mt-0.5 text-text-1">
+              {rest.betweenSets.median !== null ? formatRest(rest.betweenSets.median) : 'None'}
+            </dd>
+          </div>
+          <div className="min-w-0 rounded-nested bg-surface-2 px-3 py-2.5">
+            <dt className="type-caption text-text-2">Between exercises</dt>
+            <dd className="type-headline tabular mt-0.5 text-text-1">
+              {rest.betweenExercises.median !== null
+                ? formatRest(rest.betweenExercises.median)
+                : 'None'}
+            </dd>
+          </div>
+        </dl>
+      </div>
       {lines.length > 0 ? (
-        <ul className="type-body mt-3 flex flex-col gap-1.5 text-text-1">
+        <ul className="type-meta mt-3 divide-y-[0.5px] divide-divider rounded-nested bg-surface-2 px-3 text-text-1">
           {lines.map((l) => (
-            <li key={l}>{l}</li>
+            <li key={l} className="flex items-start gap-2 py-2.5">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-info" aria-hidden />
+              <span>{l}</span>
+            </li>
           ))}
         </ul>
       ) : null}
-      <p className="type-meta mt-3 text-text-2">
+      <p className="type-caption mt-3 text-text-2">
         Typical values, measured from when you ticked off each set, less the time the set took.
       </p>
     </Card>
+  );
+}
+
+/** Share of the workout spent resting: a quiet sky ring with the total minutes inside. */
+function RestRing({ share, minutes }: { share: number | null; minutes: number }) {
+  const size = 84;
+  const stroke = 8;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const f = share !== null && share <= 100 ? share / 100 : 0;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }} data-rest-total>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90"
+        aria-hidden
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--info)"
+          strokeOpacity={0.18}
+          strokeWidth={stroke}
+        />
+        {f > 0 ? (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="var(--info)"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - f)}
+          />
+        ) : null}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="type-metric-sm tabular text-text-1">{minutes}</span>
+        <span className="type-caption text-text-2">min</span>
+      </div>
+      <span className="sr-only">
+        Total rest {minutes} minutes
+        {share !== null && share <= 100 ? `, ${share}% of the workout` : ''}
+      </span>
+    </div>
   );
 }

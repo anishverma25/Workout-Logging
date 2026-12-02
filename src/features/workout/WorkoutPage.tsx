@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarRange, Check, Dumbbell, Play, Plus, RotateCcw } from 'lucide-react';
+import { CalendarRange, Check, Dumbbell, ListChecks, Play, Plus, RotateCcw } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -69,7 +69,17 @@ function StartScreen() {
       <PageHeader
         title="Workout"
         subtitle={routine ? routine.name : undefined}
-        actions={<TextButton to="/routines">Routines</TextButton>}
+        actions={
+          // Owner, 2 Dec: a lime button, so Routines is easy to spot.
+          <CapsuleButton
+            tone="lime"
+            to="/routines"
+            icon={<ListChecks className="size-4" aria-hidden />}
+            data-routines-button
+          >
+            Routines
+          </CapsuleButton>
+        }
       />
       {training.status === 'loading' ? <Skeleton className="h-80" /> : null}
 
