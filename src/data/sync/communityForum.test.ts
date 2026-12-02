@@ -139,9 +139,9 @@ describe('Community', () => {
     expect(await read(other)).toBe('default');
     await as(author, 'public.forum_set_post_font($1, $2)', [postId, 'marker']);
     expect(await read(other)).toBe('marker');
-    expect(await fails(as(author, 'public.forum_set_post_font($1, $2)', [postId, 'comic']))).toMatch(
-      /Community: font/,
-    );
+    expect(
+      await fails(as(author, 'public.forum_set_post_font($1, $2)', [postId, 'comic'])),
+    ).toMatch(/Community: font/);
     expect(await fails(as(other, 'public.forum_set_post_font($1, $2)', [postId, 'serif']))).toMatch(
       /Community: not found/,
     );

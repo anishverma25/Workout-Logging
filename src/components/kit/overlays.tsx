@@ -419,7 +419,9 @@ function FullScreenLayer({
         data-fullscreen-body
       >
         <div className="mx-auto w-full max-w-5xl pt-4">
-          <FullScreenFooterContext.Provider value={footer}>{children}</FullScreenFooterContext.Provider>
+          <FullScreenFooterContext.Provider value={footer}>
+            {children}
+          </FullScreenFooterContext.Provider>
         </div>
       </div>
       {/* Actions the content puts here (FullScreenFooter) stay below the scrolling area, so they

@@ -26,7 +26,9 @@ test('Home: the Brain card opens the plan; the report banner goes once the repor
 
   await brain.click();
   await expect(page).toHaveURL(/\/brain$/);
-  await expect(page.locator('[data-brain-stage]')).toHaveText(/Meeting you|Learning your routine|Spotting your patterns|Almost there|It knows you/);
+  await expect(page.locator('[data-brain-stage]')).toHaveText(
+    /Meeting you|Learning your routine|Spotting your patterns|Almost there|It knows you/,
+  );
   await expect(page.locator('[data-brain-knows]')).toBeVisible();
   await expect(page.locator('#next-week')).toBeVisible({ timeout: 15_000 });
   if (process.env.PREVIEW_OUT) {
