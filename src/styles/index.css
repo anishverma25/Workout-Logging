@@ -1519,8 +1519,8 @@ html[data-landing] #landing {
   padding: 16px 10px 18px;
   background: linear-gradient(
     100deg,
-    rgb(198 244 50 / 0.2) 0%,
-    rgb(198 244 50 / 0.04) 46%,
+    rgb(216 190 138 / 0.2) 0%,
+    rgb(216 190 138 / 0.04) 46%,
     rgb(255 90 78 / 0.04) 54%,
     rgb(255 90 78 / 0.22) 100%
   );
@@ -1558,7 +1558,7 @@ html[data-landing] #landing {
   background: var(--lime-dim);
   box-shadow:
     0 0 0 3px var(--lime),
-    0 0 26px rgb(198 244 50 / 0.45);
+    0 0 26px rgb(216 190 138 / 0.45);
 }
 .duel-fighter[data-side='them'] .duel-face {
   color: var(--rival);
@@ -1637,7 +1637,7 @@ html[data-landing] #landing {
 }
 .duel-stage-l {
   left: 0;
-  background: linear-gradient(110deg, rgb(198 244 50 / 0.28), var(--bg) 80%);
+  background: linear-gradient(110deg, rgb(216 190 138 / 0.28), var(--bg) 80%);
   clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
   animation: duel-in-l 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
@@ -1681,7 +1681,7 @@ html[data-landing] #landing {
   color: var(--text-1);
   text-shadow:
     0 0 40px var(--text-1),
-    0 0 80px rgb(198 244 50 / 0.7);
+    0 0 80px rgb(216 190 138 / 0.7);
   animation: duel-slam 0.5s 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 @keyframes duel-slam {
@@ -1739,7 +1739,7 @@ html[data-landing] #landing {
 
 /* Free members' card on the global board: how many leaders are Pro. */
 .pro-leaders {
-  border: 1px solid rgb(198 244 50 / 0.25);
+  border: 1px solid rgb(216 190 138 / 0.25);
   background:
     radial-gradient(120% 140% at 100% 0%, var(--pro-glow), transparent 60%), var(--surface);
 }
@@ -1762,29 +1762,29 @@ html[data-landing] #landing {
    the app's own features, not one more list row. */
 .report-ready {
   background: linear-gradient(90deg, var(--lime-dim), transparent 70%), var(--surface);
-  box-shadow: inset 0 0 0 1px rgb(198 244 50 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(216 190 138 / 0.22);
 }
 .brain-button {
   background: linear-gradient(120deg, var(--lime-dim), transparent 75%), var(--surface);
-  box-shadow: inset 0 0 0 1px rgb(198 244 50 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(216 190 138 / 0.18);
 }
 /* The Brain page: a lit core inside the learning ring. */
 .brain-hero {
   background:
-    radial-gradient(70% 55% at 50% 22%, rgb(198 244 50 / 0.16), transparent 70%), var(--surface);
+    radial-gradient(70% 55% at 50% 22%, rgb(216 190 138 / 0.16), transparent 70%), var(--surface);
 }
 /* Lit learning weeks glow softly, like light caught in glass. */
 .brain-seg {
-  filter: drop-shadow(0 0 3px rgb(198 244 50 / 0.45));
+  filter: drop-shadow(0 0 3px rgb(216 190 138 / 0.45));
 }
 .brain-core {
-  background: radial-gradient(circle, rgb(198 244 50 / 0.22), rgb(198 244 50 / 0.04) 70%);
-  box-shadow: 0 0 32px rgb(198 244 50 / 0.18);
+  background: radial-gradient(circle, rgb(216 190 138 / 0.22), rgb(216 190 138 / 0.04) 70%);
+  box-shadow: 0 0 32px rgb(216 190 138 / 0.18);
   animation: brain-glow 3.2s ease-in-out infinite;
 }
 @keyframes brain-glow {
   50% {
-    box-shadow: 0 0 44px rgb(198 244 50 / 0.34);
+    box-shadow: 0 0 44px rgb(216 190 138 / 0.34);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1989,7 +1989,7 @@ html[data-landing] #landing {
   background:
     radial-gradient(
       70% 50% at 50% 30%,
-      rgb(198 244 50 / calc(0.04 + 0.12 * var(--k, 0))),
+      rgb(216 190 138 / calc(0.04 + 0.12 * var(--k, 0))),
       transparent 70%
     ),
     linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--surface) 80%, var(--bg)));
@@ -2019,7 +2019,7 @@ html[data-landing] #landing {
     var(--lime) var(--deg, 0deg),
     transparent var(--deg, 0deg)
   );
-  filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.35));
+  filter: drop-shadow(0 0 6px rgb(216 190 138 / 0.35));
 }
 .brain-stage.is-full .brain-arc {
   background: var(--lime);
@@ -2052,7 +2052,7 @@ html[data-landing] #landing {
   opacity: 0.22;
 }
 .brain-halo {
-  background: radial-gradient(circle, rgb(198 244 50 / 0.28), transparent 68%);
+  background: radial-gradient(circle, rgb(216 190 138 / 0.28), transparent 68%);
   opacity: calc(0.25 + 0.75 * var(--k, 0));
   animation: brain-breathe 4.2s ease-in-out infinite;
 }
@@ -2063,7 +2063,7 @@ html[data-landing] #landing {
   }
 }
 .brain-pulse {
-  border: 1.5px solid rgb(198 244 50 / 0.5);
+  border: 1.5px solid rgb(216 190 138 / 0.5);
   opacity: 0;
   animation: brain-pulse 4.2s ease-out infinite;
 }
@@ -2084,7 +2084,7 @@ html[data-landing] #landing {
   }
 }
 .brain-outline {
-  fill: rgb(198 244 50 / 0.04);
+  fill: rgb(216 190 138 / 0.04);
   stroke: var(--lime);
 }
 .brain-link {
@@ -2098,7 +2098,7 @@ html[data-landing] #landing {
 }
 @keyframes brain-flash {
   0% {
-    filter: drop-shadow(0 0 22px rgb(198 244 50 / 1)) brightness(1.5);
+    filter: drop-shadow(0 0 22px rgb(216 190 138 / 1)) brightness(1.5);
   }
 }
 .brain-swap {

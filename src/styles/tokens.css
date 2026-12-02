@@ -57,41 +57,41 @@
   /* Surfaces */
   --bg: #000000;
   --bar: #0a0a0a;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
+  --surface: #171716;
+  --surface-2: #252524;
   /* UI v3 (G1): groups and tiles are separated by fill alone, never by a 1px border. Kept as a
      token so emphasis borders (--border-strong) and dashed outlines still work. */
   --border: transparent;
   --border-strong: rgb(255 255 255 / 0.16);
   /* Hairlines between rows, inset to the text (iOS separator). */
-  --divider: rgb(84 84 88 / 0.55);
+  --divider: rgb(84 84 82 / 0.55);
   --grid: rgb(255 255 255 / 0.06);
   --track: rgb(255 255 255 / 0.1);
   --overlay: rgb(0 0 0 / 0.6);
   /* UI v3 surfaces (G1). */
   --group: var(--surface);
   --elevated: var(--surface-2);
-  --fill: rgb(118 118 128 / 0.24);
-  --seg-selected: #636366;
+  --fill: rgb(120 120 117 / 0.24);
+  --seg-selected: #5e5e5b;
   /* Translucent material for the tab bar and the collapsed header. */
-  --material-bar: rgb(22 22 24 / 0.8);
+  --material-bar: rgb(20 20 19 / 0.8);
   /* Height of the phone tab bar; 0 while it is hidden (the workout logger and its summary).
      Set by the shell, read by everything that floats above the bar. */
   --tabbar-h: 3.0625rem;
 
   /* Text */
-  --text-1: #ffffff;
-  --text-2: rgb(235 235 245 / 0.6);
+  --text-1: #fafaf8;
+  --text-2: rgb(238 237 233 / 0.6);
   /* Raised from 0.38 to reach 4.5:1 (WCAG AA) on --bg, --surface and --surface-2 (batch 16, X1). */
-  --text-3: rgb(235 235 245 / 0.55);
+  --text-3: rgb(238 237 233 / 0.55);
 
   /* The one accent, sampled from the Start button. Dimmer lime is the same hue with opacity. */
-  --lime: #c6f432;
-  --lime-dim: rgb(198 244 50 / 0.14);
+  --lime: #d8be8a;
+  --lime-dim: rgb(216 190 138 / 0.14);
   /* Macrotrophy AI answer surfaces: a faint lime wash and edge. */
-  --ai-wash: rgb(198 244 50 / 0.07);
-  --ai-edge: rgb(198 244 50 / 0.16);
-  --on-lime: #000000;
+  --ai-wash: rgb(216 190 138 / 0.07);
+  --ai-edge: rgb(216 190 138 / 0.16);
+  --on-lime: #1a1408;
 
   /* Medals: records only (UI rules: lime stays the one accent everywhere else). */
   /* Google's mark on Continue with Google, in Google's own colours (its branding rules). */
@@ -132,11 +132,11 @@
   --tier-gold-glow: rgb(255 205 70 / 0.6);
   --tier-gold-text: #ffd75e;
   /* The Pro tag on boards (November 2026): a lime metal with a sheen. */
-  --pro-a: #eaff8a;
-  --pro-b: #c6f432;
-  --pro-c: #8fcf00;
-  --pro-ink: #0b0f00;
-  --pro-glow: rgb(198 244 50 / 0.35);
+  --pro-a: #f6e8c6;
+  --pro-b: #d8be8a;
+  --pro-c: #a3824a;
+  --pro-ink: #1a1408;
+  --pro-glow: rgb(216 190 138 / 0.35);
   /* Duels: you are lime, your rival is this red. */
   --rival: #ff5a4e;
   --rival-dim: rgb(255 90 78 / 0.14);
@@ -206,7 +206,7 @@
    * they all resolve to the monochrome-plus-lime palette above, so no screen shows the old
    * colours. Parts 3 to 7 replace the names themselves. New code never uses them.
    */
-  --surface-3: #3a3a3c;
+  --surface-3: #333331;
   --line: var(--divider);
   --line-strong: var(--border-strong);
   --text: var(--text-1);
@@ -216,7 +216,7 @@
   --accent-ink: var(--on-lime);
   /* Links, borders and icons that used lime become neutral (lime rule, UI rules 3.3). */
   --accent-text: var(--text-1);
-  --accent-soft: rgb(198 244 50 / 0.13);
+  --accent-soft: rgb(216 190 138 / 0.13);
   --data-2: var(--text-2);
   --warn: var(--warning);
   --warn-soft: rgb(255 179 64 / 0.13);
@@ -226,8 +226,8 @@
   --glow: transparent;
   --nav-bg: rgb(0 0 0 / 0.8);
   --ring-1: var(--lime);
-  --ring-2: rgb(198 244 50 / 0.6);
-  --ring-3: rgb(198 244 50 / 0.3);
+  --ring-2: rgb(216 190 138 / 0.6);
+  --ring-3: rgb(216 190 138 / 0.3);
   --ring-1-to: var(--ring-1);
   --ring-2-to: var(--ring-2);
   --ring-3-to: var(--ring-3);
