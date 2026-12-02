@@ -115,16 +115,20 @@ test('an own exercise not in the library can be added for everyone later', async
   browser,
 }) => {
   test.setTimeout(150_000);
+  // The library for everyone is shared by every test on the server (phone and desktop run at
+  // once in CI), so the name is this run's own.
+  const word = `viking${Date.now().toString(36)}`;
+  const name = `Landmine ${word} press`;
   await page.setViewportSize({ width: 390, height: 844 });
   await startWithDemo(page);
   await page.goto('/exercises');
   await page.getByRole('button', { name: 'New exercise' }).click();
   const form = page.getByRole('dialog');
-  await form.getByRole('textbox', { name: 'Name' }).fill('Landmine viking press');
+  await form.getByRole('textbox', { name: 'Name' }).fill(name);
   await form.getByRole('radio', { name: 'Delts', exact: true }).click();
   // Made without sharing, as every exercise before December was.
   await form.getByRole('button', { name: 'Create exercise' }).click();
-  const detail = page.getByRole('dialog', { name: 'Landmine viking press' });
+  const detail = page.getByRole('dialog', { name });
   await expect(detail.locator('[data-share-this-exercise]')).toBeVisible();
   await page.keyboard.press('Escape');
 
@@ -134,10 +138,8 @@ test('an own exercise not in the library can be added for everyone later', async
   await row.click();
   const sheet = page.getByRole('dialog', { name: 'Add to the library for everyone' });
   await auditAt(page, 'dialog[open]');
-  await sheet.getByRole('button', { name: 'Add Landmine viking press to the library' }).click();
-  await expect(sheet.locator('[data-share-own-item="Landmine viking press"]')).toContainText(
-    'Added',
-  );
+  await sheet.getByRole('button', { name: `Add ${name} to the library` }).click();
+  await expect(sheet.locator(`[data-share-own-item="${name}"]`)).toContainText('Added');
   await page.keyboard.press('Escape');
   // Once in the library, the row goes away.
   await expect(row).toHaveCount(0);
@@ -149,10 +151,8 @@ test('an own exercise not in the library can be added for everyone later', async
   await p2.goto('/workout');
   await p2.getByRole('button', { name: 'Start empty workout' }).click();
   await p2.getByRole('button', { name: 'Add exercise' }).click();
-  await p2.getByRole('searchbox', { name: 'Search exercises' }).fill('viking');
-  await expect(p2.getByRole('button', { name: /Landmine viking press/ }).first()).toContainText(
-    'Member',
-  );
+  await p2.getByRole('searchbox', { name: 'Search exercises' }).fill(word);
+  await expect(p2.getByRole('button', { name: new RegExp(name) }).first()).toContainText('Member');
   await other.close();
 });
 
