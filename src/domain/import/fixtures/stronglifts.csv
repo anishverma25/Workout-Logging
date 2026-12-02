@@ -1,0 +1,5 @@
+Date,Workout Name,Program Name,Body Weight (kg),Exercise,Weight (kg),Set 1,Set 2,Set 3,Set 4,Set 5,Notes
+2026/09/01,Workout A,StrongLifts 5x5,80,Squat,60,5,5,5,5,5,
+2026/09/01,Workout A,StrongLifts 5x5,80,Bench Press,40,5,5,5,4,4,hard
+2026/09/03,Workout B,StrongLifts 5x5,80,Deadlift,80,5,,,,,
+2026/09/03,Workout B,StrongLifts 5x5,80,Overhead Press,30,62.5x3,5,5,5,5,

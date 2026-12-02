@@ -1,0 +1,12 @@
+### PROFILE ######
+_id,name,unit
+1,Lifter,lbs
+######
+### EXERCISE LOGS ######
+_id,belongSession,eid,ename,mydate,logs
+1,10,101,Barbell Bench Press,2026-08-10,"135x10"
+2,10,101,Barbell Bench Press,2026-08-10,"135x10,155x8"
+3,10,101,Barbell Bench Press,2026-08-10,"135x10,155x8,155x7"
+4,10,202,Lat Pulldown,2026-08-10,"100x12,0x0"
+5,11,101,Barbell Bench Press,2026-08-12,"145x10,165x6"
+######

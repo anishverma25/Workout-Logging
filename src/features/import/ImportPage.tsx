@@ -19,26 +19,36 @@ import { db } from '@/data/db';
 import { useExerciseCatalog, usePreferences } from '@/data/hooks';
 import { applyImport, type ImportResult } from '@/data/repositories/importer';
 import {
+  detectFile,
   ImportFormatError,
   readExport,
   type ImportedLog,
   type ImportSource,
 } from '@/domain/import/formats';
+import { tableFromRows } from '@/domain/import/csv';
+import {
+  GenericImportError,
+  readGenericRows,
+  type ColumnMap,
+  type GenericFile,
+} from '@/domain/import/generic';
+import { ColumnsStep } from './OtherApp';
+import { OTHER_APPS, otherAppName, type OtherAppKey } from './otherApps';
 import { planImport, type ExerciseChoice, type ImportPlan } from '@/domain/import/plan';
 import { ROUTINE_WINDOW_DAYS, type InferredRoutine } from '@/domain/import/routine';
 import { localeDateOrder } from '@/domain/import/dates';
-import { readTableFile } from '@/domain/import/spreadsheet';
+import { readRowsFile, readTableFile } from '@/domain/import/spreadsheet';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup } from '@/domain/models/schemas';
 import { MUSCLE_LABELS } from '@/domain/models/labels';
 import { formatCalendarDate, pluralize } from '@/lib/format';
 
 /**
- * Bringing training history over from Hevy or Strong. Offered right after sign-up (with
+ * Bringing training history over from Hevy, Strong or any other app (December 2026). Offered right after sign-up (with
  * `welcome`), and any time from More and Settings. Nothing is saved until the person has seen
  * what will come in and what each exercise becomes; saving the same export twice adds nothing.
  */
 
-type Step = 'choose' | 'files' | 'review' | 'done';
+type Step = 'choose' | 'files' | 'columns' | 'review' | 'done';
 
 const APPS: Record<ImportSource, { name: string; how: string[]; files: string }> = {
   hevy: {
@@ -59,6 +69,11 @@ const APPS: Record<ImportSource, { name: string; how: string[]; files: string }>
       'Tell us below whether you logged in kg or lb in Strong.',
     ],
     files: 'Choose the file Strong saved. CSV or Excel (.xlsx) both work.',
+  },
+  other: {
+    name: 'another app',
+    how: [],
+    files: 'Choose the file your app saved. CSV or Excel (.xlsx) both work.',
   },
 };
 
@@ -82,6 +97,15 @@ export function ImportPage() {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [makeRoutine, setMakeRoutine] = useState(true);
   const fileInput = useId();
+  // Another app (December 2026): which app, the file as read, and its columns.
+  const [otherApp, setOtherApp] = useState<OtherAppKey>('lyfta');
+  const [generic, setGeneric] = useState<{ file: GenericFile; name: string } | null>(null);
+  const [map, setMap] = useState<ColumnMap | null>(null);
+  const [otherUnit, setOtherUnit] = useState<'kg' | 'lb'>(prefs.weightUnit);
+  const order = localeDateOrder(navigator.language);
+  const appLabel =
+    source === 'other' ? (log?.appName ?? otherAppName(otherApp)) : APPS[source].name;
+  const appTitle = appLabel.charAt(0).toUpperCase() + appLabel.slice(1);
 
   const exercises = useMemo(() => catalog.data?.exercises ?? [], [catalog.data]);
 
@@ -92,6 +116,30 @@ export function ImportPage() {
     setError(null);
     setBusy(true);
     try {
+      if (source === 'other') {
+        const f = picked[0]!;
+        const rows = readRowsFile(f.name, new Uint8Array(await f.arrayBuffer()));
+        // A Hevy or Strong file chosen here is read as what it is.
+        const known = detectFile(tableFromRows(rows));
+        if (known && known !== 'hevy-measurements') {
+          const read = readExport([{ name: f.name, table: tableFromRows(rows) }], {
+            strongUnit: otherUnit,
+            dateOrder: order,
+          });
+          const p = planImport(read, exercises);
+          setSource(read.source);
+          setLog(read);
+          setPlan(p);
+          setChoices(Object.fromEntries(p.exercises.map((x) => [x.name, x.choice])));
+          setStep('review');
+          return;
+        }
+        const file = readGenericRows(rows, order);
+        setGeneric({ file, name: f.name });
+        setMap(file.map);
+        setStep('columns');
+        return;
+      }
       const files = await Promise.all(
         picked.map(async (f) => ({
           name: f.name,
@@ -117,7 +165,7 @@ export function ImportPage() {
       setStep('review');
     } catch (err) {
       setError(
-        err instanceof ImportFormatError
+        err instanceof ImportFormatError || err instanceof GenericImportError
           ? err.message
           : 'That file could not be read. Export it again from the app and choose the CSV file.',
       );
@@ -147,7 +195,13 @@ export function ImportPage() {
   }
 
   const back =
-    step === 'files' ? () => setStep('choose') : step === 'review' ? () => setStep('files') : null;
+    step === 'files'
+      ? () => setStep('choose')
+      : step === 'columns'
+        ? () => setStep('files')
+        : step === 'review'
+          ? () => setStep(source === 'other' && generic ? 'columns' : 'files')
+          : null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg pt-safe">
@@ -178,15 +232,22 @@ export function ImportPage() {
               {welcome ? 'Coming from another app?' : 'Import your training'}
             </h1>
             <p className="type-body mt-2 mb-8 text-text-2 [text-wrap:balance]">
-              Bring your workouts, records and body weight from Hevy or Strong. Macrotrophy carries
-              on from your last session, with every chart and record built from your full history.
+              Bring your workouts, records and body weight from Hevy, Strong or any other app.
+              Macrotrophy carries on from your last session, with every chart and record built from
+              your full history.
             </p>
             <div role="radiogroup" aria-label="Import from" className="flex flex-col gap-2">
-              {(['hevy', 'strong'] as const).map((s) => (
+              {(['hevy', 'strong', 'other'] as const).map((s) => (
                 <OptionCard
                   key={s}
-                  title={APPS[s].name}
-                  description={s === 'hevy' ? 'Workouts and measurements' : 'Workouts'}
+                  title={s === 'other' ? 'Another app' : APPS[s].name}
+                  description={
+                    s === 'hevy'
+                      ? 'Workouts and measurements'
+                      : s === 'strong'
+                        ? 'Workouts'
+                        : 'Lyfta, FitNotes, JEFIT, Fitbod, Boostcamp or a spreadsheet'
+                  }
                   icon={<History />}
                   selected={source === s}
                   onSelect={() => setSource(s)}
@@ -207,7 +268,7 @@ export function ImportPage() {
             </ul>
             <div className="mt-auto flex flex-col gap-2 pt-8">
               <PrimaryButton block onClick={() => setStep('files')}>
-                Continue with {APPS[source].name}
+                {source === 'other' ? 'Continue' : `Continue with ${APPS[source].name}`}
               </PrimaryButton>
               {welcome ? (
                 <SecondaryButton block onClick={() => navigate(next, { replace: true })}>
@@ -221,10 +282,38 @@ export function ImportPage() {
         {step === 'files' ? (
           <section aria-labelledby="files-title" className="mt-4 flex flex-1 flex-col">
             <h1 id="files-title" className="type-display text-text-1 [text-wrap:balance]">
-              Export from {APPS[source].name}
+              {source === 'other' ? 'Which app?' : `Export from ${APPS[source].name}`}
             </h1>
+            {source === 'other' ? (
+              <div
+                className="mt-5 flex flex-wrap gap-2"
+                role="radiogroup"
+                aria-label="Which app"
+                data-import-apps
+              >
+                {OTHER_APPS.map((a) => (
+                  <button
+                    key={a.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={otherApp === a.key}
+                    onClick={() => setOtherApp(a.key)}
+                    className={
+                      otherApp === a.key
+                        ? 'pressable type-subhead h-10 rounded-full bg-lime px-4 font-semibold text-on-lime'
+                        : 'pressable type-subhead h-10 rounded-full bg-fill px-4 font-semibold text-text-1'
+                    }
+                  >
+                    {a.name}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <ol className="mt-6 flex flex-col gap-3">
-              {APPS[source].how.map((line, i) => (
+              {(source === 'other'
+                ? OTHER_APPS.find((a) => a.key === otherApp)!.how
+                : APPS[source].how
+              ).map((line, i) => (
                 <li key={line} className="flex items-start gap-3">
                   <span className="type-caption tabular inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim font-semibold text-text-1">
                     {i + 1}
@@ -259,7 +348,7 @@ export function ImportPage() {
                 multiple={source === 'hevy'}
                 onChange={(e) => void onFiles(e)}
                 className="sr-only"
-                aria-label={`${APPS[source].name} export file`}
+                aria-label={`${source === 'other' ? appTitle : APPS[source].name} export file`}
               />
               <label
                 htmlFor={fileInput}
@@ -273,10 +362,31 @@ export function ImportPage() {
           </section>
         ) : null}
 
+        {step === 'columns' && generic && map ? (
+          <ColumnsStep
+            file={generic.file}
+            fileName={generic.name}
+            map={map}
+            onMap={setMap}
+            unit={otherUnit}
+            onUnit={setOtherUnit}
+            order={order}
+            appName={otherAppName(otherApp)}
+            busy={busy}
+            onContinue={(read) => {
+              const p = planImport(read, exercises);
+              setLog(read);
+              setPlan(p);
+              setChoices(Object.fromEntries(p.exercises.map((x) => [x.name, x.choice])));
+              setStep('review');
+            }}
+          />
+        ) : null}
+
         {step === 'review' && plan ? (
           <Review
             plan={plan}
-            source={source}
+            appName={appLabel}
             choices={choices}
             exercises={exercises}
             onChoice={(name, c) => setChoices((prev) => ({ ...prev, [name]: c }))}
@@ -291,7 +401,7 @@ export function ImportPage() {
         {step === 'done' && result ? (
           <Done
             result={result}
-            source={source}
+            appName={appLabel}
             firstWorkout={plan?.firstWorkout ?? null}
             welcome={welcome}
             onContinue={() => navigate(next, { replace: true })}
@@ -305,7 +415,7 @@ export function ImportPage() {
 
 function Review({
   plan,
-  source,
+  appName,
   choices,
   exercises,
   onChoice,
@@ -316,7 +426,7 @@ function Review({
   onImport,
 }: {
   plan: ImportPlan;
-  source: ImportSource;
+  appName: string;
   choices: Record<string, ExerciseChoice>;
   exercises: Exercise[];
   onChoice: (name: string, choice: ExerciseChoice) => void;
@@ -336,7 +446,7 @@ function Review({
         Check before importing
       </h1>
       <p className="type-body mt-2 text-text-2">
-        From your {APPS[source].name} export. Nothing is saved yet.
+        From your {appName} export. Nothing is saved yet.
       </p>
 
       <Card className="mt-6">
@@ -373,7 +483,7 @@ function Review({
       {plan.routine && plan.routine.days.length > 0 ? (
         <RoutinePreview
           routine={plan.routine}
-          source={source}
+          appName={appName}
           on={makeRoutine}
           onChange={onMakeRoutine}
         />
@@ -535,14 +645,14 @@ function ExerciseRow({
 
 function Done({
   result,
-  source,
+  appName,
   firstWorkout,
   welcome,
   onContinue,
   onProgress,
 }: {
   result: ImportResult;
-  source: ImportSource;
+  appName: string;
   firstWorkout: Date | null;
   welcome: boolean;
   onContinue: () => void;
@@ -561,8 +671,8 @@ function Done({
       </h1>
       <p className="type-body mt-2 text-text-2 [text-wrap:balance]">
         {anything
-          ? `Everything from ${APPS[source].name} is now part of Macrotrophy${firstWorkout && result.workoutsAdded > 0 ? `, back to ${formatCalendarDate(firstWorkout)}` : ''}. Your next workout carries on from here.`
-          : `These ${APPS[source].name} workouts were imported before, so nothing was added twice.`}
+          ? `Everything from ${appName} is now part of Macrotrophy${firstWorkout && result.workoutsAdded > 0 ? `, back to ${formatCalendarDate(firstWorkout)}` : ''}. Your next workout carries on from here.`
+          : `These ${appName} workouts were imported before, so nothing was added twice.`}
       </p>
       <Card className="mt-6">
         <ul className="flex flex-col gap-2">
@@ -623,12 +733,12 @@ const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** The routine rebuilt from recent workouts, created along with the import unless turned off. */
 function RoutinePreview({
   routine,
-  source,
+  appName,
   on,
   onChange,
 }: {
   routine: InferredRoutine;
-  source: ImportSource;
+  appName: string;
   on: boolean;
   onChange: (on: boolean) => void;
 }) {
@@ -645,8 +755,8 @@ function RoutinePreview({
         <Switch checked={on} onChange={onChange} aria-label="Create this routine" />
       </div>
       <p className="type-meta mt-2 text-text-2">
-        Rebuilt from your last {ROUTINE_WINDOW_DAYS / 7} weeks in {APPS[source].name}: each day with
-        its exercises, sets and rep ranges, planned on the days you usually trained it. Your next
+        Rebuilt from your last {ROUTINE_WINDOW_DAYS / 7} weeks in {appName}: each day with its
+        exercises, sets and rep ranges, planned on the days you usually trained it. Your next
         workout starts from it, and you can edit it any time.
       </p>
       {on ? (

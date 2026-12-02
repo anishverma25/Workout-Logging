@@ -48,7 +48,14 @@ export interface ImportResult {
 export const IMPORTED_ROUTINE_NOTE = {
   hevy: 'Imported from Hevy',
   strong: 'Imported from Strong',
+  other: 'Imported from another app',
 } as const;
+
+/** "Imported from Lyfta": setup reads the "Imported from" start to skip its routine step. */
+export const importedRoutineNote = (log: Pick<ImportedLog, 'source' | 'appName'>) =>
+  log.source === 'other' && log.appName && log.appName !== 'another app'
+    ? `Imported from ${log.appName}`.slice(0, 200)
+    : IMPORTED_ROUTINE_NOTE[log.source];
 
 const ms = (d: Date) => d.toISOString();
 const clampRir = (rpe: number) => Math.max(0, Math.min(10, Math.round((10 - rpe) * 2) / 2));
@@ -193,7 +200,7 @@ export async function applyImport(
           const routine = Routine.safeParse({
             ...meta(routineId),
             name: plan.name,
-            description: IMPORTED_ROUTINE_NOTE[log.source],
+            description: importedRoutineNote(log),
             isActive: !hasActive,
           });
           if (!routine.success || days.length === 0) dayFor.clear();

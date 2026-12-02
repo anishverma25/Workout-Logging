@@ -1,5 +1,5 @@
 import { unzipSync, strFromU8 } from 'fflate';
-import { parseCsv, tableFromRows, type CsvTable } from './csv';
+import { parseCsv, parseCsvRows, tableFromRows, type CsvTable } from './csv';
 import { ImportFormatError } from './formats';
 
 /**
@@ -26,6 +26,18 @@ export function readTableFile(name: string, bytes: Uint8Array): CsvTable {
       `${name} has more than ${MAX_IMPORT_COLUMNS} columns or ${MAX_IMPORT_ROWS.toLocaleString('en-IN')} rows, more than a workout log has. Export only your workouts and try again.`,
     );
   return table;
+}
+
+/**
+ * The file's rows as they are, header row first (December 2026, import from any app): a CSV keeps
+ * lines that are not part of a table (JEFIT's "### SECTION ###" lines), which the table reader
+ * would drop. Same limits as `readTableFile`.
+ */
+export function readRowsFile(name: string, bytes: Uint8Array): string[][] {
+  const table = readTableFile(name, bytes);
+  const xlsx = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+  if (xlsx) return [table.headers, ...table.rows.map((r) => table.headers.map((h) => r[h] ?? ''))];
+  return parseCsvRows(decodeText(bytes));
 }
 
 function readTableFileUnchecked(name: string, bytes: Uint8Array): CsvTable {
