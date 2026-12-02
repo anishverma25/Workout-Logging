@@ -27,7 +27,12 @@ async function addFromLibrary(page: Page, query: string, amount: string) {
   await page.locator('[data-recipe-add]').click();
   await expect(page.locator('[data-recipe-search]')).toBeVisible();
   await page.getByRole('searchbox').fill(query);
-  await page.locator('[data-recipe-food]').first().click();
+  // Wait for this search's results, not the starter list shown before it.
+  await page
+    .locator('[data-recipe-results] [data-recipe-food]')
+    .filter({ hasText: new RegExp(query.split(' ')[0]!, 'i') })
+    .first()
+    .click();
   await expect(page.locator('[data-recipe-amount]')).toBeVisible();
   // Foods measured only in grams have no unit choice.
   const grams = page.getByRole('radio', { name: 'grams', exact: true });

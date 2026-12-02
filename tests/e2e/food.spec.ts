@@ -90,7 +90,12 @@ test('a family recipe is made once and each person logs a share', async ({ page 
   ] as const) {
     await page.locator('[data-recipe-add]').click();
     await page.getByRole('searchbox').fill(query);
-    await page.locator('[data-recipe-food]').first().click();
+    // Wait for this search's results, not the starter list shown before it.
+    await page
+      .locator('[data-recipe-results] [data-recipe-food]')
+      .filter({ hasText: new RegExp(query.split(' ')[0]!, 'i') })
+      .first()
+      .click();
     const g = page.getByRole('radio', { name: 'grams', exact: true });
     if (await g.count()) await g.click();
     await page
