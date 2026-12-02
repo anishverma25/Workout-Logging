@@ -118,18 +118,10 @@ function PickerContent({
         exercise={e}
         selectable={mode === 'multi'}
         selected={selected.includes(e.id)}
+        tag={memberIds.has(e.id) ? 'Member' : undefined}
         onSelect={() => toggle(e.id)}
         trailing={
-          present.has(e.id) ? (
-            <span className="text-sm text-faint">Current</span>
-          ) : memberIds.has(e.id) ? (
-            <span
-              className="type-caption rounded-full bg-fill px-2 py-0.5 font-semibold text-text-2"
-              data-member-exercise
-            >
-              Member
-            </span>
-          ) : undefined
+          present.has(e.id) ? <span className="text-sm text-faint">Current</span> : undefined
         }
       />
     </li>
