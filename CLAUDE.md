@@ -67,6 +67,8 @@ Read README.md for setup, architecture and calculation rules.
   stalled step. The app counts as open when the router has drawn and the account is known.
 - Full e2e takes about 10 minutes; in a sandbox with a 10 minute command limit, run it in the
   background and poll the log.
+- CI splits the browser tests across 4 machines (`e2e-shard`, `--shard=n/4`); the `e2e` job is
+  green only when all four passed. Each machine has its own fake Supabase.
 - In a sandbox that cannot download Playwright's browser, point `PW_CHROMIUM_PATH` at a local
   Chromium, for example `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`.
 
