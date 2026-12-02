@@ -119,8 +119,8 @@ test('custom exercise: create, find, edit, delete', async ({ page }) => {
   await page.getByRole('button', { name: 'Create “Landmine press”' }).click();
   await page
     .getByRole('dialog')
-    .getByRole('radiogroup', { name: 'Primary muscle' })
-    .getByRole('radio', { name: 'Shoulders' })
+    .getByRole('radiogroup', { name: 'Main muscle, Shoulders' })
+    .getByRole('radio', { name: 'Delts' })
     .click();
   await page.getByRole('button', { name: 'Create exercise' }).click();
 

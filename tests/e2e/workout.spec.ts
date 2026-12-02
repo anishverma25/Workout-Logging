@@ -431,9 +431,9 @@ test('an exercise of your own, made inside a workout, is logged, saved and still
   await page.getByRole('button', { name: 'Create “Zercher carry hold”' }).click();
   const create = page
     .getByRole('dialog')
-    .filter({ has: page.getByRole('radiogroup', { name: 'Primary muscle' }) });
+    .filter({ has: page.getByRole('radiogroup', { name: 'Main muscle, Core' }) });
   await create
-    .getByRole('radiogroup', { name: 'Primary muscle' })
+    .getByRole('radiogroup', { name: 'Main muscle, Core' })
     .getByRole('radio', { name: 'Abs' })
     .click();
   await create.getByRole('button', { name: 'Create exercise' }).click();
