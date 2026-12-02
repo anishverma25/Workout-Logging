@@ -16,12 +16,11 @@ import {
   CATEGORY_LABELS,
   EQUIPMENT_LABELS,
   LOAD_MODE_LABELS,
-  MUSCLE_LABELS,
-  SHOWN_GROUP_LABELS,
+  primaryMuscleLabel,
+  secondaryMuscleLabels,
   TRACKING_LABELS,
 } from '@/domain/models/labels';
 import type { Exercise } from '@/domain/models/schemas';
-import { shownGroup } from '@/domain/muscles/targets';
 import { formatRelativeDay } from '@/lib/dates';
 import { pluralize } from '@/lib/format';
 import { formatWeight } from '@/lib/units';
@@ -65,13 +64,8 @@ export function ExerciseDetailSheet({ exercise, onClose }: Props) {
   if (!exercise) return null;
   const shares = sharesFor(exercise.id);
   const meta: [string, string][] = [
-    ['Primary', SHOWN_GROUP_LABELS[shownGroup(exercise)]],
-    [
-      'Secondary',
-      exercise.secondaryMuscles.length
-        ? exercise.secondaryMuscles.map((m) => MUSCLE_LABELS[m]).join(', ')
-        : 'None',
-    ],
+    ['Primary', primaryMuscleLabel(exercise)],
+    ['Secondary', secondaryMuscleLabels(exercise).join(', ') || 'None'],
     ['Equipment', EQUIPMENT_LABELS[exercise.equipment]],
     ['Type', CATEGORY_LABELS[exercise.category]],
     ['Tracked as', TRACKING_LABELS[exercise.trackingType]],

@@ -198,3 +198,33 @@ describe('the routine from recent workouts', () => {
     expect(await db.routines.count()).toBe(2);
   });
 });
+
+describe('import from another app (December 2026)', () => {
+  async function importFitbod() {
+    const { parseCsvRows } = await import('@/domain/import/csv');
+    const { readGenericRows, readGenericWorkouts } = await import('@/domain/import/generic');
+    const file = readGenericRows(parseCsvRows(fixture('fitbod.csv').text));
+    const log = readGenericWorkouts(file, { unit: 'kg', appName: 'Fitbod' });
+    const plan = planImport(log, await db.exercises.toArray());
+    const choices: Record<string, ExerciseChoice> = Object.fromEntries(
+      plan.exercises.map((x) => [x.name, x.choice]),
+    );
+    return applyImport(db, log, choices, 'user-a', { routine: plan.routine });
+  }
+
+  it('saves the workouts once, however many times the file is imported', async () => {
+    const first = await importFitbod();
+    expect(first.workoutsAdded).toBe(3);
+    const again = await importFitbod();
+    expect(again.workoutsAdded).toBe(0);
+    expect(await db.workouts.count()).toBe(3);
+    const sets = await db.sets.toArray();
+    expect(sets.filter((s) => s.setType === 'warmup')).toHaveLength(1);
+  });
+
+  it('names the rebuilt routine after the app, so setup skips its own routine step', async () => {
+    await importFitbod();
+    const routines = await db.routines.toArray();
+    for (const r of routines) expect(r.description).toBe('Imported from Fitbod');
+  });
+});

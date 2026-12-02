@@ -1,4 +1,5 @@
 import { shownGroup, type ShownGroup } from '../muscles/targets';
+import { groupLabel, isExerciseGroup } from '../muscles/custom';
 import type {
   Equipment,
   Exercise,
@@ -90,11 +91,27 @@ export const SHOWN_GROUP_LABELS: Record<ShownGroup, string> = {
   neck: 'Neck',
 };
 
-/** "Chest · Barbell", "Forearms · Barbell" */
-export function exerciseMeta(
-  exercise: Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles' | 'equipment'>,
-): string {
-  return `${SHOWN_GROUP_LABELS[shownGroup(exercise)]} · ${EQUIPMENT_LABELS[exercise.equipment]}`;
+type MuscleFields = Pick<Exercise, 'id' | 'primaryMuscle' | 'secondaryMuscles'> &
+  Partial<Pick<Exercise, 'primaryGroup' | 'secondaryGroups'>>;
+
+/** The main muscle as the person chose it ("Traps"), else the shown group ("Back"). */
+export function primaryMuscleLabel(exercise: MuscleFields): string {
+  const g = exercise.primaryGroup;
+  if (g && isExerciseGroup(g)) return groupLabel(g);
+  return SHOWN_GROUP_LABELS[shownGroup(exercise)];
+}
+
+/** Other muscles worked, by the detailed groups when the exercise has them. Empty when none. */
+export function secondaryMuscleLabels(exercise: MuscleFields): string[] {
+  const groups = (exercise.secondaryGroups ?? []).filter(isExerciseGroup);
+  if (exercise.primaryGroup && isExerciseGroup(exercise.primaryGroup))
+    return groups.filter((g) => g !== exercise.primaryGroup).map(groupLabel);
+  return exercise.secondaryMuscles.map((m) => MUSCLE_LABELS[m]);
+}
+
+/** "Chest · Barbell", "Forearms · Barbell", "Traps · Barbell" */
+export function exerciseMeta(exercise: MuscleFields & Pick<Exercise, 'equipment'>): string {
+  return `${primaryMuscleLabel(exercise)} · ${EQUIPMENT_LABELS[exercise.equipment]}`;
 }
 
 export const GOAL_LABEL: Record<Profile['goal'], string> = {

@@ -159,3 +159,26 @@ Owner: logging must be quick, with simple, most used options first.
   once; the person's own foods always show.
 - A dish is found by what it is: among partial matches, a name ending in the word typed ranks a
   little higher ("Jeera rice" before "Rice kheer" for rice).
+
+## Recipe builder (December 2026, migration 0043)
+
+A person's own recipe is built on its own page, `/food/recipe/new` or `/food/recipe/:id`
+(`features/food/recipe`), not in a sheet, so the phone's Back button walks back through its steps
+(`?step=add`, `amount`, `typed`, `ai`) before it leaves. The tab bar is hidden there.
+
+- Any food in the library goes in by grams, ml or its own measures (pieces, katori, tbsp...),
+  with quick amounts and what the amount adds shown live. One line holds at most 10 kg.
+- A food the library lacks is typed from its label (per 100 g or per serving) or, with Pro
+  `ai_food`, found by Macrotrophy AI. Both are kept in the recipe as typed numbers.
+- The pot: how many people it feeds (1 to 50) and, optionally, its cooked weight (0.3 to 6
+  times the raw weight). Without a cooked weight the raw weight is used. Nutrients show for one
+  share, the whole pot or 100 g, with the foods that give most of the calories.
+- Maths in `domain/nutrition/recipe.ts` (`summarizeRecipe`, `recipeProblem`, `RECIPE_LIMITS`),
+  saved by `saveRecipe` in `data/repositories/food.ts`. Lines live in
+  `custom_foods.recipe_lines` (jsonb, at most 40, 64 KB). It is a late column: a server without
+  0043 still syncs the recipe's totals. When every line is a basic ingredient the old
+  `ingredients` field is also written, so app versions from before December edit it as before;
+  `recipeLinesOf` opens recipes saved by older versions.
+- An unsaved recipe is kept in the tab (`sessionStorage`) and leaving asks first.
+- Tests: `domain/nutrition/recipe.test.ts`, `data/repositories/recipe.test.ts`,
+  `data/sync/recipeLines.test.ts`, `tests/e2e/release-dec3.spec.ts`.

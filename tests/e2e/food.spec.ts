@@ -75,22 +75,41 @@ test('a family recipe is made once and each person logs a share', async ({ page 
     .getByRole('button', { name: 'Add your own food or family recipe' })
     .click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
+  await form.getByRole('radio', { name: 'Family recipe' }).click();
   await form.getByLabel('Name').fill('Mum rajma');
-  for (const [name, grams] of [
-    ['Kidney beans', '200'],
-    ['Onion', '100'],
-    ['Cooking oil', '30'],
+  // Recipes are built on their own page, which keeps the name typed here.
+  await form.getByRole('button', { name: /Open the recipe builder/ }).click();
+  await expect(page.locator('[data-recipe-builder]')).toBeVisible();
+  await expect(
+    page.locator('[data-recipe-name] input, input[data-recipe-name]').first(),
+  ).toHaveValue('Mum rajma');
+  for (const [query, grams] of [
+    ['kidney beans', '200'],
+    ['onion', '100'],
+    ['cooking oil', '30'],
   ] as const) {
-    await form.getByRole('searchbox').fill(name.split(' ')[0]!);
-    await form
-      .getByRole('button', { name: new RegExp(`^${name}`) })
+    await page.locator('[data-recipe-add]').click();
+    await page.getByRole('searchbox').fill(query);
+    // Wait for this search's results, not the starter list shown before it.
+    await page
+      .locator('[data-recipe-results] [data-recipe-food]')
+      .filter({ hasText: new RegExp(query.split(' ')[0]!, 'i') })
       .first()
       .click();
-    await form.getByRole('textbox', { name: new RegExp(`^${name}`) }).fill(grams);
+    const g = page.getByRole('radio', { name: 'grams', exact: true });
+    if (await g.count()) await g.click();
+    await page
+      .locator('[data-recipe-amount-input] input, input[data-recipe-amount-input]')
+      .first()
+      .fill(grams);
+    await page.locator('[data-recipe-amount-done]').click();
   }
-  await form.getByRole('textbox', { name: /Cooked weight/ }).fill('1000');
-  await expect(form).toContainText('One share, 250 g');
-  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('[data-recipe-line]')).toHaveCount(3);
+  await page.locator('[data-recipe-cooked] input, input[data-recipe-cooked]').first().fill('1000');
+  // Feeds 4 by default: a 1 kg pot is 250 g each.
+  await expect(page.locator('[data-recipe-basis]')).toContainText('One share, about 250 g');
+  await page.locator('[data-save-recipe]').click();
+  await expect(page).toHaveURL(/\/food$/);
 
   await page.locator('[data-add-food]').click();
   await addFromSearch(page, 'mum rajma');

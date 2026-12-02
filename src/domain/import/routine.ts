@@ -142,7 +142,12 @@ export function inferRoutine(log: ImportedLog, source: ImportSource): InferredRo
     sessions: byTitle.get(t)!.length,
     slots: slotsFor(byTitle.get(t)!),
   }));
-  const fallback = source === 'hevy' ? 'My Hevy routine' : 'My Strong routine';
+  const fallback =
+    source === 'hevy'
+      ? 'My Hevy routine'
+      : source === 'strong'
+        ? 'My Strong routine'
+        : `My ${log.appName && log.appName !== 'another app' ? log.appName : 'imported'} routine`;
   const name = (titles.length === 1 ? titles[0]! : commonName(titles)) ?? fallback;
   return { name: name.slice(0, 60), days: days.filter((d) => d.slots.length > 0) };
 }

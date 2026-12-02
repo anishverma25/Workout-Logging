@@ -1,3 +1,4 @@
+import { isExerciseGroup, legacyMuscles } from '@/domain/muscles/custom';
 import { CustomExerciseInput, type Exercise } from '@/domain/models/schemas';
 import type { WorkoutDatabase } from '../db';
 import { newRecordMeta, patchRecord, putRecords, softDelete } from './write';
@@ -39,16 +40,40 @@ async function assertUniqueName(db: WorkoutDatabase, name: string, ignoreId?: st
   }
 }
 
+/**
+ * The 12-group fields from the detailed groups when they were chosen (December 2026), else as
+ * given; secondary never repeats primary. Unknown group ids are refused.
+ */
+function withGroups(data: CustomExerciseInput): CustomExerciseInput {
+  if (data.primaryGroup) {
+    const groups = [data.primaryGroup, ...(data.secondaryGroups ?? [])];
+    if (!groups.every(isExerciseGroup)) throw new ExerciseError('Choose muscles from the list.');
+    const secondaryGroups = [...new Set(data.secondaryGroups ?? [])].filter(
+      (g) => g !== data.primaryGroup,
+    );
+    return {
+      ...data,
+      ...legacyMuscles(data.primaryGroup, secondaryGroups),
+      secondaryGroups,
+    };
+  }
+  return {
+    ...data,
+    secondaryMuscles: data.secondaryMuscles.filter((m) => m !== data.primaryMuscle),
+    primaryGroup: null,
+    secondaryGroups: null,
+  };
+}
+
 export async function createCustomExercise(
   db: WorkoutDatabase,
   input: CustomExerciseInput,
 ): Promise<Exercise> {
-  const data = CustomExerciseInput.parse(input);
+  const data = withGroups(CustomExerciseInput.parse(input));
   await assertUniqueName(db, data.name);
   const exercise: Exercise = {
     ...newRecordMeta('user'),
     ...data,
-    secondaryMuscles: data.secondaryMuscles.filter((m) => m !== data.primaryMuscle),
     instructions: data.instructions || null,
     isCustom: true,
   };
@@ -66,7 +91,7 @@ export async function updateCustomExercise(
   id: string,
   input: CustomExerciseInput,
 ): Promise<Exercise> {
-  const data = CustomExerciseInput.parse(input);
+  const data = withGroups(CustomExerciseInput.parse(input));
   const current = await db.exercises.get(id);
   if (!current || current.deletedAt !== null) throw new ExerciseError('Exercise not found.');
   if (!current.isCustom) throw new ExerciseError('Built-in exercises cannot be edited.');
@@ -81,7 +106,6 @@ export async function updateCustomExercise(
   }
   const saved = await patchRecord<Exercise>(db, 'exercises', id, {
     ...data,
-    secondaryMuscles: data.secondaryMuscles.filter((m) => m !== data.primaryMuscle),
     instructions: data.instructions || null,
   });
   return saved as Exercise;

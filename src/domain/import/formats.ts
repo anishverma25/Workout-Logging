@@ -13,7 +13,8 @@ import { dateOrder, parseDuration, parseExportDate, type DateOrder } from './dat
  * person used in Strong, which the file does not say, so the person tells us.
  */
 
-export type ImportSource = 'hevy' | 'strong';
+/** 'other': any other app, read by `generic.ts` (December 2026). */
+export type ImportSource = 'hevy' | 'strong' | 'other';
 export type FileKind = 'hevy-workouts' | 'hevy-measurements' | 'strong-workouts';
 
 export interface ImportedSet {
@@ -61,6 +62,8 @@ export interface ImportedBodyEntry {
 
 export interface ImportedLog {
   source: ImportSource;
+  /** The app's name as the person chose it, for 'other' ("Lyfta", "a spreadsheet"). */
+  appName?: string;
   workouts: ImportedWorkout[];
   body: ImportedBodyEntry[];
   /** Rows that could not be read (no date, or nothing logged), reported to the person. */

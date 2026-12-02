@@ -14,9 +14,11 @@ interface RowProps {
   /** Multi-select pickers show a check; plain lists show trailing content instead. */
   selectable?: boolean;
   trailing?: ReactNode;
+  /** Replaces the "Yours" tag, for example "Member" for an exercise from the shared library. */
+  tag?: string;
 }
 
-export function ExerciseRow({ exercise, onSelect, selected, selectable, trailing }: RowProps) {
+export function ExerciseRow({ exercise, onSelect, selected, selectable, trailing, tag }: RowProps) {
   const shares = sharesFor(exercise.id);
   return (
     <button
@@ -38,7 +40,11 @@ export function ExerciseRow({ exercise, onSelect, selected, selectable, trailing
           <span className="truncate text-[1.0625rem] leading-[1.375rem] text-text-1">
             {exercise.name}
           </span>
-          {exercise.isCustom ? <Badge>Yours</Badge> : null}
+          {tag ? (
+            <Badge data-row-tag={tag}>{tag}</Badge>
+          ) : exercise.isCustom ? (
+            <Badge>Yours</Badge>
+          ) : null}
         </span>
         <span className="type-subhead mt-0.5 block truncate text-text-2">
           {exerciseMeta(exercise)}

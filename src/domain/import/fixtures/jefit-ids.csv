@@ -1,0 +1,10 @@
+### EXERCISE LOGS ######
+_id,belongSession,eid,mydate,logs
+1,10,101,2026-08-10,"135x10,155x8"
+2,10,202,2026-08-10,"100x12"
+######
+### EXERCISES ######
+_id,name,bodypart
+101,Barbell Bench Press,Chest
+202,Lat Pulldown,Back
+######

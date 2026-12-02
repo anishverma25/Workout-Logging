@@ -698,3 +698,18 @@ Read README.md for setup, architecture and calculation rules.
     comparisons. Positions are fractions of a safe frame (`FRAME_X`, `FRAME_TOP`,
     `FRAME_BOTTOM` in `domain/share/layout.ts`); dragging still reaches 85% off the card.
     Headers wrap the subtitle instead of cutting (`headRow`); two stats use two columns.
+- December release 3 (migrations `20261202000043_recipe_lines.sql` and
+  `20261202000044_exercise_groups_shared.sql`, Dexie unchanged):
+  - Recipe builder: a full page (`/food/recipe/new`, `/food/recipe/:id`, `features/food/recipe`),
+    any library food by grams or its measures, typed or Macrotrophy AI (Pro `ai_food`) ingredients,
+    people it feeds and cooked weight; maths in `domain/nutrition/recipe.ts`; lines in the late
+    column `custom_foods.recipe_lines`, legacy `ingredients` kept when possible
+    (`docs/food-logging.md`). Back walks the steps; leaving unsaved asks first.
+  - Import from any other app (`domain/import/generic.ts`, `features/import/OtherApp.tsx`,
+    `docs/import.md`): column recognition, sections, packed sets, and a column check the person
+    can correct.
+  - Own exercises take any of the 26 muscle groups (`primaryGroup`, `secondaryGroups`, late
+    columns; the 12-group fields kept for older versions) and can be added to the library for
+    everyone (`shared_exercises`, `share_exercise`, `get_shared_exercises`, owner SQL in
+    `docs/admin-shared-exercises.md`), tagged Member in pickers and adopted with a per-account id
+    (`docs/muscles.md`).
