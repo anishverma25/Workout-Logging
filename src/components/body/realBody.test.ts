@@ -41,3 +41,18 @@ describe('realistic body map', () => {
     expect(groupHeat(new Map()).size).toBe(0);
   });
 });
+
+describe('heat scale (owner, 2 Dec 2026)', () => {
+  it('goes from a light orange-red for a few sets to a deep dark red for the most', async () => {
+    const { heat } = await import('./heat');
+    const light = heat(0);
+    const mid = heat(0.5);
+    const most = heat(1);
+    const brightness = (c: number[]) => c[0]! + c[1]! + c[2]!;
+    expect(brightness(light)).toBeGreaterThan(brightness(mid));
+    expect(brightness(mid)).toBeGreaterThan(brightness(most));
+    // Orange-red: some green; the deepest red: almost none.
+    expect(light[1]).toBeGreaterThan(80);
+    expect(most[1]).toBeLessThan(30);
+  });
+});

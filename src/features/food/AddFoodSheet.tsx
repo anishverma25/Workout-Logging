@@ -9,7 +9,17 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Camera, ChevronLeft, Crown, Minus, Plus, ScanText, Sparkles, X } from 'lucide-react';
+import {
+  Camera,
+  ChevronLeft,
+  Crown,
+  History,
+  Minus,
+  Plus,
+  ScanText,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import {
   BottomSheet,
@@ -515,36 +525,44 @@ function FoodRow({ food, rows }: { food: Food; rows: RowProps }) {
   const protein = proteinOf(step, rows.ctx.katoriMl);
   const there = rows.onPlate.get(food.id);
   return (
+    // Owner, 2 Dec: each food in its own slim box. The name on one line; the portion, calories
+    // and the protein pill together on the next, so the row stays two lines tall.
     <li
       className={cn(
-        'flex items-center gap-1.5 rounded-nested bg-surface-2 py-2.5 pr-3.5 pl-2',
+        'flex items-center gap-2 rounded-nested bg-surface-2 py-1 pr-3 pl-1',
         there && 'ring-1 ring-lime/60',
       )}
     >
       <button
         type="button"
         onClick={() => rows.onPick(food)}
-        className="pressable chrome flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-nested px-2 py-1 text-left"
+        className="pressable chrome flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-nested px-2.5 py-2 text-left"
         data-food-row={food.id}
       >
         {/* The whole name, wrapped: a cut-off name cannot be told apart from its neighbours. */}
-        <span className="flex items-center justify-between gap-2">
-          <span className="type-headline block min-w-0 [overflow-wrap:anywhere] text-text-1">
-            {food.variant ? food.variant.groupName : food.name}
-          </span>
-          {protein ? (
-            <span
-              className="type-caption tabular shrink-0 rounded-full bg-macro-protein-dim px-2.5 py-0.5 font-semibold whitespace-nowrap text-macro-protein"
-              data-row-protein
-            >
-              {protein}
-            </span>
-          ) : null}
+        <span className="type-headline block [overflow-wrap:anywhere] text-text-1">
+          {food.variant ? food.variant.groupName : food.name}
         </span>
         {food.variant ? <VariantHint food={food} foods={rows.ctx.foods} /> : null}
-        {detail ? <span className="type-meta tabular block text-text-2">{detail}</span> : null}
+        {detail || protein ? (
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {detail ? (
+              <span className="type-meta tabular inline-flex items-center gap-1 text-text-2">
+                {detail}
+              </span>
+            ) : null}
+            {protein ? (
+              <span
+                className="type-caption tabular inline-flex h-5 items-center rounded-full bg-macro-protein-dim px-2 font-semibold whitespace-nowrap text-macro-protein"
+                data-row-protein
+              >
+                {protein}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         {there ? (
-          <span className="type-caption tabular block font-semibold text-lime" data-on-plate>
+          <span className="type-caption tabular mt-0.5 block font-semibold text-lime" data-on-plate>
             On your plate: {portionText(there.amount, there.unit, there.size, food)}
           </span>
         ) : null}
@@ -612,9 +630,17 @@ function describe(p: FoodPortion, katoriMl: number | null, fromHistory: boolean)
     const m = measurePortion(p, katoriMl);
     return (
       <>
-        {fromHistory ? 'Last time: ' : ''}
-        {portionText(p.amount, p.unit, p.size, p.food)} ·{' '}
-        <strong className="font-semibold text-text-1">{m.nutrients.kcal} kcal</strong>
+        {/* Last time's amount (what + adds) shows as a small clock, to keep the row short. */}
+        {fromHistory ? (
+          <>
+            <History className="size-3.5 shrink-0" aria-hidden />
+            <span className="sr-only">Last time: </span>
+          </>
+        ) : null}
+        <span>
+          {portionText(p.amount, p.unit, p.size, p.food)} ·{' '}
+          <strong className="font-semibold text-text-1">{m.nutrients.kcal} kcal</strong>
+        </span>
       </>
     );
   } catch {

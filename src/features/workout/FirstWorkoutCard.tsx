@@ -74,6 +74,8 @@ export function FirstWorkoutCard({
           <SecondaryButton
             compact
             icon={<CalendarPlus aria-hidden />}
+            // Short enough for a 360 px phone; the label says the whole thing.
+            aria-label="Add training days to your calendar"
             onClick={() => {
               downloadText(
                 trainingCalendar({
@@ -89,7 +91,7 @@ export function FirstWorkoutCard({
               toast('Calendar file downloaded. Change the time in Settings any time.');
             }}
           >
-            Add training days to your calendar
+            Add to my calendar
           </SecondaryButton>
         ) : null}
       </div>

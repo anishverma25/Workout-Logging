@@ -11,6 +11,7 @@ import {
   type Exercise,
 } from '@/domain/models/schemas';
 import { isExerciseGroup } from '@/domain/muscles/custom';
+import { shareGroups } from '@/domain/exercises/sharing';
 import { stableId } from '@/lib/ids';
 import { getAccountState } from './account';
 
@@ -88,6 +89,12 @@ export const sharedExercisesStore = {
 
 export const useSharedExercises = () =>
   useSyncExternalStore(sharedExercisesStore.subscribe, sharedExercisesStore.get);
+
+/** Whether an exercise on this account is a copy taken from the library for everyone. */
+export function adoptedFrom(shared: readonly SharedExercise[], accountId: string) {
+  const ids = new Set(shared.map((s) => adoptedId(s.id, accountId)));
+  return (id: string) => ids.has(id);
+}
 
 /** Fetches the list when the copy on the phone is old (or `force`). Never throws. */
 export function loadSharedExercises(force = false, now: number = Date.now()): Promise<void> {
@@ -198,13 +205,14 @@ export class ShareExerciseError extends Error {}
 export async function shareExercise(e: Exercise): Promise<{ existing: boolean }> {
   if (!supabase || getAccountState().status !== 'signedIn')
     throw new ShareExerciseError('Sign in to add exercises for everyone.');
-  if (!e.primaryGroup) throw new ShareExerciseError('Choose its main muscle first.');
+  // Exercises made before December have no detailed groups: the nearest ones are sent.
+  const groups = shareGroups(e);
   const { data, error } = await supabase.rpc('share_exercise', {
     p_exercise: {
       name: e.name.trim(),
-      primaryGroup: e.primaryGroup,
+      primaryGroup: groups.primaryGroup,
       primaryMuscle: e.primaryMuscle,
-      secondaryGroups: e.secondaryGroups ?? [],
+      secondaryGroups: groups.secondaryGroups,
       secondaryMuscles: e.secondaryMuscles,
       equipment: e.equipment,
       category: e.category,

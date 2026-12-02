@@ -253,11 +253,12 @@
   --muscle-1: rgb(205 34 36 / 0.38);
   --muscle-2: rgb(220 44 40 / 0.68);
   --muscle-3: rgb(255 78 60);
-  /* The realistic muscle map (December 2026): a red heat scale, dark brick for few sets to
-     bright red for the most, and its glow. Read by components/body/heat.ts as well. */
-  --heat-1: rgb(120 22 26);
-  --heat-2: rgb(205 34 36);
-  --heat-3: rgb(255 78 60);
+  /* The realistic muscle map (December 2026): a red heat scale. Owner, 2 Dec: an orange-red for a
+     few sets, plain red for a middling amount, deep dark red for the muscles worked most. Read by
+     components/body/heat.ts as well. */
+  --heat-1: rgb(255 122 64);
+  --heat-2: rgb(222 38 38);
+  --heat-3: rgb(142 12 20);
   --heat-glow: rgb(255 58 46);
   --body-detail: var(--surface-2);
   --body-outline: rgb(255 255 255 / 0.22);

@@ -170,6 +170,16 @@ export function WorkoutDetailPage() {
         >
           Start this workout
         </PrimaryButton>
+        {/* Owner, 2 Dec: sharing in one tap from here, not through the menu. */}
+        <SecondaryButton
+          block
+          className="mt-2"
+          icon={<Share aria-hidden />}
+          onClick={() => setSharing(true)}
+          data-share-story
+        >
+          Share as a story
+        </SecondaryButton>
       </div>
       <ShareSheet workoutId={workout.id} open={sharing} onClose={() => setSharing(false)} />
 
