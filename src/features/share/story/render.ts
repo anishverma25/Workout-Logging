@@ -45,7 +45,7 @@ export const DESIGNS: { id: DesignId; name: string; width: number; font: FontId 
 ];
 
 export const ACCENTS = [
-  { value: '#d2f25c', label: 'Lime' },
+  { value: '#d8be8a', label: 'Champagne' },
   { value: '#ffffff', label: 'White' },
   { value: '#ffb020', label: 'Amber' },
   { value: '#5cc8ff', label: 'Sky' },
@@ -80,7 +80,7 @@ export const DEFAULT_MAP_PLACEMENT: BoxPlacement = { px: 0.5, py: 0.16, size: 10
 export const DEFAULT_STYLE: StoryStyle = {
   design: 'A',
   font: 'auto',
-  accent: '#d2f25c',
+  accent: '#d8be8a',
   ink: 'white',
   boxOpacity: 30,
   dim: 45,
@@ -375,7 +375,7 @@ function chips(
       size,
       weight: 600,
       family: 'tight',
-      color: hot ? '#10130a' : ink,
+      color: hot ? '#1a1408' : ink,
       glow: null,
     });
     cx += w + gap;
@@ -538,7 +538,7 @@ function medal(p: Pen, c: StoryContent, x: number, y: number, size: number) {
   ctx.lineWidth = 2;
   ctx.stroke();
   star(ctx, 24, 24.5, 11, 4.6);
-  ctx.fillStyle = '#10130a';
+  ctx.fillStyle = '#1a1408';
   ctx.fill();
   ctx.restore();
 }
@@ -996,7 +996,7 @@ const DESIGN_DRAW: Record<DesignId, (a: DesignArgs) => number> = {
     }
     let y = border + padY;
     const ts = 3.2 * U;
-    const glow = ink === '#10130a' ? null : undefined;
+    const glow = ink === '#1a1408' ? null : undefined;
     y +=
       headRow(
         p,
@@ -1267,7 +1267,7 @@ function handTag(p: Pen, s: string, right: number, top: number, deg: number) {
   p.text(s, 0, size * 0.32, {
     size,
     family: 'marker',
-    color: '#10130a',
+    color: '#1a1408',
     align: 'center',
     glow: null,
   });
@@ -1395,7 +1395,7 @@ function renderMapBox(ctx: Ctx, art: MapArt, stored: BoxPlacement, stats: BoxGeo
 }
 
 function drawBackground(ctx: Ctx, style: StoryStyle, photo: StoryPhoto | null) {
-  ctx.fillStyle = '#0a0b08';
+  ctx.fillStyle = '#0b0a08';
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   if (style.background === 'photo' && photo) {
     const k = Math.max(CARD_W / photo.width, CARD_H / photo.height);
@@ -1429,7 +1429,7 @@ function drawBackground(ctx: Ctx, style: StoryStyle, photo: StoryPhoto | null) {
       glow(0.15, 0.78, 0.65, 0.4, '255,80,110', 0.55);
       break;
     case 'bg4': {
-      glow(0.5, 0.28, 0.7, 0.4, '210,242,92', 0.28);
+      glow(0.5, 0.28, 0.7, 0.4, '216,190,138', 0.28);
       ctx.strokeStyle = 'rgba(255,255,255,0.07)';
       ctx.lineWidth = 2;
       const step = 6 * U;
@@ -1446,8 +1446,8 @@ function drawBackground(ctx: Ctx, style: StoryStyle, photo: StoryPhoto | null) {
       break;
     }
     default:
-      glow(0.5, 0.3, 0.7, 0.42, '210,242,92', 0.5);
-      glow(0.5, 1, 0.6, 0.3, '210,242,92', 0.22);
+      glow(0.5, 0.3, 0.7, 0.42, '216,190,138', 0.5);
+      glow(0.5, 1, 0.6, 0.3, '216,190,138', 0.22);
   }
 }
 
@@ -1525,7 +1525,7 @@ function brand(
   ctx.shadowBlur = 20;
   ctx.fillStyle = theme.tx;
   ctx.fill(new Path2D(MARK_WHITE));
-  ctx.fillStyle = '#d2f25c';
+  ctx.fillStyle = '#d8be8a';
   ctx.fill(new Path2D(MARK_LIME));
   ctx.restore();
   const date = `${style.showName && name ? `${name} · ` : ''}${content.date}`;
@@ -1608,7 +1608,7 @@ export function renderStory(
 
   const w0 = design.width * U;
   const solid = theme.bo >= 0.7;
-  const ink = style.design === 'E' && solid ? '#10130a' : theme.tx;
+  const ink = style.design === 'E' && solid ? '#1a1408' : theme.tx;
   const textGlow =
     style.design === 'A' || style.design === 'F' ? rgba(theme.sh, 0.35) : rgba(theme.sh, 0.6);
   const args = (dry: boolean, h: number): DesignArgs => ({

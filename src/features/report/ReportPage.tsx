@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { Download } from 'lucide-react';
 import { useAccount, useSyncStatus } from '@/app/account';
+import { hideReportBanner } from '@/features/home/reportBannerSeen';
 import { describeSync } from '@/data/sync/describe';
 import { useFeature } from '@/app/entitlement';
 import { PageHeader } from '@/app/layout/PageHeader';
@@ -112,6 +113,10 @@ export function ReportPage() {
     syncTone === 'synced' ||
     (sync.rejected > 0 && sync.pending - sync.rejected === 0 && !!sync.lastSyncedAt);
   const openKey = toDateKey(win.open);
+  // Opening the page counts as seeing the week's report: Home's banner does not come back.
+  useEffect(() => {
+    if (userId) hideReportBanner(userId, win.open);
+  }, [userId, win.open]);
   const savedOpen = saved.find((r) => r.weekStart === openKey) ?? null;
   const previous = saved.find((r) => r.weekStart === toDateKey(addDays(win.open, -7))) ?? null;
   const previousActions = useMemo(() => previous?.report.actions ?? null, [previous]);

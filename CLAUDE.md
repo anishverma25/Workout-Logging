@@ -733,3 +733,15 @@ Read README.md for setup, architecture and calculation rules.
     floor and board press, safety bar squat, rack pull, snatch-grip and deficit deadlift, pendulum
     and belt squat, seal and Meadows row, JM press, cable Y-raise and others) with targets and
     shares derived from the parent movement's sources (`TARGETING_SIZE` 201 in `seed.ts`).
+- Champagne gold (December 2026, no migration, Dexie unchanged): the accent is `#D8BE8A` with ink
+  `#1A1408`; the tokens keep their `lime` names (`bg-lime`, `--lime`, `--on-lime`) so components
+  did not change. Cards are darker and nearly neutral (`--surface` `#171716`, `--surface-2`
+  `#252524`), text `#FAFAF8`. Canvas and PDF colours follow (`share/draw.ts`, story `render.ts`
+  ACCENTS and backgrounds, `report/pdf/theme.ts`, `recapImage.ts`); the mark's Y and every icon are
+  champagne (`node scripts/generate-icons.mjs`); landing screenshots and `og-image.png?v=3` were
+  recoloured in place until the landing redesign. Record medals keep their brighter `--gold`.
+  Setup starts with "Used another app before?" (`features/setup/ImportOffer.tsx`, every app in
+  `IMPORT_APPS`, `importLink(next, { app })` opens that app's steps; back in setup with
+  `from=import` the questions start at the name); More and Settings say "Import your data". The
+  weekly report banner stays away once the report page has been opened
+  (`features/home/reportBannerSeen.ts`). `CACHE_EPOCH` `ui-22`.

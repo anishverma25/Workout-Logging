@@ -24,6 +24,7 @@ import { markSetupAsked } from '@/app/layout/SetupGate';
 import { addMeasurement } from '@/data/repositories/measurements';
 import { DIET_LABEL } from '@/features/food/foodText';
 import { BuildingPlan } from './BuildingPlan';
+import { ImportOffer } from './ImportOffer';
 import { APP_NAME } from '@/app/navigation';
 import { useEntitlement } from '@/app/entitlement';
 import {
@@ -100,6 +101,7 @@ interface Draft {
 type DietType = NonNullable<Profile['dietType']>;
 
 const STEPS = [
+  'history',
   'name',
   'goal',
   'experience',
@@ -205,6 +207,8 @@ const ACTIVITY: { value: DailyActivity; label: string; detail: string; icon: Luc
 
 /** Why each question is asked, shown under it. */
 const USED_FOR: Record<Step, string> = {
+  history:
+    'Bring your workouts, records and body weight with you. Macrotrophy carries on from your last session.',
   name: 'Used to greet you. Nothing else.',
   goal: 'Sets your rep ranges, rest times and daily calories.',
   experience: 'Sets how many sets you do and how you add weight.',
@@ -260,7 +264,12 @@ function SetupFlow({
   }, [account.user]);
   const toast = useToast();
   const prefs = usePreferences();
-  const [index, setIndex] = useState(0);
+  // A new account starts by being offered its history from another app (owner, 3 Dec 2026).
+  // Coming back from the import page, editing a profile or with a routine already imported, the
+  // questions start at the name.
+  const offerImport = !own && !imported && params.get('from') !== 'import';
+  const first = offerImport ? 0 : 1;
+  const [index, setIndex] = useState(first);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [heightUnit, setHeightUnit] = useState<'cm' | 'ft'>('cm');
@@ -378,7 +387,7 @@ function SetupFlow({
   const go = (delta: 1 | -1) => {
     setError(null);
     setIndex((i) => {
-      let to = Math.min(Math.max(i + delta, 0), STEPS.length - 1);
+      let to = Math.min(Math.max(i + delta, first), STEPS.length - 1);
       // Going back from the plan skips the building screen: it only plays on the way in.
       if (delta === -1 && STEPS[to] === 'building') to -= 1;
       return to;
@@ -476,7 +485,7 @@ function SetupFlow({
             step === 'building' && 'invisible',
           )}
         >
-          {index > 0 ? (
+          {index > first ? (
             <button
               type="button"
               onClick={() => go(-1)}
@@ -488,7 +497,7 @@ function SetupFlow({
           ) : (
             <span className="type-headline text-text-1">{APP_NAME}</span>
           )}
-          {step !== 'plan' && step !== 'name' ? (
+          {step !== 'plan' && step !== 'name' && step !== 'history' ? (
             <TextLink onClick={() => go(1)} className="px-2">
               Skip
             </TextLink>
@@ -504,21 +513,29 @@ function SetupFlow({
           role="progressbar"
           aria-label="Setup progress"
           aria-valuemin={1}
-          aria-valuemax={STEPS.length}
-          aria-valuenow={index + 1}
+          aria-valuemax={STEPS.length - first}
+          aria-valuenow={index + 1 - first}
         >
-          {STEPS.map((s, i) => (
+          {STEPS.slice(first).map((s, j) => (
             <span
               key={s}
               className={cn(
                 'h-1 flex-1 rounded-full transition-colors duration-[var(--dur-move)]',
-                i <= index ? 'bg-lime' : 'bg-track',
+                j + first <= index ? 'bg-lime' : 'bg-track',
               )}
             />
           ))}
         </div>
 
         <main key={step} className="rise-in mt-8 flex flex-1 flex-col">
+          {step === 'history' ? (
+            <Question title="Used another app before?" usedFor={USED_FOR.history}>
+              <ImportOffer
+                back={`/setup?${new URLSearchParams({ next, from: 'import' }).toString()}`}
+              />
+            </Question>
+          ) : null}
+
           {step === 'name' ? (
             <Question title="What should we call you?" usedFor={USED_FOR.name}>
               <TextField
@@ -533,17 +550,6 @@ function SetupFlow({
                   if (e.key === 'Enter' && canContinue) go(1);
                 }}
               />
-              {!own && !imported ? (
-                <p className="type-subhead mt-6 text-text-2">
-                  Coming from Hevy or Strong?{' '}
-                  <TextLink
-                    small
-                    to={`/import?welcome=1&next=${encodeURIComponent(`/setup?next=${encodeURIComponent(next)}`)}`}
-                  >
-                    Bring your history first
-                  </TextLink>
-                </p>
-              ) : null}
             </Question>
           ) : null}
 
@@ -871,6 +877,10 @@ function SetupFlow({
                   </PrimaryButton>
                 )}
               </>
+            ) : step === 'history' ? (
+              <SecondaryButton block onClick={() => go(1)} data-import-skip>
+                I am new, continue without importing
+              </SecondaryButton>
             ) : (
               <PrimaryButton block disabled={!canContinue} onClick={() => go(1)}>
                 Continue

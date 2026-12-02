@@ -31,11 +31,11 @@ const INNER = CARD_W - X * 2;
 /* The app's palette (tokens.css), as canvas needs literal colours. */
 const C = {
   black: '#000000',
-  surface: '#1c1c1e',
-  white: '#ffffff',
-  text2: 'rgba(235,235,245,0.6)',
-  lime: '#c6f432',
-  limeA: (a: number) => `rgba(198,244,50,${a})`,
+  surface: '#171716',
+  white: '#fafaf8',
+  text2: 'rgba(238,237,233,0.6)',
+  lime: '#d8be8a',
+  limeA: (a: number) => `rgba(216,190,138,${a})`,
   border: 'rgba(255,255,255,0.16)',
 };
 
@@ -568,7 +568,7 @@ const TIER_STOPS: Record<Badge['tier'], [string, string]> = {
   bronze: ['#e3a06e', '#9a5a30'],
   silver: ['#eef1f5', '#9aa3ad'],
   gold: ['#ffdd73', '#c9971a'],
-  legend: ['#d8ff5a', '#78a300'],
+  legend: ['#f3e6c8', '#8a6fc9'],
 };
 const TIER_NAME: Record<Badge['tier'], string> = {
   bronze: 'Bronze',

@@ -144,7 +144,7 @@ export function HomePage() {
                 variant="secondary"
                 icon={<FileUp className="size-4" aria-hidden />}
               >
-                Import from Hevy or Strong
+                Import from another app
               </ButtonLink>
             </>
           }

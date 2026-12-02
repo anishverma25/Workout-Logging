@@ -60,7 +60,10 @@ test('the tour comes first, then an account, then setup builds a personalised pl
 
   // A new account goes straight to setup, which offers the import on its first step.
   await expect(page).toHaveURL(/\/setup/);
-  await expect(page.getByRole('link', { name: 'Bring your history first' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Used another app before?' })).toBeVisible();
+  await expect(page.locator('[data-import-app]')).toHaveCount(11);
+  await expect(page.getByRole('link', { name: 'Import from Lyfta' })).toBeVisible();
+  await page.locator('[data-import-skip]').click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Meera Shah');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: /^Hypertrophy/ }).click();

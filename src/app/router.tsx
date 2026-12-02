@@ -107,7 +107,7 @@ export const router = createBrowserRouter([
         path: 'trial',
         lazy: page(() => import('@/features/pro/TrialWelcome'), 'TrialWelcomePage'),
       },
-      // Bringing history over from Hevy or Strong: after sign-up, and from More and Settings.
+      // Bringing history over from any other app: setup's first step, More and Settings.
       {
         path: 'import',
         lazy: page(() => import('@/features/import/ImportPage'), 'ImportPage'),

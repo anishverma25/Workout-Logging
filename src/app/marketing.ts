@@ -115,8 +115,8 @@ export const FAQ: Faq[] = [
     a: "No. Macrotrophy runs in your phone's browser. Add it to your home screen and it opens full screen like any other app, even offline.",
   },
   {
-    q: 'Can I move my data from Hevy or Strong?',
-    a: 'Yes. Export your workouts from Hevy or Strong and import the file in Macrotrophy. Your workouts, records and routine come with you, and importing the same file twice adds nothing new.',
+    q: 'Can I move my data from another app?',
+    a: 'Yes. Export your workouts from Hevy, Strong, Lyfta, FitNotes, JEFIT, Fitbod or any app that saves a CSV or Excel file, and import it in Macrotrophy. Your workouts, records and routine come with you, and importing the same file twice adds nothing new.',
   },
   {
     q: 'How do I pay, and can I cancel?',
@@ -313,7 +313,7 @@ export const GUIDES: Guide[] = [
       {
         heading: 'Bring your history',
         paragraphs: [
-          'Coming from Hevy or Strong? Import your export file and your workouts, records and routine come with you.',
+          'Coming from another app? Import your export file and your workouts, records and routine come with you.',
         ],
       },
     ],

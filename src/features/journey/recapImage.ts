@@ -28,7 +28,7 @@ export async function renderRecapImage(recap: Recap, unit: WeightUnit): Promise<
   ctx.fillRect(0, 0, W, H);
   // Three soft rings in the corner, in the app's ring colours.
   const rings = [
-    ['#b4f000', '#e2ff6b'],
+    ['#a3824a', '#f3e6c8'],
     ['#ff5a2e', '#ff9a5a'],
     ['#7d7bff', '#b3a6ff'],
   ];
@@ -74,7 +74,7 @@ export async function renderRecapImage(recap: Recap, unit: WeightUnit): Promise<
   });
 
   if (recap.topLift) {
-    ctx.fillStyle = '#c6f432';
+    ctx.fillStyle = '#d8be8a';
     ctx.font = `600 34px ${TEXT}`;
     ctx.fillText('Biggest gain', 80, 1170);
     ctx.fillStyle = '#f5f5f7';

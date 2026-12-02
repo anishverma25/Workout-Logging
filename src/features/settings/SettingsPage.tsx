@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { IMPORT_APPS_LINE } from '@/features/import/otherApps';
 import {
   DEV_STATES,
   getDevEntitlement,
@@ -387,8 +388,8 @@ function ExportSection() {
         </Button>
       </PanelRow>
       <PanelRow
-        title="Import from Hevy or Strong"
-        detail="Bring your workout history and body weight over from another app."
+        title="Import your data"
+        detail={`Bring your workouts and body weight from any app you used before: ${IMPORT_APPS_LINE}.`}
       >
         <ButtonLink to="/import?next=/settings" size="sm" variant="secondary">
           Import

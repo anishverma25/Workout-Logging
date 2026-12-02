@@ -1,4 +1,5 @@
 import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
+import { IMPORT_APPS_LINE } from '@/features/import/otherApps';
 import { Link } from 'react-router';
 import { ChevronRight, Crown, FileUp, RefreshCw, Sparkles } from 'lucide-react';
 import { useAccount } from '@/app/account';
@@ -65,7 +66,8 @@ export function MorePage() {
                   to="/import?next=/more"
                   icon={FileUp}
                   tone="sky"
-                  title="Import from Hevy or Strong"
+                  title="Import your data"
+                  detail={IMPORT_APPS_LINE}
                 />
                 <ListRow to="/welcome" icon={Sparkles} tone="lime" title="Take the tour" />
               </>

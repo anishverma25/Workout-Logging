@@ -70,7 +70,18 @@ test('Home: free members see the Brain and the report too, and can hide the bann
   await banner.locator('[data-report-ready-open]').click();
   await expect(page).toHaveURL(/\/report$/);
 
+  // Seen once, the banner does not come back (owner, 3 Dec 2026).
   await page.goto('/');
+  await expect(brain).toBeVisible();
+  await expect(banner).toHaveCount(0);
+
+  // Not opened yet, the cross hides it for the week, also after a reload.
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith('overload.reportBannerHidden.')) localStorage.removeItem(k);
+  });
+  await page.reload();
+  await expect(banner).toBeVisible();
   await banner.getByRole('button', { name: 'Hide for this week' }).click();
   await expect(banner).toHaveCount(0);
   await page.reload();
