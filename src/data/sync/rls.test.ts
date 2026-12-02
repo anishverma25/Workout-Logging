@@ -135,6 +135,18 @@ function rowsFor(userId: string) {
       servings: 4,
       cooked_g: 900,
       ingredients: [{ id: 'rajma', grams: 150 }],
+      recipe_lines: [
+        {
+          ref: 'ing:rajma',
+          name: 'Rajma',
+          amount: 150,
+          unit: 'g',
+          grams: 150,
+          per100: { kcal: 333, proteinG: 23.6, carbsG: 60, fatG: 0.8, fibreG: 24.9 },
+          diet: 'veg',
+          source: 'ingredient',
+        },
+      ],
       diet: 'veg',
       ...meta,
     },

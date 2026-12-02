@@ -256,8 +256,12 @@ export const TABLE_SPECS: TableSpec[] = [
       'cookedG',
       'ingredients',
       'diet',
+      'recipeLines',
     ],
     schema: CustomFood,
+    // Migration 0043 (December 2026). Until it runs, a recipe still syncs its name and numbers.
+    optional: ['recipeLines'],
+    dropWhenMissing: ['recipeLines'],
   },
   {
     local: 'foodLogs',

@@ -440,6 +440,41 @@ export const PlanItem = z.object({
 });
 export type PlanItem = z.infer<typeof PlanItem>;
 
+const per100Record = z.object({
+  kcal: z.number().min(0).max(900),
+  proteinG: z.number().min(0).max(100),
+  carbsG: z.number().min(0).max(100),
+  fatG: z.number().min(0).max(100),
+  fibreG: z.number().min(0).max(100),
+});
+
+/** One ingredient of a recipe made in the recipe builder (see `domain/nutrition/recipe.ts`). */
+export const RecipeLineRecord = z.object({
+  ref: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(60),
+  amount: z.number().positive().max(100_000),
+  unit: z.enum([
+    'katori',
+    'ladle',
+    'glass',
+    'cup',
+    'tbsp',
+    'tsp',
+    'piece',
+    'serving',
+    'share',
+    'g',
+    'plate',
+    'bowl',
+    'ml',
+  ]),
+  grams: z.number().positive().max(10_000),
+  per100: per100Record,
+  diet: z.enum(['veg', 'egg', 'nonveg']),
+  source: z.string().min(1).max(20),
+});
+export type RecipeLineRecord = z.infer<typeof RecipeLineRecord>;
+
 /**
  * A food the person added: from a label (per 100 g) or their own recipe, such as the family
  * pot. Recipes keep their ingredients so they can be edited; the per 100 g values are worked
@@ -464,6 +499,13 @@ export const CustomFood = z.object({
     .max(40)
     .nullable(),
   diet: z.enum(['veg', 'egg', 'nonveg']),
+  /**
+   * The recipe builder's ingredients (December 2026): any food, each with its own numbers kept,
+   * so the recipe never changes when the library does. Missing on older records and on label
+   * foods. Older app versions ignore it (they read `ingredients`, filled only when every line
+   * is one of the basic recipe ingredients).
+   */
+  recipeLines: z.array(RecipeLineRecord).max(40).nullish(),
 });
 export type CustomFood = z.infer<typeof CustomFood>;
 

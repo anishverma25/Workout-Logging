@@ -2,6 +2,8 @@ import { CustomFood, FoodLog } from '@/domain/models/schemas';
 import { portionNutrients, roundNutrients, unitGrams, type Food } from '@/domain/nutrition/calc';
 import type { Meal, OilLevel, SizeId, UnitId } from '@/domain/nutrition/types';
 import { customToFood, FOOD_LIBRARY_VERSION, recipeDiet, recipePer100 } from '../library/foods';
+import { legacyIngredients } from '../library/recipeIngredients';
+import { recipePer100Rounded, recipeProblem, type RecipeLine } from '@/domain/nutrition/recipe';
 import type { WorkoutDatabase } from '../db';
 import { newRecordMeta, patchRecord, patchRecords, putRecords, softDelete } from './write';
 
@@ -202,6 +204,57 @@ export async function saveCustomFood(
     if (id) {
       const saved = await patchRecord<CustomFood>(db, 'customFoods', id, fields);
       if (!saved) throw new FoodError('Food not found.');
+      return saved;
+    }
+    const food = CustomFood.parse({ ...newRecordMeta('user', now.toISOString()), ...fields });
+    await putRecords(db, 'customFoods', [food]);
+    return food;
+  });
+}
+
+export interface RecipeInput {
+  name: string;
+  lines: RecipeLine[];
+  /** People the pot feeds. */
+  servings: number;
+  /** The cooked pot, weighed; null when it was not. */
+  cookedG: number | null;
+}
+
+/**
+ * Saves a recipe from the recipe builder (December 2026), new or edited. The numbers per 100 g
+ * come from its lines; past logs keep their own numbers, so editing never rewrites them.
+ */
+export async function saveRecipe(
+  db: WorkoutDatabase,
+  input: RecipeInput,
+  id?: string,
+  now: Date = new Date(),
+): Promise<CustomFood> {
+  const problem = recipeProblem(input);
+  if (problem) throw new FoodError(problem);
+  const lines = input.lines.map((l) => ({
+    ...l,
+    name: l.name.trim().slice(0, 60),
+    grams: round1(l.grams),
+    amount: Math.round(l.amount * 100) / 100,
+  }));
+  const r = recipePer100Rounded(lines, input.cookedG);
+  const fields = {
+    name: input.name.trim(),
+    kind: 'recipe' as const,
+    ...r.per100,
+    pieceG: null,
+    servings: input.servings,
+    cookedG: round1(r.weightG),
+    ingredients: legacyIngredients(lines),
+    recipeLines: lines,
+    diet: r.diet,
+  };
+  return db.transaction('rw', [db.customFoods, db.outbox], async () => {
+    if (id) {
+      const saved = await patchRecord<CustomFood>(db, 'customFoods', id, fields);
+      if (!saved) throw new FoodError('Recipe not found.');
       return saved;
     }
     const food = CustomFood.parse({ ...newRecordMeta('user', now.toISOString()), ...fields });

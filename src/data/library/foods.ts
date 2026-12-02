@@ -7072,12 +7072,15 @@ export function customToFood(c: CustomFood): Food {
     servingG,
     source: c.kind === 'recipe' ? 'custom_recipe' : 'custom',
     recipe:
-      c.kind === 'recipe' && c.ingredients && c.cookedG
+      c.kind === 'recipe' && (c.recipeLines?.length || c.ingredients) && c.cookedG
         ? {
-            lines: c.ingredients.map((l) => ({
-              name: (INGREDIENTS as Record<string, Ingredient>)[l.id]?.name ?? l.id,
-              grams: l.grams,
-            })),
+            // Recipe builder lines (December 2026) carry their own names; older recipes keep ids.
+            lines: c.recipeLines?.length
+              ? c.recipeLines.map((l) => ({ name: l.name, grams: l.grams }))
+              : (c.ingredients ?? []).map((l) => ({
+                  name: (INGREDIENTS as Record<string, Ingredient>)[l.id]?.name ?? l.id,
+                  grams: l.grams,
+                })),
             cookedG: c.cookedG,
             makes: `${c.servings ?? 1} shares`,
           }
