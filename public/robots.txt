@@ -5,6 +5,9 @@
 
 User-agent: *
 Allow: /
+# Content signals (contentsignals.org): yes to search and to AI answers that cite pages,
+# no to model training.
+Content-signal: search=yes, ai-input=yes, ai-train=no
 
 # Training only (each company documents these as separate from its search crawler).
 User-agent: GPTBot

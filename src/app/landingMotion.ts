@@ -189,7 +189,7 @@ function startModal(root: HTMLElement, listen: Listen): () => void {
     const src = card.querySelector<HTMLElement>('.m-src');
     if (!src) return;
     last = card;
-    const label = src.querySelector('h2')?.textContent ?? '';
+    const label = src.querySelector('[data-m-title]')?.textContent ?? '';
     ph.replaceChildren();
     if (src.dataset.video) {
       const v = document.createElement('video');
@@ -218,9 +218,17 @@ function startModal(root: HTMLElement, listen: Listen): () => void {
       ph.classList.remove('rec');
     }
     avail.textContent = src.dataset.avail ?? '';
-    content.replaceChildren(...[...src.children].map((n) => n.cloneNode(true)));
-    const h = content.querySelector('h2');
-    if (h) h.id = 'mTitle';
+    // The hidden copy is plain text (so the page keeps one heading outline); the open popup's
+    // title is the dialog's heading.
+    content.replaceChildren(
+      ...[...src.children].map((n) => {
+        if (!(n as HTMLElement).hasAttribute('data-m-title')) return n.cloneNode(true);
+        const h = document.createElement('h2');
+        h.id = 'mTitle';
+        h.textContent = n.textContent;
+        return h;
+      }),
+    );
     dlg.querySelector<HTMLElement>('.m-body')?.scrollTo(0, 0);
     dlg.querySelector<HTMLElement>('.m-panel')?.scrollTo(0, 0);
     document.documentElement.style.overflow = 'hidden';

@@ -535,7 +535,7 @@ function popupHtml(m: Popup): string {
   const spot = r
     ? `<div class="spot" data-spot><div class="k">${r.ig ? 'Creator spotlight' : 'Member spotlight'}</div><blockquote data-quote>“${esc(r.q)}”</blockquote><div class="who">${r.img ? `<img src="${LP}/r/${r.img}.webp" alt="" width="44" height="44" loading="lazy">` : ''}<div class="nm">${esc(r.name)}<span>${esc(r.note)}</span></div>${r.ig ? igLink(r) : ''}</div></div>`
     : '';
-  return `<div class="m-src" hidden${media} data-avail="${esc(m.avail)}"><h2>${esc(m.h)}</h2><p>${esc(m.p)}</p>${m.note ? `<p class="m-note">${esc(m.note)}</p>` : ''}${spot}</div>`;
+  return `<div class="m-src" hidden${media} data-avail="${esc(m.avail)}"><p data-m-title>${esc(m.h)}</p><p>${esc(m.p)}</p>${m.note ? `<p class="m-note">${esc(m.note)}</p>` : ''}${spot}</div>`;
 }
 
 export function cardsHtml(cards: PhotoCard[] = CARDS): string {

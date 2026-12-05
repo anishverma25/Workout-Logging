@@ -72,10 +72,10 @@
   --gold-ink: #1a1408;
   --ink: #0b0b0c;
   --ink-2: #55555b;
-  --ink-3: #86868b;
+  --ink-3: #6e6e73;
   --on-dark: #fff;
   --on-dark-2: rgba(255, 255, 255, 0.66);
-  --on-dark-3: rgba(255, 255, 255, 0.42);
+  --on-dark-3: rgba(255, 255, 255, 0.58);
   --line-dark: rgba(255, 255, 255, 0.16);
   --line-light: rgba(0, 0, 0, 0.12);
   --gut: max(20px, env(safe-area-inset-left, 0px));
@@ -1381,7 +1381,7 @@ html[data-lp-motion] #landing .cv-cap:not(.on) {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.64);
 }
 #landing .acard h3 {
   font-weight: 700;

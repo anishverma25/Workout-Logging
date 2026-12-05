@@ -77,6 +77,31 @@ export function legacyRedirect(
   return new Response(null, { status: 301, headers: { Location: target } });
 }
 
+/**
+ * `X-Robots-Tag` for a page the server is about to send, or null to leave it as it is.
+ *
+ * Only the public pages (src/app/publicPages.ts) belong in search results. Every other address
+ * is the app (private, behind sign-in) or a mistyped one, which Cloudflare Pages answers with the
+ * home page and status 200; without this, search engines could index copies of the home page
+ * under addresses that do not exist. Preview deployments (`*.pages.dev`) never belong in search
+ * results at all. People see exactly the same page either way: this header only speaks to crawlers.
+ */
+export function robotsHeader(
+  requestUrl: string,
+  indexable: { path: string; noindex?: boolean }[],
+): string | null {
+  let url: URL;
+  try {
+    url = new URL(requestUrl);
+  } catch {
+    return null;
+  }
+  if (url.hostname.endsWith('.pages.dev')) return 'noindex, nofollow';
+  const page = indexable.find((p) => p.path === url.pathname);
+  if (!page) return 'noindex, follow';
+  return page.noindex ? 'noindex, follow' : null;
+}
+
 /** Sent with every download the service worker makes (build/sw-template.js). */
 export const WORKER_HEADER = 'x-overload-worker';
 

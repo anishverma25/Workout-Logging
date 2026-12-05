@@ -7,7 +7,9 @@ import {
   moveTarget,
   photoFileName,
   readyToMove,
+  robotsHeader,
 } from './domain';
+import { PUBLIC_PAGES } from './publicPages';
 
 const NEW = 'https://macrotrophy.in';
 const at = (hostname: string, pathname = '/', search = '', hash = '') => ({
@@ -64,6 +66,27 @@ describe('the Macrotrophy rename', () => {
     expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'cors' }))).toBeNull();
     expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'same-origin' }))).toBeNull();
     expect(legacyRedirect('GET', url, NEW, h({ 'x-overload-worker': '1' }))).toBeNull();
+  });
+});
+
+describe('robotsHeader', () => {
+  const pages = [{ path: '/' }, { path: '/science' }, { path: '/sign-in', noindex: true }];
+  it('leaves public pages alone and keeps app and mistyped addresses out of search', () => {
+    expect(robotsHeader('https://macrotrophy.in/', pages)).toBeNull();
+    expect(robotsHeader('https://macrotrophy.in/science?x=1', pages)).toBeNull();
+    expect(robotsHeader('https://macrotrophy.in/sign-in', pages)).toBe('noindex, follow');
+    expect(robotsHeader('https://macrotrophy.in/history', pages)).toBe('noindex, follow');
+    expect(robotsHeader('https://macrotrophy.in/this-does-not-exist', pages)).toBe(
+      'noindex, follow',
+    );
+    expect(robotsHeader('https://macrotrophy.in/Science', pages)).toBe('noindex, follow');
+  });
+  it('keeps preview deployments out of search entirely', () => {
+    expect(robotsHeader('https://abc123.overload-gym.pages.dev/', pages)).toBe('noindex, nofollow');
+  });
+  it('lets every page in the sitemap be indexed', () => {
+    for (const p of PUBLIC_PAGES.filter((x) => x.inSitemap))
+      expect(robotsHeader(`https://macrotrophy.in${p.path}`, PUBLIC_PAGES), p.path).toBeNull();
   });
 });
 

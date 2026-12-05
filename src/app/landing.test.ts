@@ -104,6 +104,9 @@ describe('public home page', () => {
 
   it('has one main heading, a way to sign in, and no broken links, images or videos', () => {
     expect(LANDING.match(/<h1[\s>]/g)).toHaveLength(1);
+    // One outline: a heading per section; hidden popup copies are plain text.
+    expect(LANDING.match(/<h2[\s>]/g)).toHaveLength(10);
+    expect(LANDING).not.toMatch(/class="m-src"[^>]*>(?:(?!<\/div>).)*<h[1-6]/s);
     expect(LANDING).toContain('href="/sign-in"');
     const paths = PUBLIC_PAGES.map((p) => p.path);
     const instagram = [
@@ -132,6 +135,11 @@ describe('public home page', () => {
   });
 
   it('describes photos and people, and loads nothing big before it is needed', () => {
+    // The hero poster is the largest thing on the first screen: visitors load it at once (the
+    // script right after it), the installed app never does (it stays lazy while #landing hides).
+    expect(LANDING).toMatch(
+      /class="poster"[^>]*fetchpriority="high"[^>]*><\/picture>\s*<script>[^<]*i\.loading="eager"/,
+    );
     for (const [, tag] of LANDING.matchAll(/(<img[^>]*>)/g)) {
       expect(tag, tag).toMatch(/ alt="/);
       if (/class="(pcimg|av)"/.test(tag!)) expect(tag).toMatch(/alt="[^"]{3,}"/);

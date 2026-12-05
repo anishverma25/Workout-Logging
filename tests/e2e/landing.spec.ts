@@ -22,7 +22,7 @@ test('a first visit opens the public home page, which leads to an account', asyn
     'https://macrotrophy.in/',
   );
   // Real content to read, not an empty app shell.
-  await expect(page.locator('#landing h2')).toHaveCount(9);
+  await expect(page.locator('#landing h2')).toHaveCount(10);
   await expect(page.locator('[data-review]')).toHaveCount(7);
   await expect(page.locator('[data-plan-price]')).toHaveCount(3);
   await expect(page.locator('#landing .pcard')).toHaveCount(6);
