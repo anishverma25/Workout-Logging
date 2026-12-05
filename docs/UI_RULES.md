@@ -71,27 +71,27 @@ Rules:
 
 ## 3.3 Colour tokens (dark only)
 
-| Token             | Value                                                     | Use                                                                 |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| `--bg`            | `#000000`                                                 | App background, headers                                             |
-| `--bar`           | `#0A0A0A`                                                 | Tab bar, desktop sidebar                                            |
-| `--surface`       | `#1C1C1E`                                                 | All cards, sheets                                                   |
-| `--surface-2`     | `#2C2C2E`                                                 | Chips, inputs, nested blocks, tiles, skeletons                      |
-| `--border`        | `rgba(255,255,255,0.08)`                                  | 1px on cards                                                        |
-| `--border-strong` | `rgba(255,255,255,0.16)`                                  | Active exercise card, chart earlier-period bars                     |
-| `--divider`       | `rgba(255,255,255,0.08)`                                  | 0.5px dividers                                                      |
-| `--grid`          | `rgba(255,255,255,0.06)`                                  | Chart gridlines, ring tracks                                        |
-| `--track`         | `rgba(255,255,255,0.10)`                                  | Progress and bar tracks                                             |
-| `--text-1`        | `#FFFFFF`                                                 | Primary text                                                        |
-| `--text-2`        | `rgba(235,235,245,0.60)`                                  | Secondary text, all informative small text (about 5.8:1 on surface) |
-| `--text-3`        | `rgba(235,235,245,0.38)`                                  | Decorative, disabled, placeholders, large text only (about 3.2:1)   |
-| `--lime`          | champagne gold `#D8BE8A` (December 2026; was lime)        | The one accent (the token keeps its name)                           |
-| `--lime-dim`      | lime at 14% opacity                                       | Soft accent chips and fills                                         |
-| `--on-lime`       | `#1A1408`                                                 | Text and icons on the accent                                        |
-| `--focus`         | `#FFFFFF`                                                 | Focus outline                                                       |
-| `--overlay`       | `rgba(0,0,0,0.60)`                                        | Sheet and dialog backdrop                                           |
-| `--warning`       | `#FFB340`                                                 | Real warnings only                                                  |
-| `--danger`        | `#FF453A`                                                 | Destructive only                                                    |
+| Token             | Value                                              | Use                                                                 |
+| ----------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| `--bg`            | `#000000`                                          | App background, headers                                             |
+| `--bar`           | `#0A0A0A`                                          | Tab bar, desktop sidebar                                            |
+| `--surface`       | `#1C1C1E`                                          | All cards, sheets                                                   |
+| `--surface-2`     | `#2C2C2E`                                          | Chips, inputs, nested blocks, tiles, skeletons                      |
+| `--border`        | `rgba(255,255,255,0.08)`                           | 1px on cards                                                        |
+| `--border-strong` | `rgba(255,255,255,0.16)`                           | Active exercise card, chart earlier-period bars                     |
+| `--divider`       | `rgba(255,255,255,0.08)`                           | 0.5px dividers                                                      |
+| `--grid`          | `rgba(255,255,255,0.06)`                           | Chart gridlines, ring tracks                                        |
+| `--track`         | `rgba(255,255,255,0.10)`                           | Progress and bar tracks                                             |
+| `--text-1`        | `#FFFFFF`                                          | Primary text                                                        |
+| `--text-2`        | `rgba(235,235,245,0.60)`                           | Secondary text, all informative small text (about 5.8:1 on surface) |
+| `--text-3`        | `rgba(235,235,245,0.38)`                           | Decorative, disabled, placeholders, large text only (about 3.2:1)   |
+| `--lime`          | champagne gold `#D8BE8A` (December 2026; was lime) | The one accent (the token keeps its name)                           |
+| `--lime-dim`      | lime at 14% opacity                                | Soft accent chips and fills                                         |
+| `--on-lime`       | `#1A1408`                                          | Text and icons on the accent                                        |
+| `--focus`         | `#FFFFFF`                                          | Focus outline                                                       |
+| `--overlay`       | `rgba(0,0,0,0.60)`                                 | Sheet and dialog backdrop                                           |
+| `--warning`       | `#FFB340`                                          | Real warnings only                                                  |
+| `--danger`        | `#FF453A`                                          | Destructive only                                                    |
 
 - Lighter or dimmer lime is the same hue with opacity, never a different hue.
 - December 2026: the accent is champagne gold; `lime` in token and class names now means it.

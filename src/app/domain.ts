@@ -62,12 +62,23 @@ export function legacyRedirect(
   method: string,
   requestUrl: string,
   canonicalOrigin: string | undefined,
+  headers?: Pick<Headers, 'get'>,
 ): Response | null {
   if (method !== 'GET' && method !== 'HEAD') return null;
+  // Only a page someone (or a search engine) opens moves. The service worker's own downloads
+  // are never redirected: an app installed on the old address updates by downloading `/` there,
+  // and a redirect made every update fail, leaving those apps on an old version (December 2026).
+  // Browsers mark page loads `Sec-Fetch-Mode: navigate`; crawlers send no such header.
+  if (headers?.get(WORKER_HEADER)) return null;
+  const mode = headers?.get('sec-fetch-mode');
+  if (mode && mode !== 'navigate') return null;
   const target = moveTarget(new URL(requestUrl), canonicalOrigin);
   if (!target) return null;
   return new Response(null, { status: 301, headers: { Location: target } });
 }
+
+/** Sent with every download the service worker makes (build/sw-template.js). */
+export const WORKER_HEADER = 'x-overload-worker';
 
 /** What the old address shows: nothing, the steps to install the new app, or a tab's move. */
 export type MovePlan = 'stay' | 'install' | 'save-photos' | 'wait' | 'move';

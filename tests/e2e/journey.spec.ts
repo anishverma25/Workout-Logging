@@ -61,7 +61,7 @@ test('a new person’s first week, end to end', async ({ page, context }) => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'Your gym and your thali, read together.',
+        name: 'One app. Everything fitness.',
       }),
     ).toBeVisible();
     await page.goto('/sign-up?next=/');

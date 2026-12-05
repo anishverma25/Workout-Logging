@@ -54,6 +54,17 @@ describe('the Macrotrophy rename', () => {
     expect(legacyRedirect('POST', 'https://overloadgym.in/terms', NEW)).toBeNull();
     expect(legacyRedirect('GET', 'https://macrotrophy.in/terms', NEW)).toBeNull();
   });
+  it('never redirects the service worker, so apps installed on the old address keep updating', () => {
+    const h = (o: Record<string, string>) => new Headers(o);
+    const url = 'https://overloadgym.in/';
+    // A page opened in a browser, and a crawler (no fetch metadata): moved.
+    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'navigate' }))?.status).toBe(301);
+    expect(legacyRedirect('GET', url, NEW, h({}))?.status).toBe(301);
+    // The worker downloading the shell for an update: served where it is.
+    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'cors' }))).toBeNull();
+    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'same-origin' }))).toBeNull();
+    expect(legacyRedirect('GET', url, NEW, h({ 'x-overload-worker': '1' }))).toBeNull();
+  });
 });
 
 describe('movePlan', () => {

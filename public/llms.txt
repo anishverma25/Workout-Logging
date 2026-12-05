@@ -1,0 +1,32 @@
+# Macrotrophy
+
+> Macrotrophy is a fitness app from India for workout tracking, Indian food and calorie tracking, progress analytics and community, in one app. It runs in the browser at https://macrotrophy.in on any phone or computer and installs to the home screen.
+
+## What it does
+
+- Workout logging: routines, every set with last time beside it, personal records and medals, rest timer, and full training history.
+- Indian food tracking: dishes worked out from their ingredients with USDA and Indian Food Composition Tables (IFCT 2017) values, logged by the katori, plate or roti; packed foods use the printed label.
+- Progress: estimated one rep max (Epley, sets of 10 reps or fewer), hard sets per muscle, training volume, body weight trend (7-day average), plateaus and strength levels.
+- Macrotrophy Brain: maths on the person's own logs that proposes next week's calories, protein and sets per muscle, with the reason for each change. Nothing changes until the person applies it.
+- Macrotrophy AI: explains training and food in English, Hinglish or Hindi from the numbers the person logged, and logs food from a photo, a pack label or a sentence. It does not replace a doctor, dietitian or coach.
+- Weekly report and Monthly Wrapped, story cards to share, community questions and answers, group and global leaderboards, and duels.
+
+## Plans (Indian rupees)
+
+- Free: workout logging and full history, every record, 2 routines, Indian food logging with calories, 7 days of Progress, community, the global leaderboard, 1 group and 1 duel a week.
+- Pro: ₹149 a month, ₹399 for 3 months or ₹1,499 a year. Adds Macrotrophy Brain, Macrotrophy AI, protein, carbs and fat against targets, full Progress, the weekly report, unlimited routines, gym tools, 10 groups and 3 duels a week.
+- Every new account gets 14 days of Pro free, with no card needed.
+
+## Pages
+
+- [Home](https://macrotrophy.in/): what Macrotrophy is, plans and questions.
+- [The science](https://macrotrophy.in/science): every formula in the app and the research behind it.
+- [Indian food calorie counter](https://macrotrophy.in/indian-food-calorie-counter)
+- [Workout tracker](https://macrotrophy.in/workout-tracker)
+- [Gym leaderboard](https://macrotrophy.in/gym-leaderboard)
+- [Take the tour](https://macrotrophy.in/welcome): the app with sample data, no account.
+- [Privacy policy](https://macrotrophy.in/privacy), [Terms](https://macrotrophy.in/terms), [Refunds and cancellation](https://macrotrophy.in/refunds), [Contact](https://macrotrophy.in/contact)
+
+## Contact
+
+Email team@macrotrophy.in. Instagram: https://www.instagram.com/macrotrophy.in/. Run by Anish Verma, India. Formerly named Overload (overloadgym.in).

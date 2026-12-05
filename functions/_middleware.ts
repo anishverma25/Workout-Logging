@@ -15,7 +15,12 @@ interface PagesContext {
 export async function onRequest(context: PagesContext): Promise<Response> {
   try {
     const { request, env } = context;
-    const redirect = legacyRedirect(request.method, request.url, env.VITE_CANONICAL_ORIGIN);
+    const redirect = legacyRedirect(
+      request.method,
+      request.url,
+      env.VITE_CANONICAL_ORIGIN,
+      request.headers,
+    );
     if (redirect) return redirect;
   } catch {
     // Never let the redirect break the site: serve the page as if it were not here.

@@ -30,7 +30,9 @@ export const FUNCTION_ROUTES = {
     '/icon.svg',
     '/favicon.svg',
     '/og-image.png',
+    '/og-image.jpg',
     '/robots.txt',
+    '/llms.txt',
     '/sitemap.xml',
   ],
 };
