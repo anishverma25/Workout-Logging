@@ -1,29 +1,18 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SYSTEM_EXERCISES } from '@/data/library/exercises';
-import { FOOD_BY_ID, FOODS } from '@/data/library/foods';
-import { loadMoreFoods } from '@/data/library/moreFoods';
-import { portionNutrients, unitGrams } from '@/domain/nutrition/calc';
-import { defaultPortion } from '@/features/food/foodText';
-import { ROUTINE_TEMPLATES } from '@/data/library/templates';
-import { FREE_FEATURES, PRO_FEATURES } from '@/domain/entitlement/entitlement';
-import { LANDING_ATTR, wantsLanding } from './landing';
+import { PRO_FEATURES } from '@/domain/entitlement/entitlement';
 import {
-  COACHING_PRICE,
-  FAQ,
-  PUBLIC_PRICES,
-  REVIEWS,
-  THALI,
-  THALI_DAY,
-  planSavings,
-  thaliLine,
-  thaliTotals,
-  SURVEY_RATINGS,
-  averageRating,
-  fillLanding,
-} from './marketing';
-import { SCIENCE } from '@/features/science/topics';
+  FREE_DUELS,
+  FREE_GROUPS,
+  FREE_PROGRESS_DAYS,
+  FREE_ROUTINES,
+  PRO_DUELS,
+  PRO_GROUPS,
+} from '@/domain/entitlement/limits';
+import { LANDING_ATTR, wantsLanding } from './landing';
+import { COACHING_PRICE, FAQ, PUBLIC_PRICES, fillLanding, structuredData } from './marketing';
+import { CARDS, CREATORS, LANDING_FAQ, LP, MORE, SPOTLIGHTS, igUrl } from './landingPage';
 import { PUBLIC_PAGES } from './publicPages';
 
 const INDEX = fillLanding(readFileSync('index.html', 'utf8'));
@@ -32,6 +21,19 @@ const LANDING = INDEX.slice(
   INDEX.indexOf('<!-- landing:end -->'),
 );
 const BOOT = /<script>([\s\S]*?)<\/script>/.exec(INDEX)?.[1] ?? '';
+const decode = (s: string) =>
+  s
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+const TEXT = decode(LANDING);
+
+/**
+ * Pro features the page lists before the app gates them: the owner moves the recipe builder to
+ * Pro (December 2026). Remove a key here once PRO_FEATURES has it.
+ */
+const OWNER_PLANNED_PRO = ['recipe_builder'];
 
 function fakeStorage(entries: Record<string, string>) {
   const keys = Object.keys(entries);
@@ -92,90 +94,61 @@ describe('public home page', () => {
     ]);
   });
 
-  it('states counts that match the app', () => {
-    const count = (name: string) =>
-      Number(new RegExp(`data-count="${name}"[^>]*>(\\d+)<`).exec(LANDING)?.[1]);
-    expect(count('exercises')).toBe(SYSTEM_EXERCISES.length);
-    expect(count('templates')).toBe(ROUTINE_TEMPLATES.length);
-    expect(LANDING).toContain('<span data-count="foods" data-lp-count>10,000+</span>');
+  it('fills every marker', () => {
+    expect(LANDING).not.toMatch(/<!-- LP_/);
+    expect(LANDING.match(/class="pcard"/g)).toHaveLength(CARDS.length);
+    expect(LANDING.match(/class="acard"/g)).toHaveLength(MORE.length);
+    expect(LANDING.match(/class="topic"/g)).toHaveLength(4);
+    expect(LANDING.match(/class="cv-phone phone"/g)).toHaveLength(5);
   });
 
-  it('has over 10,000 foods to search, as it says', async () => {
-    const more = await loadMoreFoods();
-    expect(new Set([...FOODS, ...more].map((f) => f.id)).size).toBeGreaterThan(10_000);
-  });
-
-  it("counts the thali with the app's own numbers", () => {
-    const one = (id: string) => {
-      const food = FOOD_BY_ID.get(id)!;
-      const p = defaultPortion(food);
-      return portionNutrients(food, unitGrams(food, p.unit, p.size)!);
-    };
-    for (const item of THALI) {
-      const n = one(item.id);
-      expect(Math.round(n.kcal), item.id).toBe(item.kcal);
-      expect(n.proteinG, item.id).toBeCloseTo(item.proteinG, 1);
-      const row = new RegExp(
-        `data-food="${item.id}" data-kcal="(\\d+)" data-protein="([\\d.]+)"`,
-      ).exec(LANDING);
-      expect(Number(row?.[1])).toBe(item.kcal);
-      expect(Number(row?.[2])).toBeCloseTo(item.proteinG, 1);
-    }
-    const start = thaliTotals();
-    expect(LANDING).toContain(`<span data-lp-kcal>${start.kcal}</span>`);
-    expect(LANDING).toContain(`<span data-lp-protein>${start.proteinG}</span>`);
-    expect(LANDING).toContain(`data-lp-line>${thaliLine()}</p>`);
-    const offset = (share: number) => 100 - Math.min(100, Math.round(share * 100));
-    expect(LANDING).toContain(
-      `data-lp-ring pathLength="100" stroke-dasharray="100" stroke-dashoffset="${offset(start.kcal / THALI_DAY.kcal)}"`,
-    );
-    expect(LANDING).toContain(
-      `data-lp-ring-protein pathLength="100" stroke-dasharray="100" stroke-dashoffset="${offset(start.proteinG / THALI_DAY.proteinG)}"`,
-    );
-    expect(LANDING).toContain(
-      `Rings show a ${THALI_DAY.kcal.toLocaleString('en-IN')} kcal, ${THALI_DAY.proteinG} g protein day.`,
-    );
-    // The typed example: 2 roti, 1 katori rajma and a chai.
-    const typed = [one('roti'), one('roti'), one('rajma'), one('chai')];
-    const kcal = Math.round(typed.reduce((a, n) => a + n.kcal, 0));
-    const protein = Math.round(typed.reduce((a, n) => a + n.proteinG, 0));
-    expect(LANDING).toContain(`<b>${kcal} kcal</b> · ${protein} g protein`);
-  });
-
-  it('lists only real Free and Pro features', () => {
-    const list = (plan: string) => {
-      const block = new RegExp(`data-plan="${plan}">([\\s\\S]*?)</ul>`).exec(LANDING)?.[1] ?? '';
-      return [...block.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]);
-    };
-    expect(list('free').length).toBeGreaterThan(0);
-    for (const item of list('free')) expect(FREE_FEATURES).toContain(item);
-    const pro = Object.values(PRO_FEATURES).map((f) => f.title);
-    expect(list('pro').length).toBeGreaterThan(0);
-    for (const item of list('pro')) expect(pro).toContain(item);
-  });
-
-  it('has one main heading and no broken links or images', () => {
+  it('has one main heading, a way to sign in, and no broken links, images or videos', () => {
     expect(LANDING.match(/<h1[\s>]/g)).toHaveLength(1);
+    // One outline: a heading per section; hidden popup copies are plain text.
+    expect(LANDING.match(/<h2[\s>]/g)).toHaveLength(10);
+    expect(LANDING).not.toMatch(/class="m-src"[^>]*>(?:(?!<\/div>).)*<h[1-6]/s);
+    expect(LANDING).toContain('href="/sign-in"');
     const paths = PUBLIC_PAGES.map((p) => p.path);
+    const instagram = [
+      'https://www.instagram.com/macrotrophy.in/',
+      ...[...CREATORS, ...Object.values(SPOTLIGHTS)].filter((p) => p.ig).map((p) => igUrl(p.ig!)),
+    ];
     for (const [, href] of LANDING.matchAll(/href="([^"]+)"/g)) {
-      if (href!.startsWith('#')) expect(LANDING).toContain(`id="${href!.slice(1)}"`);
-      else {
-        const [path, anchor] = href!.split('#');
-        expect(paths).toContain(path);
-        if (anchor) expect(SCIENCE.flatMap((g) => g.topics.map((t) => t.id))).toContain(anchor);
-      }
+      if (href!.startsWith('#')) expect(LANDING, href).toContain(`id="${href!.slice(1)}"`);
+      else if (href!.startsWith('https://')) expect(instagram, href).toContain(href);
+      else expect(paths, href).toContain(href!.split('?')[0]);
     }
-    for (const [, src] of LANDING.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
-      for (const part of src!.split(',')) {
-        expect(existsSync(`public${part.trim().split(' ')[0]}`)).toBe(true);
-      }
+    const files = new Set<string>();
+    for (const [, v] of LANDING.matchAll(
+      /(?:src|srcset|poster|data-screen|data-card|data-poster)="([^"]+)"/g,
+    ))
+      for (const part of v!.split(',')) files.add(part.trim().split(' ')[0]!);
+    for (const [, v] of LANDING.matchAll(/data-video="([^"]+)"/g)) {
+      files.add(`${v}.webm`);
+      files.add(`${v}.mp4`);
     }
+    // The hero video is chosen by the script.
+    for (const f of ['hero-desktop', 'hero-mobile'])
+      for (const ext of ['webm', 'mp4']) files.add(`${LP}/v/${f}.${ext}`);
+    expect(files.size).toBeGreaterThan(40);
+    for (const f of files) expect(existsSync(`public${f}`), f).toBe(true);
+  });
+
+  it('describes photos and people, and loads nothing big before it is needed', () => {
+    // The hero poster is the largest thing on the first screen: visitors load it at once (the
+    // script right after it), the installed app never does (it stays lazy while #landing hides).
+    expect(LANDING).toMatch(
+      /class="poster"[^>]*fetchpriority="high"[^>]*><\/picture>\s*<script>[^<]*i\.loading="eager"/,
+    );
     for (const [, tag] of LANDING.matchAll(/(<img[^>]*>)/g)) {
-      // Screens are described; the logo beside the name is decoration.
-      if (/src="\/(landing\/mark|icon)\.svg"/.test(tag!))
-        expect(tag).toMatch(/alt="" aria-hidden="true"/);
-      else expect(tag).toMatch(/alt="[^"]{10,}"/);
+      expect(tag, tag).toMatch(/ alt="/);
+      if (/class="(pcimg|av)"/.test(tag!)) expect(tag).toMatch(/alt="[^"]{3,}"/);
+      // Every picture waits until it is near the screen; the poster is preloaded by the head
+      // script for visitors only, so the installed app never downloads it.
+      expect(tag, tag).toMatch(/loading="lazy"/);
     }
+    for (const [, tag] of LANDING.matchAll(/(<video[^>]*>)/g))
+      expect(tag).toMatch(/preload="none"/);
   });
 
   it('says the trial length the server gives new accounts, everywhere', async () => {
@@ -183,54 +156,117 @@ describe('public home page', () => {
     const latest = readFileSync('supabase/migrations/20261115000033_trial_14_days.sql', 'utf8');
     expect(latest).toContain(`set default now() + interval '${TRIAL_HOURS} hours'`);
     const text = INDEX.replace(/<[^>]+>/g, ' ');
-    // Every mention of the trial on the page names the same number of days.
-    const mentions = [...text.matchAll(/(\w+) days (?:of Pro|free first)|Pro for (\w+) days/g)].map(
-      (m) => m[1] ?? m[2],
-    );
+    const mentions = [...text.matchAll(/(\w+) days (?:of Pro|free)/gi)].map((m) => m[1]);
     expect(mentions.length).toBeGreaterThanOrEqual(4);
-    const words: Record<string, number> = { Fourteen: 14, Seven: 7 };
-    for (const m of mentions) expect(words[m!] ?? Number(m)).toBe(TRIAL_DAYS);
-    // The head's description and share text too.
+    for (const m of mentions) expect(Number(m)).toBe(TRIAL_DAYS);
     for (const m of INDEX.matchAll(/content="[^"]*?(\d+) days of Pro free/g))
       expect(Number(m[1])).toBe(TRIAL_DAYS);
   });
 
   it('shows the real prices, with nothing crossed out', () => {
     const seed = readFileSync('supabase/migrations/20261113000024_pricing_coupons.sql', 'utf8');
-    // The prices migration sets the same prices the server charges today.
     expect(seed).toContain(
       `price_inr = case id when 'monthly' then ${PUBLIC_PRICES.monthly} when 'quarterly' then ${PUBLIC_PRICES.quarterly} else ${PUBLIC_PRICES.yearly} end`,
     );
     for (const [id, price] of Object.entries(PUBLIC_PRICES)) {
-      const card = new RegExp(`data-plan-price="${id}">([\\s\\S]*?)</li>`).exec(LANDING)?.[1] ?? '';
-      expect(card).toContain(`₹${price.toLocaleString('en-IN')}</span>`);
+      const el = new RegExp(`data-plan-price="${id}">([^<]*)`).exec(LANDING)?.[1] ?? '';
+      expect(el, id).toContain(`₹${price.toLocaleString('en-IN')}`);
     }
+    // The FAQ says the same prices.
+    const pro = LANDING_FAQ.find((f) => f.q.includes('Pro'))!;
+    for (const price of Object.values(PUBLIC_PRICES))
+      expect(pro.a).toContain(`₹${price.toLocaleString('en-IN')}`);
     expect(LANDING).not.toMatch(/<s[ >]/);
     expect(LANDING).not.toMatch(/early bird/i);
-    expect(LANDING).not.toMatch(/a day/);
-    expect(LANDING).toContain(`<span data-price-from>${PUBLIC_PRICES.monthly}</span>`);
-    const save = planSavings();
-    expect(LANDING).toContain(`<span data-save="quarterly">${save.quarterly}</span>`);
-    expect(LANDING).toContain(`<span data-save="yearly">${save.yearly}</span>`);
-    expect(LANDING).toContain(`<span data-price-coaching>${COACHING_PRICE}</span>`);
-    const coaching = readFileSync('supabase/migrations/20261031000018_coaching.sql', 'utf8');
-    expect(coaching).toMatch(new RegExp(`'coach_monthly'[^)]*\\b${COACHING_PRICE}\\b`));
+    expect(LANDING).not.toMatch(/₹[\d,]+ a day/);
+    expect(COACHING_PRICE).toBe(999);
   });
 
-  it('quotes only real member reviews, with the real average rating', () => {
-    expect(averageRating()).toBe(4.9);
-    for (const m of LANDING.matchAll(/data-rating>([\d.]+)</g))
-      expect(Number(m[1])).toBe(averageRating());
-    expect(LANDING).toContain(`<span data-count="ratings">${SURVEY_RATINGS.length}</span>`);
-    expect(LANDING.match(/data-review>/g)).toHaveLength(REVIEWS.length);
-    for (const r of REVIEWS) {
-      expect(r.rating).toBeGreaterThanOrEqual(4);
-      expect(r.name).not.toMatch(/\s/);
+  it('states the plan limits the app enforces', () => {
+    expect(TEXT).toContain(`${FREE_ROUTINES} routines, or start from a template`);
+    expect(TEXT).toContain(`Progress for the last ${FREE_PROGRESS_DAYS} days`);
+    expect(TEXT).toContain(`${FREE_GROUPS} group and ${FREE_DUELS} duel a week`);
+    expect(TEXT).toContain(`<b>${PRO_GROUPS} groups</b> and ${PRO_DUELS} duels a week`);
+  });
+
+  it('lists only real Pro features', () => {
+    const keys = [...LANDING.matchAll(/data-feature="([^"]+)"/g)].flatMap((m) => m[1]!.split(' '));
+    expect(keys.length).toBeGreaterThan(6);
+    for (const k of keys)
+      expect([...Object.keys(PRO_FEATURES), ...OWNER_PLANNED_PRO], k).toContain(k);
+  });
+
+  it('quotes each real review exactly once on the whole page', () => {
+    const people = [...CREATORS, ...Object.values(SPOTLIGHTS)];
+    for (const p of people) {
+      const count = TEXT.split(p.q).length - 1;
+      expect(count, p.name).toBe(1);
     }
-    for (const f of FAQ) expect(LANDING).toContain(`<span data-faq-q>${f.q}</span>`);
+    // Every spotlight is used by exactly one card.
+    const used = [...CARDS, ...MORE].map((c) => c.m.rev).filter(Boolean);
+    expect(new Set(used).size).toBe(used.length);
+    expect([...used].sort()).toEqual(Object.keys(SPOTLIGHTS).sort());
+    // Creators link to their Instagram and show their own photo; no follower counts.
+    for (const c of CREATORS) {
+      expect(LANDING).toContain(`href="${igUrl(c.ig!)}"`);
+      expect(existsSync(`public${LP}/r/${c.img}.webp`)).toBe(true);
+    }
+    expect(TEXT).not.toMatch(/followers/i);
+    expect(LANDING.match(/data-review>/g)).toHaveLength(CREATORS.length - 1);
+  });
+
+  it('answers the same questions in the page and in the structured data', () => {
+    for (const f of LANDING_FAQ) expect(TEXT).toContain(`<span data-faq-q>${f.q}</span>`);
+    expect(FAQ.map((f) => f.q)).toEqual(LANDING_FAQ.map((f) => f.q));
+    const ld = structuredData();
+    for (const f of LANDING_FAQ) expect(ld).toContain(JSON.stringify(f.q).slice(1, -1));
   });
 
   it('follows the copy rules', () => {
     expect(INDEX).not.toMatch(/—/);
+  });
+});
+
+describe('llms.txt', () => {
+  const llms = readFileSync('public/llms.txt', 'utf8');
+  it('states the same prices, trial and limits as the app', async () => {
+    const { TRIAL_DAYS } = await import('@/domain/entitlement/limits');
+    for (const price of Object.values(PUBLIC_PRICES))
+      expect(llms).toContain(`₹${price.toLocaleString('en-IN')}`);
+    expect(llms).toContain(`${TRIAL_DAYS} days of Pro free`);
+    expect(llms).toContain(`${FREE_ROUTINES} routines`);
+    expect(llms).toContain(`${FREE_PROGRESS_DAYS} days of Progress`);
+    expect(llms).toContain(`${FREE_GROUPS} group and ${FREE_DUELS} duel a week`);
+    expect(llms).toContain(`${PRO_GROUPS} groups and ${PRO_DUELS} duels a week`);
+    expect(llms).not.toMatch(/—/);
+  });
+  it('links only to public pages', () => {
+    const paths = PUBLIC_PAGES.map((p) => p.path);
+    for (const [, url] of llms.matchAll(/\((https:\/\/macrotrophy\.in[^)]*)\)/g))
+      expect(paths).toContain(new URL(url!).pathname);
+  });
+});
+
+describe('robots.txt', () => {
+  const robots = readFileSync('public/robots.txt', 'utf8');
+  it('opens public pages to search and AI search, and lists the sitemap', () => {
+    expect(robots).toMatch(/User-agent: \*\nAllow: \//);
+    expect(robots).toContain('Sitemap: https://macrotrophy.in/sitemap.xml');
+    // Only directives every crawler understands (Lighthouse and Search Console flag others).
+    for (const line of robots.split('\n'))
+      if (line.trim() && !line.startsWith('#'))
+        expect(line, line).toMatch(/^(User-agent|Allow|Disallow|Sitemap): \S/);
+    // Search and answer crawlers are never blocked by name.
+    for (const bot of [
+      'Googlebot',
+      'Bingbot',
+      'OAI-SearchBot',
+      'ChatGPT-User',
+      'PerplexityBot',
+      'Claude-SearchBot',
+      'Claude-User',
+      'Applebot\n',
+    ])
+      expect(robots).not.toContain(`User-agent: ${bot}`);
   });
 });

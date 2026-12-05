@@ -33,12 +33,7 @@ import {
   type GenericFile,
 } from '@/domain/import/generic';
 import { ColumnsStep } from './OtherApp';
-import {
-  importAppFromParam,
-  OTHER_APPS,
-  otherAppName,
-  type OtherAppKey,
-} from './otherApps';
+import { importAppFromParam, OTHER_APPS, otherAppName, type OtherAppKey } from './otherApps';
 import { planImport, type ExerciseChoice, type ImportPlan } from '@/domain/import/plan';
 import { ROUTINE_WINDOW_DAYS, type InferredRoutine } from '@/domain/import/routine';
 import { localeDateOrder } from '@/domain/import/dates';
@@ -242,9 +237,9 @@ export function ImportPage() {
               {welcome ? 'Coming from another app?' : 'Import your training'}
             </h1>
             <p className="type-body mt-2 mb-8 text-text-2 [text-wrap:balance]">
-              Bring your workouts, records and body weight from any app you used before.
-              Macrotrophy carries on from your last session, with every chart and record built from
-              your full history.
+              Bring your workouts, records and body weight from any app you used before. Macrotrophy
+              carries on from your last session, with every chart and record built from your full
+              history.
             </p>
             <div role="radiogroup" aria-label="Import from" className="flex flex-col gap-2">
               {(['hevy', 'strong', 'other'] as const).map((s) => (

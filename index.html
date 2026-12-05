@@ -11,7 +11,7 @@
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content="Log every set and every Indian meal in one app. Macrotrophy plans your next week from both, with Macrotrophy AI and a weekly report. 14 days of Pro free." />
-    <script>(function(){var h=document.documentElement;try{if(location.pathname!=="/")return;if(localStorage.getItem("overload.seenTour")==="1")return;for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i)||""))return}}catch(e){}h.setAttribute("data-landing","")})();</script>
+    <script>(function(){var h=document.documentElement;try{if(location.pathname!=="/")return;if(localStorage.getItem("overload.seenTour")==="1")return;for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i)||""))return}}catch(e){}h.setAttribute("data-landing","");try{var d=document,l=function(a){var e=d.createElement("link");for(var k in a)e.setAttribute(k,a[k]);d.head.appendChild(e)};l({rel:"preload",as:"font",type:"font/woff2",href:"/fonts/figtree-latin.woff2",crossorigin:""});l({rel:"preload",as:"image",href:"/landing/v4/v/poster-mobile.webp",media:"(max-width:700px)",fetchpriority:"high"});l({rel:"preload",as:"image",href:"/landing/v4/v/poster-desktop.webp",media:"(min-width:701px)",fetchpriority:"high"})}catch(e){}})();</script>
     <style>
       /* Shown from the very first paint until the app has drawn its first screen (src/main.tsx),
          so an installed app never opens on a blank black screen. Same mark and place as the
@@ -20,6 +20,9 @@
       #boot.out{opacity:0;pointer-events:none}
       #boot img{width:48px;height:48px;opacity:.6}
       html[data-landing] #boot{display:none}
+      /* The home page stays hidden unless the head script showed it, before any stylesheet loads
+         (src/styles/index.css repeats this), and never makes the page wider than the screen. */
+      #landing{display:none}html[data-landing] #landing{display:block}#landing img,#landing video{max-width:100%;height:auto}
       /* The start-up check (script above): shown only if the app has not opened in a few seconds. */
       #boot-help{max-width:22rem;margin:28px 24px 0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f5f5f7;text-align:center}
       #boot-help p{margin:0 0 6px}
@@ -43,650 +46,331 @@
     <meta property="og:title" content="Macrotrophy: Workout Tracker, Indian Food Calorie Counter" />
     <meta property="og:description" content="Log every set and every Indian meal in one app. Macrotrophy plans your next week from both, with Macrotrophy AI and a weekly report. 14 days of Pro free." />
     <meta property="og:url" content="https://macrotrophy.in/" />
-    <meta property="og:image" content="https://macrotrophy.in/og-image.png?v=3" />
+    <meta property="og:image" content="https://macrotrophy.in/og-image.jpg?v=4" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Macrotrophy: your gym and your thali, read together. The home, workout and food screens of the app." />
+    <meta property="og:image:alt" content="Macrotrophy. One app. Everything fitness. Training, Indian food and progress, together." />
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Macrotrophy: Workout Tracker, Indian Food Calorie Counter" />
     <meta name="twitter:description" content="Log every set and every Indian meal in one app. Macrotrophy plans your next week from both, with Macrotrophy AI and a weekly report. 14 days of Pro free." />
-    <meta name="twitter:image" content="https://macrotrophy.in/og-image.png?v=3" />
+    <meta name="twitter:image" content="https://macrotrophy.in/og-image.jpg?v=4" />
     <title>Macrotrophy: Workout Tracker, Indian Food Calorie Counter</title>
   </head>
   <body>
     <!-- landing:start -->
     <!--
-      The public home page: what search engines, shared links and first-time visitors see at /.
-      Plain HTML so it is readable before any script runs; styles in src/styles/landing.css,
-      motion and the thali counter in src/app/landingMotion.ts (never needed to read the page).
-      Shown only when the inline script in the head finds no signed-in account and no finished
-      tour on this device (src/app/landing.ts keeps the same rule). Links are plain links. Every
-      count, price, saving, food number, feature and review here is checked against the app by
-      src/app/landing.test.ts. Screens show the app's sample athlete.
+      The public home page (src/app/landing.ts decides who sees it; the head script applies the
+      same rule before the first paint). Plain HTML, readable before any script runs: the
+      LP_ markers are filled at build time from src/app/landingPage.ts (cards, popups, creators,
+      questions) and src/app/marketing.ts (guides). Styles: src/styles/landing.css, scoped to
+      #landing. Motion and popups: src/app/landingMotion.ts. Design rules and how every photo and
+      screen was made: Project doc claude/landing-design-system.md. Checked by
+      src/app/landing.test.ts and tests/e2e/landing.spec.ts.
     -->
-    <div id="landing" class="lp min-h-dvh overflow-x-clip bg-bg text-text-1">
-      <a href="#landing-title" class="lp-skip">Skip to content</a>
-      <header class="lp-bar pt-safe" data-lp-bar>
-        <div class="lp-wrap lp-bar-row">
-          <a href="/" class="lp-brand chrome" aria-label="Macrotrophy home">
-            <img src="/landing/mark.svg" width="32" height="32" alt="" aria-hidden="true" class="lp-logo" />
-            <span>Macrotrophy</span>
-          </a>
-          <nav aria-label="Main" class="lp-nav">
-            <a href="#brain" class="lp-nav-link">The Brain</a>
-            <a href="#features" class="lp-nav-link">Features</a>
-            <a href="#pricing" class="lp-nav-link">Pricing</a>
-            <a href="/science" class="lp-nav-link">The science</a>
-            <a href="/sign-in" class="lp-nav-link lp-nav-signin">Sign in</a>
-            <a href="/sign-up" class="lp-btn lp-btn-primary lp-btn-sm pressable chrome">Start free</a>
-          </nav>
+    <div id="landing">
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Macrotrophy home"><img src="/landing/mark.svg" alt="" width="30" height="30" loading="lazy" decoding="async">Macrotrophy</a>
+    <ul class="nav-links">
+      <li><a href="#app">The app</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#community">Community</a></li>
+      <li><a href="#membership">Membership</a></li>
+    </ul>
+    <a class="nav-signin" href="/sign-in">Sign in</a>
+    <a class="btn btn-gold" href="/sign-up"><span class="full">Get started free</span><span class="short">Get started</span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+<nav class="menu" id="menu" hidden aria-label="Menu">
+  <a href="#app">The app</a><a href="#how">How it works</a><a href="#community">Community</a><a href="#membership">Membership</a><a href="/sign-in">Sign in</a>
+  <a class="btn btn-gold" href="/sign-up">Get started free</a>
+</nav>
+
+<main>
+<!-- 01 Hero -->
+<section class="hero" aria-label="Macrotrophy">
+  <picture><source media="(max-width:700px)" srcset="/landing/v4/v/poster-mobile.webp" width="720" height="1280"><img class="poster" src="/landing/v4/v/poster-desktop.webp" alt="" width="1920" height="1080" fetchpriority="high" loading="lazy" decoding="async"></picture>
+  <script>(function(){if(!document.documentElement.hasAttribute("data-landing"))return;var i=document.querySelector("#landing .poster");if(i){i.loading="eager";i.decoding="sync"}})();</script>
+  <video id="heroVid" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <div class="wrap">
+    <h1 class="h-hero"><b>One app.</b> Everything fitness.</h1>
+  </div>
+  <a class="btn btn-gold hero-cta" href="/sign-up">Get started free</a>
+  <button class="circle hero-pause" id="heroPause" aria-label="Pause background video"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+</section>
+
+<!-- 02 Discover -->
+<section class="sec light" id="app" aria-labelledby="h2-discover">
+  <div class="wrap">
+    <div class="head">
+    <h2 class="h-xl rv" id="h2-discover"><b>Everything you need</b> to make progress.</h2>
+    <p class="lede rv">Macrotrophy connects your training, nutrition and performance with personalized intelligence, giving you a clearer understanding of your fitness journey.</p>
+    </div>
+  </div>
+  <div class="rail" id="rail1" tabindex="-1">
+<!-- LP_CARDS -->
+  </div>
+  <div class="wrap">
+    <div class="rail-ctrl"><button class="circle" data-rail="rail1" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="circle" data-rail="rail1" data-dir="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <p class="sample">People in photographs are illustrative. App screens show a sample account.</p>
+  </div>
+</section>
+
+<!-- 03 The Macrotrophy difference -->
+<section class="sec dark" id="how" aria-labelledby="h2-diff" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="head">
+    <h2 class="h-xl rv" id="h2-diff"><b>Your fitness.</b> Finally connected.</h2>
+    <p class="lede rv">Your workouts inform your insights. Your nutrition supports your goals. Your progress shapes what comes next.</p>
+    </div>
+    <div class="cv-static">
+      <div class="stage"><picture><source media="(max-width:700px)" srcset="/landing/v4/p/trio-900.webp"><img class="trio" src="/landing/v4/p/trio-1672.webp" alt="Three phones showing Macrotrophy: a workout being logged, the Home screen with today's workout, and the food day with calories and macros." width="1672" height="941" loading="lazy" decoding="async"></picture></div>
+      <p class="cv-cap2"><b>Five experiences.</b> One Macrotrophy.</p>
+    </div>
+  </div>
+  <div class="converge cv-anim" id="converge" style="height:210vh;margin-top:clamp(44px,4.5vw,72px)">
+    <div class="cv-sticky">
+      <div class="wrap" style="position:absolute;inset:0;padding-block:0">
+        <div class="stage" style="height:100%;margin-top:0;border-radius:clamp(28px,4vw,64px)" id="cvStage">
+          <div class="cv-labels" id="cvLabels" aria-hidden="true"><span>Train</span><span>Eat</span><span>Ask</span><span>Track</span><span>Belong</span></div>
+<!-- LP_CONVERGE -->
+          <p class="cv-cap" id="cvCap"><b>Five experiences.</b> One Macrotrophy.</p>
         </div>
-      </header>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="cols">
+      <article class="col rv">
+        <div class="col-img"><img src="/landing/v4/p/bench-1086.webp" srcset="/landing/v4/p/bench-640.webp 640w, /landing/v4/p/bench-1086.webp 1086w" sizes="(min-width:900px) 31vw, 100vw" alt="A phone on a gym bench showing the Macrotrophy Home screen, beside a shaker and a meal box." loading="lazy" width="1086" height="1448" style="object-position:50% 62%" decoding="async"></div>
+        <h3>Everything in one place.</h3>
+        <p>Your workouts, nutrition, progress and community, brought together without the need to switch between multiple fitness apps.</p>
+      </article>
+      <article class="col rv">
+        <div class="col-img"><img src="/landing/v4/p/kitchen-1086.webp" srcset="/landing/v4/p/kitchen-640.webp 640w, /landing/v4/p/kitchen-1086.webp 1086w" sizes="(min-width:900px) 31vw, 100vw" alt="A woman plating a home-cooked Indian meal in her kitchen." loading="lazy" width="1086" height="1448" decoding="async"></div>
+        <h3>Built for the way India lives.</h3>
+        <p>Track familiar Indian foods with practical serving sizes and nutrition tools designed around your everyday lifestyle.</p>
+      </article>
+      <article class="col rv">
+        <div class="col-img col-studio"><div class="phone"><div class="ph"><img src="/landing/v4/s/strength.webp" alt="Macrotrophy Progress, Strength: estimated one rep max and strength levels." loading="lazy" decoding="async"></div></div></div>
+        <h3>More than a tracker.</h3>
+        <p>Understand your performance through meaningful analytics and personalized guidance informed by your fitness journey.</p>
+      </article>
+    </div>
+  </div>
+</section>
 
-      <main>
-        <!-- Hero -->
-        <section class="lp-hero" aria-labelledby="landing-title">
-          <div class="lp-hero-bg" aria-hidden="true">
-            <div class="lp-grid-lines"></div>
-            <div class="lp-aura"></div>
-            <svg class="lp-orbits" viewBox="0 0 1200 900" fill="none" preserveAspectRatio="xMidYMid slice">
-              <circle cx="600" cy="640" r="300" />
-              <circle cx="600" cy="640" r="430" />
-              <circle cx="600" cy="640" r="570" />
-            </svg>
-          </div>
-          <div class="lp-wrap lp-hero-inner">
-            <a href="#brain" class="lp-pill lp-rise chrome" style="--lp-i: 0">
-              <span class="lp-pill-tag">New</span>
-              <span>Macrotrophy Brain: a plan that rewrites itself every week</span>
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </a>
-            <h1 id="landing-title" class="lp-display lp-rise" style="--lp-i: 1">Your gym and your thali, <span class="lp-gradient-text">read together.</span></h1>
-            <p class="lp-lead lp-hero-lead lp-rise" style="--lp-i: 2">
-              A workout tracker and an Indian food calorie counter in one app. It logs every set
-              and every meal, then plans your next week from both.
-            </p>
-            <div class="lp-cta-row lp-rise" style="--lp-i: 3">
-              <a href="/sign-up" class="lp-btn lp-btn-primary lp-btn-lg pressable chrome">Start 14 days of Pro free</a>
-              <a href="/welcome" class="lp-btn lp-btn-ghost lp-btn-lg pressable chrome">
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7 4.5v11l9-5.5z" fill="currentColor" /></svg>
-                Take the tour
-              </a>
-            </div>
-            <ul class="lp-trust lp-rise" style="--lp-i: 4">
-              <li>
-                <span class="lp-stars" aria-hidden="true">★★★★★</span>
-                <span><span class="lp-strong" data-rating>4.9</span> from member reviews</span>
-              </li>
-              <li>No card needed</li>
-              <li><span>Pro from ₹<span data-price-from>149</span> a month</span></li>
-            </ul>
+<!-- 04 A deeper look -->
+<section class="sec dark" aria-labelledby="h2-deep">
+  <div class="wrap">
+    <h2 class="h-xl rv" id="h2-deep"><b>Know more.</b> Train better.</h2>
+    <div class="deep">
+      <ol class="topics" id="topics">
+<!-- LP_TOPICS -->
+      </ol>
+      <div class="deep-vis" aria-live="polite">
+        <div class="phone"><div class="ph"><img id="deepScreen" src="/landing/v4/s/strength.webp" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="float" id="deepFloat"><img id="deepCard" src="/landing/v4/c/e1rm-chart.webp" alt="" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+    <p class="sample">Every number is calculated from logged sets with published methods. <a href="/science" style="color:inherit">How every number is calculated</a>.</p>
+  </div>
+</section>
 
-            <div class="lp-stage lp-rise-stage" data-lp-stage>
-              <div class="lp-phone lp-phone-side lp-phone-left">
-                <div class="lp-screen">
-                  <div class="lp-status" aria-hidden="true"><span class="lp-status-time">9:41</span><span class="lp-status-island"></span><svg class="lp-status-icons" viewBox="0 0 66 12"><path d="M1 8.5h2.2v3H1zM5 6.5h2.2v5H5zM9 4.2h2.2v7.3H9zM13 1.8h2.2v9.7H13z" fill="currentColor"/><path d="M27.5 3.2a8.6 8.6 0 0 1 6 2.4l1.1-1.1a10.2 10.2 0 0 0-14.2 0l1.1 1.1a8.6 8.6 0 0 1 6-2.4Zm0 3.1a5.4 5.4 0 0 1 3.8 1.5l1.1-1.1a7 7 0 0 0-9.8 0l1.1 1.1a5.4 5.4 0 0 1 3.8-1.5Zm0 3.1a2.3 2.3 0 0 1 1.6.7l-1.6 1.6-1.6-1.6a2.3 2.3 0 0 1 1.6-.7Z" fill="currentColor"/><rect x="40.5" y="1.5" width="21" height="9.6" rx="2.8" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="42.2" y="3.2" width="15.6" height="6.2" rx="1.6" fill="currentColor"/><path d="M63 4.6v3.4a1.8 1.8 0 0 0 0-3.4Z" fill="currentColor" fill-opacity=".45"/></svg></div>
-                  <img src="/landing/screen-logger-390.webp" srcset="/landing/screen-logger-390.webp 390w, /landing/screen-logger-780.webp 780w, /landing/screen-logger-1170.webp 1170w" sizes="(min-width: 48rem) 262px, 40vw" width="390" height="794" alt="The workout logger: last time's weight and reps beside each set, two sets ticked and the rest timer counting down." />
-                </div>
-              </div>
-              <div class="lp-phone lp-phone-center">
-                <div class="lp-screen">
-                  <div class="lp-status" aria-hidden="true"><span class="lp-status-time">9:41</span><span class="lp-status-island"></span><svg class="lp-status-icons" viewBox="0 0 66 12"><path d="M1 8.5h2.2v3H1zM5 6.5h2.2v5H5zM9 4.2h2.2v7.3H9zM13 1.8h2.2v9.7H13z" fill="currentColor"/><path d="M27.5 3.2a8.6 8.6 0 0 1 6 2.4l1.1-1.1a10.2 10.2 0 0 0-14.2 0l1.1 1.1a8.6 8.6 0 0 1 6-2.4Zm0 3.1a5.4 5.4 0 0 1 3.8 1.5l1.1-1.1a7 7 0 0 0-9.8 0l1.1 1.1a5.4 5.4 0 0 1 3.8-1.5Zm0 3.1a2.3 2.3 0 0 1 1.6.7l-1.6 1.6-1.6-1.6a2.3 2.3 0 0 1 1.6-.7Z" fill="currentColor"/><rect x="40.5" y="1.5" width="21" height="9.6" rx="2.8" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="42.2" y="3.2" width="15.6" height="6.2" rx="1.6" fill="currentColor"/><path d="M63 4.6v3.4a1.8 1.8 0 0 0 0-3.4Z" fill="currentColor" fill-opacity=".45"/></svg></div>
-                  <img src="/landing/screen-home-390.webp" srcset="/landing/screen-home-390.webp 390w, /landing/screen-home-780.webp 780w, /landing/screen-home-1170.webp 1170w" sizes="(min-width: 48rem) 300px, 50vw" width="390" height="794" alt="The home screen: today's workout ready to start, and the week's sessions, sets and minutes in rings." fetchpriority="high" />
-                </div>
-              </div>
-              <div class="lp-phone lp-phone-side lp-phone-right">
-                <div class="lp-screen">
-                  <div class="lp-status" aria-hidden="true"><span class="lp-status-time">9:41</span><span class="lp-status-island"></span><svg class="lp-status-icons" viewBox="0 0 66 12"><path d="M1 8.5h2.2v3H1zM5 6.5h2.2v5H5zM9 4.2h2.2v7.3H9zM13 1.8h2.2v9.7H13z" fill="currentColor"/><path d="M27.5 3.2a8.6 8.6 0 0 1 6 2.4l1.1-1.1a10.2 10.2 0 0 0-14.2 0l1.1 1.1a8.6 8.6 0 0 1 6-2.4Zm0 3.1a5.4 5.4 0 0 1 3.8 1.5l1.1-1.1a7 7 0 0 0-9.8 0l1.1 1.1a5.4 5.4 0 0 1 3.8-1.5Zm0 3.1a2.3 2.3 0 0 1 1.6.7l-1.6 1.6-1.6-1.6a2.3 2.3 0 0 1 1.6-.7Z" fill="currentColor"/><rect x="40.5" y="1.5" width="21" height="9.6" rx="2.8" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="42.2" y="3.2" width="15.6" height="6.2" rx="1.6" fill="currentColor"/><path d="M63 4.6v3.4a1.8 1.8 0 0 0 0-3.4Z" fill="currentColor" fill-opacity=".45"/></svg></div>
-                  <img src="/landing/screen-food-390.webp" srcset="/landing/screen-food-390.webp 390w, /landing/screen-food-780.webp 780w, /landing/screen-food-1170.webp 1170w" sizes="(min-width: 48rem) 262px, 40vw" width="390" height="794" alt="The food screen: 1,649 kcal left today, protein, carbs, fat and fibre against targets, and what to eat next." />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+<!-- 05 Macrotrophy Brain -->
+<section class="sec dark" aria-labelledby="h2-brain" style="padding-top:clamp(40px,5vw,80px)">
+  <div class="wrap">
+    <div class="head">
+    <h2 class="h-xl rv" id="h2-brain"><b>Intelligence</b> built around you.</h2>
+    <p class="lede rv">Your fitness data has a story. Macrotrophy helps you understand it.</p>
+    </div>
+    <div class="lp-brain" id="brain">
+      <div class="b-grid-m">
+        <div class="b-in-wrap" data-i="0" style="left:0;top:0"><span class="tag">Training</span><img class="b-in" src="/landing/v4/c/consistency.webp" alt="Workouts per week over the last month." loading="lazy" decoding="async"></div>
+        <div class="b-in-wrap" data-i="1" style="right:0;top:0"><span class="tag">Nutrition</span><img class="b-in" src="/landing/v4/c/food-today.webp" alt="Today's calories and macros." loading="lazy" decoding="async"></div>
+        <div class="b-in-wrap" data-i="2" style="left:0;bottom:0"><span class="tag">Strength</span><img class="b-in" src="/landing/v4/c/e1rm-chart.webp" alt="Estimated one rep max over the month." loading="lazy" decoding="async"></div>
+        <div class="b-in-wrap" data-i="3" style="right:0;bottom:0"><span class="tag">Body weight</span><img class="b-in" src="/landing/v4/c/weight-latest.webp" alt="Body weight and its 7-day average." loading="lazy" decoding="async"></div>
+      </div>
+      <svg class="b-links" id="bLinks" aria-hidden="true"></svg>
+      <div class="b-ring" id="bRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="56" fill="none" stroke-width="1.6"/><circle class="arc" cx="60" cy="60" r="56" fill="none" stroke-width="2.2" stroke-linecap="round" pathLength="1" transform="rotate(-90 60 60)"/></svg><img src="/landing/mark.svg" alt="" loading="lazy" decoding="async"><span class="lbl">Macrotrophy Brain</span></div>
+      <div class="b-out" id="bOut"><div class="phone"><div class="ph"><img src="/landing/v4/s/brain.webp" alt="The Macrotrophy Brain screen: what it has learned from six weeks of logs." loading="lazy" decoding="async"></div></div></div>
+      <div class="b-insight-wrap" id="bInsight"><span class="tag">Next week, from your own logs</span><img src="/landing/v4/c/report-next.webp" alt="What to do differently next week: three changes, each from the week's logs." loading="lazy" decoding="async"></div>
+      <button class="circle b-replay" id="bReplay" aria-label="Play the animation again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    </div>
+    <p class="sample" style="margin-top:28px">Macrotrophy Brain is maths on your own logs: your training, food and weight trend. Nothing changes until you tap Apply.</p>
 
-        <!-- What you can log -->
-        <section class="lp-strip" aria-label="Foods and lifts you can log">
-          <div class="lp-marquee" style="--lp-speed: 48s">
-            <ul class="lp-marquee-track">
-              <li class="lp-chip">Dal makhani</li><li class="lp-chip lp-chip-lift">Bench press</li><li class="lp-chip">Roti</li><li class="lp-chip">Paneer tikka</li><li class="lp-chip lp-chip-lift">Deadlift</li><li class="lp-chip">Poha</li><li class="lp-chip">Masala dosa</li><li class="lp-chip lp-chip-lift">Squat</li><li class="lp-chip">Chole bhature</li><li class="lp-chip lp-chip-lift">Pull-up</li><li class="lp-chip">Idli sambar</li><li class="lp-chip">Whey protein</li><li class="lp-chip">Biryani</li><li class="lp-chip lp-chip-lift">Overhead press</li><li class="lp-chip">Rajma chawal</li>
-            </ul>
-            <ul class="lp-marquee-track" aria-hidden="true">
-              <li class="lp-chip">Dal makhani</li><li class="lp-chip lp-chip-lift">Bench press</li><li class="lp-chip">Roti</li><li class="lp-chip">Paneer tikka</li><li class="lp-chip lp-chip-lift">Deadlift</li><li class="lp-chip">Poha</li><li class="lp-chip">Masala dosa</li><li class="lp-chip lp-chip-lift">Squat</li><li class="lp-chip">Chole bhature</li><li class="lp-chip lp-chip-lift">Pull-up</li><li class="lp-chip">Idli sambar</li><li class="lp-chip">Whey protein</li><li class="lp-chip">Biryani</li><li class="lp-chip lp-chip-lift">Overhead press</li><li class="lp-chip">Rajma chawal</li>
-            </ul>
-          </div>
-        </section>
+    <div class="ai" id="ai">
+      <div>
+        <h3 class="rv"><b>Not just answers.</b> Answers informed by you.</h3>
+        <p class="rv">Ask Macrotrophy AI about your training or food in English, Hinglish or Hindi. It answers from the numbers you have logged, and never makes up numbers of its own.</p>
+        <p class="fine rv">A real answer to "Am I training biceps enough?". Macrotrophy AI explains and suggests; it does not replace a doctor, dietitian or coach.</p>
+      </div>
+      <div class="phone"><div class="ph"><img src="/landing/v4/s/ai.webp" alt="Macrotrophy AI answering 'Am I training biceps enough?' with the person's own sets, dates and loads." loading="lazy" decoding="async"></div></div>
+    </div>
+  </div>
+</section>
 
-        <!-- The Brain: the flagship -->
-        <section id="brain" class="lp-section lp-anchor lp-brain-section" aria-labelledby="landing-brain">
-          <div class="lp-brain-bg" aria-hidden="true"></div>
-          <div class="lp-wrap">
-            <div class="lp-head lp-reveal">
-              <p class="lp-eyebrow">Macrotrophy Brain · Pro</p>
-              <h2 id="landing-brain" class="lp-h2 lp-h2-xl">Meet the coach that <span class="lp-gradient-text">rewrites your week.</span></h2>
-              <p class="lp-lead lp-sub">Every week the Brain reads your weight trend, what you ate and how your lifts moved, then writes next week: calories, protein, sets for each muscle, and a lighter week when you need one. You say yes, or keep your plan.</p>
-              <a href="/science#adaptive-plan" class="lp-link">How the Brain decides
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </a>
-            </div>
+<!-- 06 Explore more -->
+<section class="sec grey" aria-labelledby="h2-more">
+  <div class="wrap">
+    <div class="head">
+    <h2 class="h-xl rv" id="h2-more"><b>More ways</b> to move forward.</h2>
+    <p class="lede rv">Discover the details that make Macrotrophy different.</p>
+    </div>
+  </div>
+  <div class="rail" id="rail2" tabindex="-1">
+<!-- LP_MORE -->
+  </div>
+  <div class="wrap">
+    <div class="rail-ctrl"><button class="circle" data-rail="rail2" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="circle" data-rail="rail2" data-dir="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+</section>
 
-            <div class="lp-flow lp-reveal" role="img" aria-label="An example week. The Brain reads four things: weight rising 0.6 kg a week against a goal of 0.25, no new bench press best in 3 weeks, five hard leg weeks in a row, and exams from the 24th. It proposes calories from 2,700 to 2,550, chest from 10 to 12 sets, a lighter leg week and 3 short sessions in exam week.">
-              <svg class="lp-flow-lines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M300 40 C 360 40, 350 200, 400 200" />
-                <path d="M300 147 C 350 147, 360 200, 400 200" />
-                <path d="M300 253 C 350 253, 360 200, 400 200" />
-                <path d="M300 360 C 360 360, 350 200, 400 200" />
-                <path class="lp-flow-out" d="M400 200 L 618 200" />
-              </svg>
-              <ul class="lp-flow-in" aria-hidden="true">
-                <li style="--lp-r: 0"><span class="lp-flow-k">Weight trend</span><span class="lp-flow-v">+0.6 kg a week</span><span class="lp-flow-s">Your goal is +0.25</span></li>
-                <li style="--lp-r: 1"><span class="lp-flow-k">Bench press</span><span class="lp-flow-v">No new best</span><span class="lp-flow-s">3 weeks running</span></li>
-                <li style="--lp-r: 2"><span class="lp-flow-k">Legs</span><span class="lp-flow-v">5 hard weeks</span><span class="lp-flow-s">In a row</span></li>
-                <li style="--lp-r: 3"><span class="lp-flow-k">Coming up</span><span class="lp-flow-v">Exams</span><span class="lp-flow-s">From the 24th</span></li>
-              </ul>
-              <div class="lp-core" aria-hidden="true">
-                <span class="lp-core-ring lp-core-ring-1"></span>
-                <span class="lp-core-ring lp-core-ring-2"></span>
-                <span class="lp-core-orb">
-                  <img src="/landing/mark.svg" width="44" height="44" alt="" aria-hidden="true" />
-                </span>
-                <span class="lp-core-label">Learn · Decide · Explain</span>
-              </div>
-              <div class="lp-brain">
-                <div class="lp-brain-glow" aria-hidden="true"></div>
-              <div class="lp-brain-card" aria-hidden="true">
-                <div class="lp-brain-top">
-                  <span class="lp-brain-badge">Next week</span>
-                  <span class="lp-brain-date">An example week</span>
-                </div>
-                <p class="lp-brain-title">4 changes, each with a reason</p>
-                <ul class="lp-brain-rows">
-                  <li style="--lp-r: 0">
-                    <span class="lp-brain-k">Calories</span>
-                    <span class="lp-brain-change"><span class="lp-was">2,700</span><b>2,550</b></span>
-                    <span class="lp-brain-why">Weight rose faster than your goal rate for 2 weeks.</span>
-                  </li>
-                  <li style="--lp-r: 1">
-                    <span class="lp-brain-k">Chest</span>
-                    <span class="lp-brain-change"><span class="lp-was">10 sets</span><b>12 sets</b></span>
-                    <span class="lp-brain-why">Bench press stalled, and you recover well from 10.</span>
-                  </li>
-                  <li style="--lp-r: 2">
-                    <span class="lp-brain-k">Legs</span>
-                    <span class="lp-brain-change"><b>Lighter week</b></span>
-                    <span class="lp-brain-why">Five hard weeks in a row. Back to full the week after.</span>
-                  </li>
-                  <li style="--lp-r: 3">
-                    <span class="lp-brain-k">Exam week</span>
-                    <span class="lp-brain-change"><b>3 short sessions</b></span>
-                    <span class="lp-brain-why">You said exams start on the 24th.</span>
-                  </li>
-                </ul>
-                <div class="lp-brain-actions">
-                  <span class="lp-brain-apply">Apply</span>
-                  <span class="lp-brain-keep">Keep my plan</span>
-                </div>
-              </div>
-              </div>
-            </div>
-
-            <ol class="lp-brain-steps lp-reveal" aria-label="How the Brain works">
-              <li><span>1</span><p><strong>Learn.</strong> Your real maintenance from your food and weight, and what your lifts answer to.</p></li>
-              <li><span>2</span><p><strong>Decide.</strong> Next week's changes, always inside safe limits.</p></li>
-              <li><span>3</span><p><strong>Explain.</strong> A reason and the research for every change, and nothing moves without your yes.</p></li>
-            </ol>
-            <ul class="lp-brain-grid" aria-label="What the Brain does" tabindex="0">
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 0" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 19 3 L 5 3"></path><path d="M 21 13 L 21 5"></path><path d="M 21 5 A2 2 0 0 0 19 3"></path><path d="M 3 19 A2 2 0 0 0 5 21"></path><path d="M 3 5 L 3 19"></path><path d="M 5 3 A2 2 0 0 0 3 5"></path><path d="m16 19 2 2 4-4"></path><path d="M16 2v3"></path><path d="M3 9h18"></path><path d="M5 21 L12.5 21"></path><path d="M8 2v3"></path></svg></span>
-                <h3>Next week, every week <span class="lp-pro">Pro</span></h3>
-                <p>Calories, protein, sets for each muscle, a lighter week, a stalled lift swapped. Apply or keep your plan.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 1" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg></span>
-                <h3>Try a different plan <span class="lp-pro">Pro</span></h3>
-                <p>Slide to a faster cut or more sets and see what it would mean before you choose.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 2" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg></span>
-                <h3>Coming up <span class="lp-pro">Pro</span></h3>
-                <p>Exams, travel, a wedding or a fast. Tell it once and the week bends around it.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 3" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10.01h.01"></path><path d="M10 14.01h.01"></path><path d="M14 10.01h.01"></path><path d="M14 14.01h.01"></path><path d="M18 6v12"></path><path d="M6 6v12"></path><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></span>
-                <h3>Something hurts <span class="lp-pro">Pro</span></h3>
-                <p>Say where in the logger. The plan works around that joint, and tells you to see a professional when it should.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 0" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg></span>
-                <h3>The Now card</h3>
-                <p>One thing on Home that fits the hour: weigh in, train, close your protein or log a meal.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 1" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>
-                <h3>Eat next <span class="lp-pro">Pro</span></h3>
-                <p>Up to three foods that fit what is left of your day, each added in one tap.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 2" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg></span>
-                <h3>Voice sets</h3>
-                <p>Say the weight and reps between sets. It logs them while you rest.</p>
-              </li>
-              <li class="lp-brain-item lp-reveal" style="--lp-i: 3" data-lp-spot>
-                <span class="lp-brain-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M9 13a4.5 4.5 0 0 0 3-4"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M12 13h4"></path><path d="M12 18h6a2 2 0 0 1 2 2v1"></path><path d="M12 8h8"></path><path d="M16 8V5a2 2 0 0 1 2-2"></path><circle cx="16" cy="13" r=".5"></circle><circle cx="18" cy="3" r=".5"></circle><circle cx="20" cy="21" r=".5"></circle><circle cx="20" cy="8" r=".5"></circle></svg></span>
-                <h3>It remembers you <span class="lp-pro">Pro</span></h3>
-                <p>Tell Macrotrophy AI about a knee or a mess menu once. You can see and edit what it keeps.</p>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- The problem, and the numbers -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-why">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">Why Macrotrophy</p>
-            <h2 id="landing-why" class="lp-h2">Three apps, and you are still guessing.</h2>
-            <p class="lp-lead lp-sub">A workout app that knows nothing about your food. A calorie app that cannot find your mother's dal. A spreadsheet to connect the two. Macrotrophy does all three jobs, and shows its working.</p>
-          </div>
-          <dl class="lp-stats lp-reveal">
-            <div class="lp-stat">
-              <dt>Exercises, each with the muscles it works</dt>
-              <dd><span data-count="exercises" data-lp-count>229</span></dd>
-            </div>
-            <div class="lp-stat">
-              <dt>Foods, from home dal to chain burgers</dt>
-              <dd><span data-count="foods" data-lp-count>10,000+</span></dd>
-            </div>
-            <div class="lp-stat">
-              <dt>Routine templates, or one built for you</dt>
-              <dd><span data-count="templates" data-lp-count>16</span></dd>
-            </div>
-            <div class="lp-stat">
-              <dt>Average rating in our member survey</dt>
-              <dd><span data-rating>4.9</span><small>/5</small></dd>
-            </div>
-          </dl>
-        </section>
-
-        <!-- The thali counter -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-thali">
-          <div class="lp-thali lp-card lp-reveal" data-lp-thali>
-            <div class="lp-thali-copy">
-              <p class="lp-eyebrow">Try it here</p>
-              <h2 id="landing-thali" class="lp-h2">Count a thali in five taps.</h2>
-              <p class="lp-lead lp-sub">No grams, no scales. Tap what is on your plate, the way you would say it at home. These are the app's own numbers, worked out from each dish's ingredients.</p>
-              <ul class="lp-thali-items" aria-label="Add food to the plate">
-                <!-- THALI_HERE -->
-              </ul>
-              <p class="lp-note">Medium katori, home-style oil. In the app you can change the katori size and the oil.</p>
-            </div>
-            <div class="lp-thali-plate">
-              <div class="lp-thali-dial">
-                <svg class="lp-thali-ring" viewBox="0 0 240 240" aria-hidden="true">
-                  <circle cx="120" cy="120" r="104" class="lp-ring-track" />
-                  <circle cx="120" cy="120" r="104" class="lp-ring-fill" data-lp-ring pathLength="100" stroke-dasharray="100" stroke-dashoffset="68" />
-                  <circle cx="120" cy="120" r="84" class="lp-ring-track lp-ring-track-2" />
-                  <circle cx="120" cy="120" r="84" class="lp-ring-fill lp-ring-fill-2" data-lp-ring-protein pathLength="100" stroke-dasharray="100" stroke-dashoffset="74" />
-                </svg>
-                <div class="lp-thali-total" aria-live="polite">
-                  <p class="lp-thali-kcal"><span data-lp-kcal>581</span><small>kcal</small></p>
-                  <p class="lp-thali-protein"><span data-lp-protein>23</span> g protein</p>
-                  <p class="lp-thali-line" data-lp-line>2 rotis, 1 katori dal tadka, 1 katori rice, 1 katori curd</p>
-                </div>
-              </div>
-              <p class="lp-thali-legend"><span>Calories</span><span>Protein</span></p>
-              <p class="lp-thali-of">Rings show a 1,800 kcal, 90 g protein day.</p>
-              <a href="/sign-up" class="lp-btn lp-btn-primary pressable chrome">Log your real plate</a>
-            </div>
-          </div>
-        </section>
-
-
-        <!-- Weekly report -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-report">
-          <div class="lp-split lp-split-flip">
-            <div class="lp-split-copy lp-reveal">
-              <p class="lp-eyebrow">Weekly intelligence report · Pro</p>
-              <h2 id="landing-report" class="lp-h2">A report written about you, every week.</h2>
-              <p class="lp-lead lp-sub">Training and food on the same page, for once. What changed, what it means, and three things to do next week, each with a check you can pass.</p>
-              <ul class="lp-ticks">
-                <li><strong>Patterns from your own weeks.</strong> "Your carbs are low on the days you lift."</li>
-                <li><strong>In English or Hinglish.</strong> Read the quick summary, or the full report.</li>
-                <li><strong>Yours to keep.</strong> Download it as a PDF, dark or print friendly.</li>
-              </ul>
-            </div>
-            <div class="lp-pages lp-reveal" style="--lp-i: 1">
-              <img class="lp-page lp-page-3" src="/landing/report-page-5-400.webp" srcset="/landing/report-page-5-400.webp 400w, /landing/report-page-5-800.webp 800w" sizes="(min-width: 60rem) 300px, 62vw" width="400" height="566" alt="A page of the weekly report: hard sets for each muscle this week against the four-week average." loading="lazy" decoding="async" />
-              <img class="lp-page lp-page-2" src="/landing/report-page-3-400.webp" srcset="/landing/report-page-3-400.webp 400w, /landing/report-page-3-800.webp 800w" sizes="(min-width: 60rem) 300px, 62vw" width="400" height="566" alt="A page of the weekly report: calories eaten and training, day by day, with patterns found in the week." loading="lazy" decoding="async" />
-              <img class="lp-page lp-page-1" src="/landing/report-page-1-400.webp" srcset="/landing/report-page-1-400.webp 400w, /landing/report-page-1-800.webp 800w" sizes="(min-width: 60rem) 300px, 62vw" width="400" height="566" alt="The first page of a weekly report: the week in one sentence, the win of the week and what to do differently next week." loading="lazy" decoding="async" />
-            </div>
-          </div>
-        </section>
-
-        <!-- Features -->
-        <section id="features" class="lp-wrap lp-section lp-anchor" aria-labelledby="landing-features">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">Everything in one place</p>
-            <h2 id="landing-features" class="lp-h2">Built for the way you train and eat.</h2>
-          </div>
-
-          <div class="lp-bento">
-            <article class="lp-card lp-tile lp-tile-wide lp-tile-shot-right lp-reveal" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Workout logging</p>
-                <h3 class="lp-h3">Know what to beat, every set.</h3>
-                <p class="lp-body">Last time's weight and reps sit beside every set. Tick it and the rest timer starts. Say the set out loud and it is logged. Records are spotted the moment you lift them.</p>
-                <ul class="lp-tags"><li>Rest timer</li><li>Voice sets</li><li>Plate maths</li><li>Supersets</li><li>Left and right reps</li></ul>
-              </div>
-              <div class="lp-tile-shot">
-                <img class="lp-ui" src="/landing/tile-logger-358.webp" srcset="/landing/tile-logger-358.webp 358w, /landing/tile-logger-716.webp 716w" sizes="358px" width="358" height="431" alt="A Romanian deadlift in the logger: last time's 72.5 kg for 9 and 8 beside each set, two sets ticked." loading="lazy" decoding="async" />
-              </div>
-            </article>
-
-            <article class="lp-card lp-card-lime lp-tile lp-reveal" style="--lp-i: 1" data-lp-spot>
-              <p class="lp-eyebrow">Macrotrophy AI · Pro</p>
-              <h3 class="lp-h3">A coach that speaks Hinglish.</h3>
-              <div class="lp-chat" role="group" aria-label="An example chat">
-                <p class="lp-chat-me">Mera bench press kyun ruk gaya?</p>
-                <p class="lp-chat-ai">Your bench has not moved in 3 weeks. Chest is at 10 hard sets and protein averaged 0.9 g per kg. Add 2 sets and one more protein meal.</p>
-              </div>
-              <p class="lp-note">An example. It answers from your own logs, and never makes up a number.</p>
-            </article>
-
-            <article class="lp-card lp-tile lp-tile-shot-bottom lp-reveal" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Indian food</p>
-                <h3 class="lp-h3">Counted the way you eat.</h3>
-                <p class="lp-body">By the katori, the plate or the roti, with light or rich oil. Dishes from every state, pack labels and chain menus.</p>
-              </div>
-              <div class="lp-tile-shot">
-                <img class="lp-ui lp-ui-fade" src="/landing/tile-meals-358.webp" srcset="/landing/tile-meals-358.webp 358w, /landing/tile-meals-716.webp 716w" sizes="358px" width="358" height="390" alt="Today's breakfast and lunch: poha, chai, chaas, roti and chole, logged by the katori, cup, glass and roti." loading="lazy" decoding="async" />
-              </div>
-            </article>
-
-            <article class="lp-card lp-tile lp-reveal" style="--lp-i: 1" data-lp-spot>
-              <p class="lp-eyebrow">AI food logging · Pro</p>
-              <h3 class="lp-h3">Snap it. Say it. Scan it.</h3>
-              <p class="lp-body">A photo of your plate, a sentence in Hinglish, a nutrition label or a restaurant menu. The AI fills the plate and you correct anything before it is logged.</p>
-              <div class="lp-snap" role="img" aria-label="An example: typing 2 roti, ek katori rajma aur chai logs 2 rotis, a katori of rajma and a cup of chai, 397 kcal and 16 g protein.">
-                <p class="lp-snap-in" aria-hidden="true">"2 roti, ek katori rajma aur chai"</p>
-                <div class="lp-snap-card" aria-hidden="true">
-                  <p class="lp-snap-head"><span>Macrotrophy AI</span><span>3 items</span></p>
-                  <ul>
-                    <li><span>Roti<small>2 rotis</small></span><span>204 kcal</span></li>
-                    <li><span>Rajma<small>1 katori</small></span><span>139 kcal</span></li>
-                    <li><span>Chai with sugar<small>1 cup</small></span><span>54 kcal</span></li>
-                  </ul>
-                  <p class="lp-snap-out"><b>397 kcal</b> · 16 g protein</p>
-                  <span class="lp-snap-log">Log to lunch</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="lp-card lp-tile lp-tile-shot-bottom lp-reveal" style="--lp-i: 2" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Meal plan · Pro</p>
-                <h3 class="lp-h3">A week of meals, and the grocery list.</h3>
-                <p class="lp-body">Built for home, hostel, mess or PG food, your diet and your budget, at your targets.</p>
-              </div>
-              <div class="lp-tile-shot">
-                <img class="lp-ui lp-ui-fade" src="/landing/tile-plan-358.webp" srcset="/landing/tile-plan-358.webp 358w, /landing/tile-plan-716.webp 716w" sizes="358px" width="358" height="350" alt="A planned breakfast and lunch with calories and protein, each loggable in one tap." loading="lazy" decoding="async" />
-              </div>
-            </article>
-
-            <article class="lp-card lp-tile lp-tile-wide lp-tile-shot-right lp-reveal" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Progress</p>
-                <h3 class="lp-h3">Charts you can trust, and a reason when a lift stalls.</h3>
-                <p class="lp-body">Estimated 1RM, volume, hard sets per muscle and consistency, all from the sets you log. When a lift stops moving, the app names the most likely cause: rest, effort, volume or food.</p>
-                <ul class="lp-tags"><li>Stall detection</li><li>Strength levels</li><li>Rest analysis</li><li>Muscle map</li></ul>
-              </div>
-              <div class="lp-tile-shot">
-                <img class="lp-ui" src="/landing/tile-consistency-358.webp" srcset="/landing/tile-consistency-358.webp 358w, /landing/tile-consistency-716.webp 716w" sizes="358px" width="358" height="294" alt="Workouts per week over five weeks, rising to 4 this week." loading="lazy" decoding="async" />
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- Compete and share -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-compete">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">Compete and share</p>
-            <h2 id="landing-compete" class="lp-h2">Effort beats ego on this leaderboard.</h2>
-            <p class="lp-lead lp-sub">Points come from showing up, hard sets, records, protein days and getting stronger than you were. A beginner who trains hard can beat a strong lifter who skips.</p>
-          </div>
-          <div class="lp-bento lp-bento-3">
-            <article class="lp-card lp-tile lp-reveal" data-lp-spot>
-              <p class="lp-eyebrow">Groups and global</p>
-              <h3 class="lp-h3">Your gym, ranked weekly.</h3>
-              <ol class="lp-board" aria-label="An example group leaderboard">
-                <li class="lp-board-me"><span class="lp-board-n">1</span><span class="lp-board-name">You <svg viewBox="0 0 20 20" width="14" height="14" role="img" aria-label="Pro member"><path d="M3 15h14l1-8-4.5 3L10 4 6.5 10 2 7z" fill="currentColor" /></svg></span><span class="lp-board-p">96 pts</span></li>
-                <li><span class="lp-board-n">2</span><span class="lp-board-name">Gym buddy</span><span class="lp-board-p">88 pts</span></li>
-                <li><span class="lp-board-n">3</span><span class="lp-board-name">Roommate</span><span class="lp-board-p">71 pts</span></li>
-              </ol>
-              <p class="lp-note">An example group. Share a 6-character code and your friends are in. Tap anyone on the board to see the routine they train, and copy it with Pro.</p>
-            </article>
-
-            <article class="lp-card lp-tile lp-tile-stories lp-reveal" style="--lp-i: 1" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Story cards</p>
-                <h3 class="lp-h3">Made for your story.</h3>
-                <p class="lp-body">Your photo, your numbers, seven designs. Sized for Instagram.</p>
-              </div>
-              <div class="lp-stories">
-                <img class="lp-story lp-story-a" src="/landing/story-led-360.webp" srcset="/landing/story-led-360.webp 360w, /landing/story-led-720.webp 720w" sizes="200px" width="360" height="639" alt="A story card in the LED scoreboard design over a gym photo: push day, 12,480 kg lifted, 62 minutes, 21 sets, 2 records." loading="lazy" decoding="async" />
-                <img class="lp-story lp-story-b" src="/landing/story-clean-360.webp" srcset="/landing/story-clean-360.webp 360w, /landing/story-clean-720.webp 720w" sizes="200px" width="360" height="639" alt="A story card in the clean design over a gym photo: push day, 12,480 kg lifted, average rest 1:48 and a 12 week streak." loading="lazy" decoding="async" />
-              </div>
-            </article>
-
-            <article class="lp-card lp-tile lp-tile-shot-bottom lp-reveal" style="--lp-i: 2" data-lp-spot>
-              <div class="lp-tile-copy">
-                <p class="lp-eyebrow">Medals and badges</p>
-                <h3 class="lp-h3">Every record, earned.</h3>
-                <p class="lp-body">Gold medals on record sets, live as you lift, and badges with real progress toward the next.</p>
-              </div>
-              <div class="lp-tile-shot">
-                <img class="lp-ui lp-ui-fade" src="/landing/tile-badges-358.webp" srcset="/landing/tile-badges-358.webp 358w, /landing/tile-badges-716.webp 716w" sizes="358px" width="358" height="401" alt="Badges: 13 of 37 collected, a two plate squat 12.5 kg away and eight weeks in a row 2 weeks away." loading="lazy" decoding="async" />
-              </div>
-            </article>
-          </div>
-
-          <ul class="lp-minis lp-reveal">
-            <li><h3>Bring your Hevy or Strong history</h3><p>Import the export file. Workouts, records and your routine come with you.</p></li>
-            <li><h3>Works offline, installs in a tap</h3><p>Add it to your home screen. No app store, no waiting, and it opens without signal.</p></li>
-            <li><h3>1:1 coaching on WhatsApp</h3><p>A real coach plans and checks your training and diet, inside the same app.</p></li>
-            <li><h3>Your data stays yours</h3><p>No ads, nothing sold. Export as CSV or delete your account whenever you like.</p></li>
+<!-- 07 Community -->
+<section class="dark" id="community" aria-labelledby="h2-comm">
+  <div class="banner">
+    <img src="/landing/v4/p/walkin-1914.webp" srcset="/landing/v4/p/walkin-960.webp 960w, /landing/v4/p/walkin-1914.webp 1914w" sizes="100vw" alt="Four friends with gym bags walking into a sunlit gym." loading="lazy" width="1914" height="822" decoding="async">
+    <div class="wrap">
+      <h2 class="h-xl" id="h2-comm"><b>Progress</b> is better together.</h2>
+      <p class="lede">Find your people. Learn from their experiences. Share yours.</p>
+    </div>
+  </div>
+  <div class="wrap sec" style="padding-top:0">
+    <div class="duo">
+      <div class="split">
+        <div>
+          <h3 class="rv"><b>Find your people.</b> Learn from the best.</h3>
+          <p class="rv">The Community is where lifters ask, answer and share. Fitness creators train and log on Macrotrophy too, so the person replying to your question often lifts with the same app you do.</p>
+          <ul class="cpoints">
+            <li><span class="n">01</span><div><b>Learn from creators who log here</b><span>Ask how they train, eat and recover, and hear it from people who have done it. <a href="#creators">Meet some of them</a>.</span></div></li>
+            <li><span class="n">02</span><div><b>Ask anything, share your journey</b><span>Post a question or your progress with photos. Mark the reply that helped as the best answer, so the next person finds it first.</span></div></li>
+            <li><span class="n">03</span><div><b>Anonymous when you want it</b><span>Ask the awkward questions without your name on them, post by post and reply by reply.</span></div></li>
+            <li><span class="n">04</span><div><b>Kept respectful</b><span>Report anything that does not belong; reported posts are held for review.</span></div></li>
           </ul>
-        </section>
-
-        <!-- Science -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-science">
-          <div class="lp-card lp-science lp-reveal">
-            <div class="lp-aura lp-aura-soft" aria-hidden="true"></div>
-            <p class="lp-eyebrow">Backed by research</p>
-            <h2 id="landing-science" class="lp-h2">If we cannot show the source, we do not show the number.</h2>
-            <p class="lp-formula" role="img" aria-label="Estimated one rep max equals weight times, 1 plus reps over 30">e1RM = W × (1 + r ⁄ 30)</p>
-            <p class="lp-lead lp-sub">Estimated one rep max uses the Epley formula. Hard sets are counted by reps in reserve. Your weight trend is a 7-day average. Every method, and the papers behind it, are on one page that anyone can read.</p>
-            <ul class="lp-sources" aria-label="Where the numbers come from">
-              <li>USDA FoodData Central</li><li>Indian Food Composition Tables 2017</li><li>Institute of Medicine macro ranges</li><li>Peer-reviewed training research</li>
-            </ul>
-            <a href="/science" class="lp-btn lp-btn-ghost pressable chrome">Read the science</a>
-          </div>
-        </section>
-
-        <!-- Reviews -->
-        <section class="lp-section lp-section-flush" aria-labelledby="landing-reviews">
-          <div class="lp-wrap lp-head lp-reveal">
-            <p class="lp-eyebrow">Loved by lifters</p>
-            <h2 id="landing-reviews" class="lp-h2">What members say.</h2>
-            <p class="lp-body lp-sub"><span class="lp-strong" data-rating>4.9</span> out of 5 from <span data-count="ratings">12</span> member reviews in our November survey</p>
-          </div>
-          <div class="lp-wrap lp-reviews">
-            <!-- REVIEWS_HERE -->
-          </div>
-        </section>
-
-        <!-- One app instead of three -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-compare">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">One app instead of three</p>
-            <h2 id="landing-compare" class="lp-h2">What you stop juggling.</h2>
-          </div>
-          <div class="lp-card lp-compare lp-reveal" role="region" aria-label="Comparison table" tabindex="0">
-            <table>
-              <caption class="sr-only">What a workout app, a calorie app and Macrotrophy each do</caption>
-              <thead>
-                <tr><th scope="col"><span class="sr-only">What you need</span></th><th scope="col">A workout app</th><th scope="col">A calorie app</th><th scope="col" class="lp-compare-us">Macrotrophy</th></tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Log sets, records and rest</th><td data-v="yes">Yes</td><td data-v="no">No</td><td data-v="yes" class="lp-compare-us">Yes</td></tr>
-                <tr><th scope="row">Count Indian meals by the katori</th><td data-v="no">No</td><td data-v="some">Some</td><td data-v="yes" class="lp-compare-us">Yes</td></tr>
-                <tr><th scope="row">Read training and food together</th><td data-v="no">No</td><td data-v="no">No</td><td data-v="yes" class="lp-compare-us">Yes</td></tr>
-                <tr><th scope="row">Plan next week from both</th><td data-v="no">No</td><td data-v="no">No</td><td data-v="yes" class="lp-compare-us">Yes</td></tr>
-                <tr><th scope="row">One weekly report on all of it</th><td data-v="no">No</td><td data-v="no">No</td><td data-v="yes" class="lp-compare-us">Yes</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Pricing -->
-        <section id="pricing" class="lp-wrap lp-section lp-anchor" aria-labelledby="landing-plans">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">Pricing</p>
-            <h2 id="landing-plans" class="lp-h2">Start with everything. Decide in a week.</h2>
-            <p class="lp-lead lp-sub">Every new account gets all of Pro for 14 days, with no card and nothing charged. After that, keep Pro or stay on Free. What you logged is yours either way.</p>
-          </div>
-
-          <ol class="lp-steps lp-reveal" aria-label="How the trial works">
-            <li><span>Today</span><p>Create an account. Every Pro feature is on.</p></li>
-            <li><span>Day 7</span><p>Choose a plan to keep Pro, or do nothing.</p></li>
-            <li><span>After</span><p>Free stays free, with your whole history.</p></li>
-          </ol>
-
-          <div class="lp-plans">
-            <div class="lp-card lp-plan lp-reveal">
-              <h3 class="lp-plan-name">Free</h3>
-              <p class="lp-plan-price">₹0</p>
-              <p class="lp-plan-per">Forever</p>
-              <ul class="lp-plan-list" data-plan="free">
-                <li>Unlimited workout logging with last time beside every set</li>
-                <li>Your full workout history and every personal record</li>
-                <li>2 routines, from any template or built your own</li>
-                <li>Indian food logging with calories, by the katori, plate or roti</li>
-                <li>A group, a duel a week and the global leaderboard</li>
-                <li>Body weight, goals and progress photos</li>
-                <li>Progress for the last 7 days</li>
-                <li>Backup and sync across your devices</li>
-              </ul>
-              <a href="/sign-up" class="lp-btn lp-btn-ghost lp-btn-block pressable chrome">Start free</a>
-            </div>
-
-            <div class="lp-card lp-card-lime lp-plan lp-plan-pro lp-reveal" style="--lp-i: 1">
-              <div class="lp-plan-top">
-                <h3 class="lp-plan-name lp-plan-name-pro">Pro</h3>
-                <span class="lp-plan-flag">14 days free first</span>
-              </div>
-              <ul class="lp-prices" data-prices>
-                <li class="lp-price" data-plan-price="monthly">
-                  <p class="lp-price-name">Monthly</p>
-                  <p class="lp-price-amount"><span class="lp-price-n">₹149</span></p>
-                  <p class="lp-price-per">a month</p>
-                </li>
-                <li class="lp-price" data-plan-price="quarterly">
-                  <p class="lp-price-name">3 months</p>
-                  <p class="lp-price-amount"><span class="lp-price-n">₹399</span></p>
-                  <p class="lp-price-per">every 3 months</p>
-                  <p class="lp-price-save">Save ₹<span data-save="quarterly">48</span></p>
-                </li>
-                <li class="lp-price lp-price-best" data-plan-price="yearly">
-                  <p class="lp-price-name">Yearly <span class="lp-price-badge">Best value</span></p>
-                  <p class="lp-price-amount"><span class="lp-price-n">₹1,499</span></p>
-                  <p class="lp-price-per">a year</p>
-                  <p class="lp-price-save">Save ₹<span data-save="yearly">289</span></p>
-                </li>
-              </ul>
-              <p class="lp-note">Savings are against paying monthly for the same time. Autopay or one payment, your choice.</p>
-              <p class="lp-plan-plus">Everything in Free, plus</p>
-              <ul class="lp-plan-list lp-plan-list-pro" data-plan="pro">
-                <li>A plan that adapts every week</li>
-                <li>Macrotrophy AI</li>
-                <li>AI food logging</li>
-                <li>Indian meal plan and grocery list</li>
-                <li>Weekly intelligence report</li>
-                <li>Protein, carbs, fat and fibre</li>
-                <li>Food insights</li>
-                <li>30-day, 90-day and all-time trends</li>
-                <li>Plateau detection</li>
-                <li>Progression suggestions</li>
-                <li>Strength levels and DOTS</li>
-                <li>Sets per muscle group</li>
-                <li>Unlimited routines</li>
-                <li>Gym tools</li>
-                <li>Copy routines from the leaderboard</li>
-                <li>Every story card design</li>
-                <li>Usual meals in one tap</li>
-                <li>Body measurements and photo comparison</li>
-              </ul>
-              <a href="/sign-up" class="lp-btn lp-btn-primary lp-btn-block pressable chrome">Start 14 days of Pro free</a>
-              <p class="lp-note">Prices in Indian rupees, paid securely by UPI or card through Razorpay. Cancel any time. Have a code? Add it when you pay. Prefer a coach? 1:1 coaching is ₹<span data-price-coaching>999</span> a month.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="lp-wrap lp-section lp-faq-wrap" aria-labelledby="landing-faq">
-          <div class="lp-head lp-reveal">
-            <p class="lp-eyebrow">Questions</p>
-            <h2 id="landing-faq" class="lp-h2">Good to know.</h2>
-          </div>
-          <div class="lp-faq lp-reveal">
-            <!-- FAQ_HERE -->
-          </div>
-        </section>
-
-        <!-- Final call -->
-        <section class="lp-wrap lp-section" aria-labelledby="landing-start">
-          <div class="lp-card lp-final lp-reveal">
-            <div class="lp-aura" aria-hidden="true"></div>
-            <img src="/landing/mark.svg" width="72" height="72" alt="" aria-hidden="true" class="lp-logo lp-final-logo" loading="lazy" />
-            <h2 id="landing-start" class="lp-h2">Your next set and your next meal are waiting.</h2>
-            <p class="lp-lead lp-sub">Two minutes to set up. Fourteen days of Pro to see what it finds.</p>
-            <div class="lp-cta-row">
-              <a href="/sign-up" class="lp-btn lp-btn-primary lp-btn-lg pressable chrome">Create free account</a>
-              <a href="/welcome" class="lp-btn lp-btn-ghost lp-btn-lg pressable chrome">Take the tour</a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer class="lp-wrap lp-footer">
-        <div class="lp-footer-grid">
-          <div class="lp-footer-brand">
-            <p class="lp-brand"><img src="/landing/mark.svg" width="28" height="28" alt="" aria-hidden="true" loading="lazy" /><span>Macrotrophy</span></p>
-            <p class="lp-note">Your workouts and your Indian meals, in one app.</p>
-          </div>
-          <nav aria-label="Product" class="lp-footer-col">
-            <p>Product</p>
-            <a href="#brain">The Brain</a>
-            <a href="#features">Features</a>
-            <a href="#pricing">Pricing</a>
-            <a href="/welcome">Take the tour</a>
-          </nav>
-          <nav aria-label="Guides" class="lp-footer-col">
-            <p>Guides</p>
-            <!-- GUIDES_HERE -->
-            <a href="/science">The science</a>
-          </nav>
-          <nav aria-label="Company" class="lp-footer-col">
-            <p>Company</p>
-            <a href="/contact">Contact</a>
-            <a href="/terms">Terms</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/refunds">Refunds</a>
-          </nav>
         </div>
-        <p class="lp-footer-legal">Macrotrophy is run by Anish Verma, India. Screens on this page show the app's sample athlete.</p>
-      </footer>
+        <div class="panel"><div class="phone"><div class="ph"><img src="/landing/v4/s/forum-post.webp" alt="A Community question about protein on a vegetarian diet, with a reply marked helpful." loading="lazy" decoding="async"></div></div></div>
+      </div>
+    </div>
+    <p class="sample">Names and posts in this screen are a sample group.</p>
+  </div>
+</section>
+
+<!-- 08 Reviews -->
+<section class="sec light" id="creators" aria-labelledby="h2-rev">
+  <div class="wrap">
+    <div class="cr-head">
+      <h2 class="h-xl rv" id="h2-rev"><b>The creators you follow</b> log here.</h2>
+      <p class="lede rv">Athletes and fitness creators track their training and food on Macrotrophy. Here is why, in their own words.</p>
+    </div>
+<!-- LP_CREATORS -->
+    <p class="sample cr-note">Reviews and photos shared by each creator for this page.</p>
+  </div>
+</section>
+
+<!-- 09 Membership -->
+<section class="sec dark" id="membership" aria-labelledby="h2-mem">
+  <div class="wrap">
+    <div class="head">
+    <h2 class="h-xl rv" id="h2-mem"><b>Make progress</b> your priority.</h2>
+    <p class="lede rv">Start your fitness journey for free. Take your experience further with Macrotrophy Pro.</p>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <div class="plan-top"><p class="pname">Free</p></div>
+        <h3>Macrotrophy <span>for everyone</span></h3>
+        <p class="price tabular">₹0<small>forever</small></p>
+        <p class="alt">No card needed. Your history is never locked.</p>
+        <a class="btn btn-white" href="/sign-up">Get started free</a>
+        <p class="incl-h">What you get</p>
+        <ul class="incl">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Workout logging and your full history, always</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Every personal record and medal</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>2 routines, or start from a template</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Indian food logging with calories</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress for the last 7 days</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Community, the global leaderboard, 1 group and 1 duel a week</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Monthly Wrapped and share cards</span></li>
+        </ul>
+      </article>
+      <article class="plan pro">
+        <div class="plan-top"><p class="pname">Pro</p><span class="badge">14 days free</span></div>
+        <h3>Macrotrophy Pro <span>for real progress</span></h3>
+        <p class="price tabular" data-plan-price="monthly">₹149<small>a month</small></p>
+        <ul class="terms-row tabular" aria-label="Other plans"><li data-plan-price="quarterly">₹399 for 3 months</li><li data-plan-price="yearly">₹1,499 a year</li></ul>
+        <a class="btn btn-gold" href="/sign-up?next=%2Fpro">Start 14 days free</a>
+        <p class="incl-h">Everything in Free, plus</p>
+        <ul class="incl">
+          <li data-feature="adaptive_plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Macrotrophy Brain:</b> next week planned from your own logs</span></li>
+          <li data-feature="ai_coach ai_food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Macrotrophy AI:</b> answers, and food logged from a photo, a label or a sentence</span></li>
+          <li data-feature="macro_tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Macros:</b> protein, carbs and fat against your targets</span></li>
+          <li data-feature="recipe_builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Recipe builder:</b> make your own recipes and log them by the serving</span></li>
+          <li data-feature="long_range plateaus strength_levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Full Progress:</b> 30 days, 90 days and all time, plateaus and strength levels</span></li>
+          <li data-feature="weekly_report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>The weekly report,</b> in English or Hinglish, with a PDF</span></li>
+          <li data-feature="unlimited_routines gym_tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Unlimited routines</b> and gym tools</span></li>
+          <li data-feature="group_boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>10 groups</b> and 3 duels a week</span></li>
+        </ul>
+      </article>
+    </div>
+    <div class="assure">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg><div><b>UPI or card</b><span>Autopay or a single payment. Prices in Indian rupees.</span></div></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.9 8-7 9.5-4.1-1.5-7-5.3-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>14 days of Pro, free</b><span>Every new account, with no card needed.</span></div></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4.5V8h3.5"/></svg><div><b>Cancel autopay any time</b><span>Pro stays on until the end of what you paid for. <a href="/refunds">Refunds and cancellation</a>.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 FAQ -->
+<section class="sec light" aria-labelledby="h2-faq">
+  <div class="wrap">
+    <div class="faq-grid"><h2 class="h-xl rv" id="h2-faq"><b>Everything else</b> you need to know.</h2>
+    <div class="faq" id="faq">
+<!-- LP_FAQ -->
+    </div></div>
+  </div>
+</section>
+
+<!-- 11 Final -->
+<section class="final" aria-labelledby="h2-final">
+  <img src="/landing/v4/p/morning-1914.webp" srcset="/landing/v4/p/morning-960.webp 960w, /landing/v4/p/morning-1914.webp 1914w" sizes="100vw" alt="An athlete walking into a bright, modern gym in the morning." loading="lazy" width="1914" height="822" decoding="async">
+  <div class="wrap">
+    <h2 class="h-xl" id="h2-final"><b>Your next level</b> starts here.</h2>
+    <p>Everything fitness. In one place.</p>
+    <a class="btn btn-gold" href="/sign-up">Get started free</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top" style="color:#fff"><img src="/landing/mark.svg" alt="" width="30" height="30" loading="lazy" decoding="async">Macrotrophy</a>
+        <p style="margin:18px 0 0;max-width:34ch;font-size:15.5px">Training, Indian food, progress and community in one app. Made in India.</p>
+      </div>
+      <div><h3>Product</h3><ul><li><a href="#app">The app</a></li><li><a href="#how">How it works</a></li><li><a href="#membership">Membership</a></li><li><a href="/welcome">Take the tour</a></li></ul></div>
+      <div><h3>Guides</h3><ul>
+<!-- LP_GUIDES -->
+<li><a href="/science">The science</a></li></ul></div>
+      <div><h3>Community</h3><ul><li><a href="#community">Community</a></li><li><a href="https://www.instagram.com/macrotrophy.in/">Instagram</a></li><li><a href="/contact">Contact</a></li></ul></div>
+      <div><h3>Legal</h3><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms and conditions</a></li><li><a href="/refunds">Refunds and cancellation</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Macrotrophy</span><span>Run by Anish Verma, India</span><span>team@macrotrophy.in</span><span>macrotrophy.in</span></div>
+  </div>
+</footer>
+
+<dialog class="m" id="modal" aria-labelledby="mTitle">
+  <div class="m-panel">
+    <button class="circle m-close" id="mClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="m-vis"><div class="phone"><div class="ph" id="mPh"></div></div></div>
+    <div class="m-body">
+      <div class="m-avail">Included in <b id="mAvail"></b></div>
+      <div class="m-content" id="mContent"></div>
+      <a class="btn btn-black m-cta" href="/sign-up">Get started free</a>
+    </div>
+  </div>
+</dialog>
     </div>
     <!-- landing:end -->
     <div id="boot" aria-hidden="true">

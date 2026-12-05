@@ -745,3 +745,17 @@ Read README.md for setup, architecture and calculation rules.
   `from=import` the questions start at the name); More and Settings say "Import your data". The
   weekly report banner stays away once the report page has been opened
   (`features/home/reportBannerSeen.ts`). `CACHE_EPOCH` `ui-22`.
+- Landing v4 and SEO pass (December 2026, no migration, Dexie unchanged, design rules in
+  `docs/landing-design-system.md`, follow them for every landing change): the WHOOP and
+  Apple style home page approved on 5 December. Markup in `index.html`; cards, popups, creators
+  and questions written in at build time from `src/app/landingPage.ts` (`LP_` markers,
+  `fillLanding`); styles scoped to `#landing` in `landing.css` (Figtree, self-hosted); motion
+  and popups in `landingMotion.ts`; assets in `public/landing/v4` (new file names for changed
+  pictures). Every review appears once (tested); creators link to Instagram, no follower counts.
+  The head script preloads the poster and font only for visitors. The build's CSS minifier drops
+  `translate` marked `!important`: win by specificity. The old-domain 301 skips the service
+  worker's downloads (`WORKER_HEADER`, `Sec-Fetch-Mode`), so apps installed on overloadgym.in
+  update again; the worker never answers a file path (robots.txt, sitemap.xml, llms.txt) with the
+  shell. `robots.txt` blocks training-only crawlers (GPTBot, ClaudeBot, CCBot,
+  Applebot-Extended) and nothing else; `llms.txt` is tested against prices and limits. Share
+  image `og-image.jpg?v=4`. `CACHE_EPOCH` `ui-23`.

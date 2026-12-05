@@ -38,7 +38,13 @@ async function download(path) {
   for (const mode of ['no-cache', 'reload', 'reload']) {
     let res;
     try {
-      res = await fetch(path, { cache: mode, credentials: 'same-origin' });
+      // The header keeps the old address's redirect away from these downloads
+      // (src/app/domain.ts WORKER_HEADER), so apps installed there keep updating.
+      res = await fetch(path, {
+        cache: mode,
+        credentials: 'same-origin',
+        headers: { 'x-overload-worker': '1' },
+      });
     } catch {
       res = null;
     }
@@ -168,8 +174,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Every in-app address is the same single-page shell, so the app opens offline.
+  // Every in-app address is the same single-page shell, so the app opens offline. Files opened
+  // directly (robots.txt, sitemap.xml, llms.txt, an image) always come from the server.
   if (request.mode === 'navigate') {
+    if (/\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith('.html')) return;
     event.respondWith(
       caches
         .match('/', { cacheName: CACHE })

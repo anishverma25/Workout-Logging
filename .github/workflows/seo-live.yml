@@ -1,0 +1,24 @@
+name: SEO live check
+
+# Checks the live site as a search engine sees it (scripts/seo-live-check.mjs): after each push
+# to the deployed branch (once Cloudflare Pages has had time to deploy), every morning, and on
+# demand. A failure means search engines may be seeing something wrong right now.
+on:
+  push:
+    branches: [phase-2-wip]
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for the deploy
+        if: github.event_name == 'push'
+        run: sleep 420
+      - run: node scripts/seo-live-check.mjs https://macrotrophy.in
