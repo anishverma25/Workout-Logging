@@ -759,3 +759,24 @@ Read README.md for setup, architecture and calculation rules.
   shell. `robots.txt` blocks training-only crawlers (GPTBot, ClaudeBot, CCBot,
   Applebot-Extended) and nothing else; `llms.txt` is tested against prices and limits. Share
   image `og-image.jpg?v=4`. `CACHE_EPOCH` `ui-23`.
+- Fast landing, attribution and SEO finish (December 2026, migration
+  `20261206000046_acquisition.sql`, Dexie unchanged, Project doc `claude/seo-implementation-report.md`):
+  - `src/main.tsx` is a tiny entry: a first-time visitor on the home page (`startsLight` in
+    `app/startPath.ts`: `data-landing` set, the landing rule holds, no sign-in token in the hash
+    or query) runs only `app/landingStart.ts` (motion at idle or first touch, the offline copy);
+    everyone else loads `app/appStart.tsx` (the old main). Landing links are plain links, so the
+    app loads when they go on. `registerServiceWorker` registers at once if the page has already
+    loaded. A failed import pushes "Could not load /assets/" so the start-up check still repairs.
+    The head script preloads Inter only for app visitors and Figtree and the poster only for
+    landing visitors. Mobile Lighthouse (lab) 58 to 99, LCP 7.3 s to 2.0 s.
+  - Attribution (`app/acquisition.ts`, no imports, used by the entry): first touch kept in
+    localStorage until sign-up (`markSignedUp`, then `flushAcquisition` once signed in), visit
+    totals by `record_visit` (anon, daily totals only, never for automated browsers). Categories
+    include `unattributed`, never "direct". Owner reports `acquisition_report()` in
+    `docs/admin-acquisition.md` (every query tested). Kept 400 days; privacy policy updated.
+  - Server 404 for made-up addresses (`app/appPaths.ts` `APP_PATHS`, used by
+    `functions/_middleware.ts`; `appPaths.test.ts` fails when a router path is missing). The
+    installed app never sees it (the worker answers navigations). `/welcome` is `noindex` and out
+    of the sitemap; `PublicPage.updated` gives a sitemap lastmod only where the date is known.
+    The daily live check runs from `seo-live-daily.yml` on the default branch. `CACHE_EPOCH`
+    `ui-24`.
