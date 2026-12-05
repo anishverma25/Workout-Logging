@@ -3020,3 +3020,18 @@ html[data-lp-motion] #landing .rv.in {
     translate: 0 0;
   }
 }
+
+/* The bar between 980 and 1240 px: links and Sign in stay on one line. */
+#landing .nav-links a,
+#landing .nav-signin,
+#landing .nav .btn {
+  white-space: nowrap;
+}
+@media (min-width: 980px) and (max-width: 1239px) {
+  #landing .nav-links {
+    gap: 22px;
+  }
+  #landing .nav .wrap {
+    gap: 18px;
+  }
+}
