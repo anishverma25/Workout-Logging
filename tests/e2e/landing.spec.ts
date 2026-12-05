@@ -63,7 +63,10 @@ test('a first visit opens the public home page, which leads to an account', asyn
   await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
 
   await page.goto('/');
-  await page.locator('#landing a[href="/sign-in"]').first().click();
+  // Phones keep Sign in in the menu; wider screens show it in the bar.
+  const menuButton = page.locator('#landing .menu-btn');
+  if (await menuButton.isVisible()) await menuButton.click();
+  await page.locator('#landing a[href="/sign-in"]:visible').first().click();
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
