@@ -754,7 +754,7 @@ Read README.md for setup, architecture and calculation rules.
   pictures). Every review appears once (tested); creators link to Instagram, no follower counts.
   The head script preloads the poster and font only for visitors. The build's CSS minifier drops
   `translate` marked `!important`: win by specificity. The old-domain 301 skips the service
-  worker's downloads (`WORKER_HEADER`, `Sec-Fetch-Mode`), so apps installed on overloadgym.in
+  worker's downloads (`WORKER_HEADER` only: some crawlers send `Sec-Fetch-Mode: cors` on everything), so apps installed on overloadgym.in
   update again; the worker never answers a file path (robots.txt, sitemap.xml, llms.txt) with the
   shell. `robots.txt` blocks training-only crawlers (GPTBot, ClaudeBot, CCBot,
   Applebot-Extended) and nothing else; `llms.txt` is tested against prices and limits. Share

@@ -62,9 +62,9 @@ describe('the Macrotrophy rename', () => {
     // A page opened in a browser, and a crawler (no fetch metadata): moved.
     expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'navigate' }))?.status).toBe(301);
     expect(legacyRedirect('GET', url, NEW, h({}))?.status).toBe(301);
+    // A crawler built on a fetch library that marks every request `cors`: still moved.
+    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'cors' }))?.status).toBe(301);
     // The worker downloading the shell for an update: served where it is.
-    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'cors' }))).toBeNull();
-    expect(legacyRedirect('GET', url, NEW, h({ 'sec-fetch-mode': 'same-origin' }))).toBeNull();
     expect(legacyRedirect('GET', url, NEW, h({ 'x-overload-worker': '1' }))).toBeNull();
   });
 });
@@ -80,6 +80,9 @@ describe('robotsHeader', () => {
       'noindex, follow',
     );
     expect(robotsHeader('https://macrotrophy.in/Science', pages)).toBe('noindex, follow');
+  });
+  it('keeps the old addresses out of search', () => {
+    expect(robotsHeader('https://overloadgym.in/', pages)).toBe('noindex, follow');
   });
   it('keeps preview deployments out of search entirely', () => {
     expect(robotsHeader('https://abc123.overload-gym.pages.dev/', pages)).toBe('noindex, nofollow');

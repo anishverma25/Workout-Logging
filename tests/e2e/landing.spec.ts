@@ -70,6 +70,17 @@ test('a first visit opens the public home page, which leads to an account', asyn
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
+test('the top bar keeps every link on one line at in-between widths', async ({ page }) => {
+  for (const width of [1000, 1024, 1100, 1240, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const heights = await page
+      .locator('#landing .nav-links a, #landing .nav-signin')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    for (const h of heights) expect(h, `${width}px`).toBeLessThan(24);
+  }
+});
+
 test('on a phone the menu opens, and the page fits the screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
