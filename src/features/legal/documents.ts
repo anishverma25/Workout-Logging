@@ -123,6 +123,8 @@ export const PRIVACY: LegalDocument = {
         // Added November 2026.
         'Technical error reports when something in the app breaks, and which first steps you reached (finished the tour, set up, first workout, first food day): the screen, the app version and the error text. Never your food, notes, Macrotrophy AI messages or email.',
         'Your Pro status and the plan you chose.',
+        // Added December 2026.
+        "Where you first came from when you signed up: the kind of source (for example a search engine, an AI assistant, Instagram or another website), the website's name without the page, any campaign tag in the link (utm_source, utm_medium, utm_campaign) and the first page you opened. It is kept on your phone until you sign up and then sent once with your new account.",
       ],
     },
     // TODO(owner): have a lawyer check every section added in November 2026 (marked below).
@@ -163,6 +165,8 @@ export const PRIVACY: LegalDocument = {
       ],
       paragraphs: [
         'We do not sell your data. We do not show ads. We do not use third party analytics or tracking in the app.',
+        // Added December 2026.
+        'We count visits to our website as daily totals by source and page (for example 12 visits from Google to the home page). No cookies are used for this, and nothing that identifies you, your device or your address is stored with a visit.',
       ],
     },
     {
@@ -177,7 +181,7 @@ export const PRIVACY: LegalDocument = {
         'You can export your data as CSV files from Settings.',
         'You can delete your account from the Account page. This removes your account and the data stored with it on our servers. If you pay with autopay, it is stopped first, so you are not charged again.',
         // Added November 2026.
-        'While your account exists we keep its data so it stays backed up. Feedback and reports are kept until they are dealt with. Error reports and first-step counts from the app (technical details only) are kept for 30 days.',
+        'While your account exists we keep its data so it stays backed up. Feedback and reports are kept until they are dealt with. Error reports and first-step counts from the app (technical details only) are kept for 30 days. Where you came from when you signed up, and the daily visit totals, are kept for 400 days.',
         'We may keep limited payment records for as long as the law requires.',
       ],
     },
