@@ -65,13 +65,11 @@ export function legacyRedirect(
   headers?: Pick<Headers, 'get'>,
 ): Response | null {
   if (method !== 'GET' && method !== 'HEAD') return null;
-  // Only a page someone (or a search engine) opens moves. The service worker's own downloads
-  // are never redirected: an app installed on the old address updates by downloading `/` there,
-  // and a redirect made every update fail, leaving those apps on an old version (December 2026).
-  // Browsers mark page loads `Sec-Fetch-Mode: navigate`; crawlers send no such header.
+  // The service worker's own downloads are never redirected: an app installed on the old
+  // address updates by downloading `/` there, and a redirect made every update fail, leaving
+  // those apps on an old version (December 2026). Everything else moves, crawlers included
+  // (some send `Sec-Fetch-Mode: cors` on every request, so that header decides nothing).
   if (headers?.get(WORKER_HEADER)) return null;
-  const mode = headers?.get('sec-fetch-mode');
-  if (mode && mode !== 'navigate') return null;
   const target = moveTarget(new URL(requestUrl), canonicalOrigin);
   if (!target) return null;
   return new Response(null, { status: 301, headers: { Location: target } });
@@ -97,6 +95,8 @@ export function robotsHeader(
     return null;
   }
   if (url.hostname.endsWith('.pages.dev')) return 'noindex, nofollow';
+  // The old addresses: only an installed app's own downloads are served there now.
+  if (LEGACY_HOSTS.includes(url.hostname)) return 'noindex, follow';
   const page = indexable.find((p) => p.path === url.pathname);
   if (!page) return 'noindex, follow';
   return page.noindex ? 'noindex, follow' : null;

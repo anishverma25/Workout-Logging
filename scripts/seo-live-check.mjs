@@ -12,7 +12,14 @@ const LEGACY = ['https://overloadgym.in', 'https://www.macrotrophy.in'];
 const problems = [];
 const ok = [];
 const fail = (m) => problems.push(m);
-const pass = (m) => ok.push(m);
+let seen = 0;
+/** Records a step as passed only when it added no problem. */
+const pass = (m) => {
+  ok.push(problems.length === seen ? m : `${m}: see FAIL lines`);
+  seen = problems.length;
+};
+/** Drawn by the app (the interactive tour): no heading in the HTML by design. */
+const APP_DRAWN = ['/welcome'];
 
 const get = (url, opts = {}) =>
   fetch(url, { redirect: 'manual', headers: { 'user-agent': 'MacrotrophySEOCheck/1.0' }, ...opts });
@@ -70,7 +77,8 @@ for (const loc of locs) {
   if (!description) fail(`${loc}: no description`);
   if (/name="robots" content="[^"]*noindex/.test(t)) fail(`${loc}: noindex in the page`);
   if ((r.headers.get('x-robots-tag') ?? '').includes('noindex')) fail(`${loc}: noindex header`);
-  if (!/<h1[\s>]/.test(t)) fail(`${loc}: no h1 in the HTML`);
+  if (!/<h1[\s>]/.test(t) && !APP_DRAWN.includes(new URL(loc).pathname))
+    fail(`${loc}: no h1 in the HTML`);
   if (!/property="og:image" content="https:/.test(t)) fail(`${loc}: no share image`);
   if (titles.has(title)) fail(`${loc}: same title as ${titles.get(title)}`);
   if (descriptions.has(description))
@@ -114,15 +122,13 @@ pass('non-public addresses carry noindex');
 
 // Old and www addresses move with one permanent redirect, path kept.
 for (const origin of LEGACY) {
-  const r = await get(`${origin}/terms`, {
-    headers: { 'user-agent': 'MacrotrophySEOCheck/1.0', 'sec-fetch-mode': 'navigate' },
-  });
+  const r = await get(`${origin}/terms`);
   const to = r.headers.get('location');
   if (![301, 308].includes(r.status) || to !== `${BASE}/terms`)
     fail(`${origin}/terms: ${r.status} to ${to}`);
 }
 pass('old and www addresses redirect permanently');
 
-for (const m of ok) console.log(`ok   ${m}`);
+for (const m of ok) console.log(m.endsWith('see FAIL lines') ? `!!   ${m}` : `ok   ${m}`);
 for (const m of problems) console.log(`FAIL ${m}`);
 process.exit(problems.length ? 1 : 0);
