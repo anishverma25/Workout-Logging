@@ -1,0 +1,24 @@
+name: SEO live check (daily)
+
+# Runs the live site check every morning. GitHub only starts scheduled workflows from the
+# default branch, so this file lives here and checks out the deployed branch (phase-2-wip) to
+# run its scripts/seo-live-check.mjs. Nothing on this branch is deployed.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: phase-2-wip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/seo-live-check.mjs https://macrotrophy.in
