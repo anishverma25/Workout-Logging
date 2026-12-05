@@ -252,6 +252,10 @@ describe('robots.txt', () => {
   it('opens public pages to search and AI search, and lists the sitemap', () => {
     expect(robots).toMatch(/User-agent: \*\nAllow: \//);
     expect(robots).toContain('Sitemap: https://macrotrophy.in/sitemap.xml');
+    // Only directives every crawler understands (Lighthouse and Search Console flag others).
+    for (const line of robots.split('\n'))
+      if (line.trim() && !line.startsWith('#'))
+        expect(line, line).toMatch(/^(User-agent|Allow|Disallow|Sitemap): \S/);
     // Search and answer crawlers are never blocked by name.
     for (const bot of [
       'Googlebot',

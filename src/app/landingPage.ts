@@ -552,7 +552,7 @@ export function moreHtml(cards: MoreCard[] = MORE): string {
   return cards
     .map(
       (c) =>
-        `<div class="acard" style="background:${c.bg}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(c.h)} Open details"><div class="top"><div class="k">${esc(c.k)}</div><h3>${esc(c.h)}</h3></div><div class="vis">${c.vis}</div><span class="circle plus" aria-hidden="true">${PLUS}</span>${popupHtml(c.m)}</div>`,
+        `<div class="acard" style="background:${c.bg}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(c.k)} ${esc(c.h)} Open details"><div class="top"><div class="k">${esc(c.k)}</div><h3>${esc(c.h)}</h3></div><div class="vis">${c.vis}</div><span class="circle plus" aria-hidden="true">${PLUS}</span>${popupHtml(c.m)}</div>`,
     )
     .join('\n');
 }

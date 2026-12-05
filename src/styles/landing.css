@@ -1862,7 +1862,7 @@ html[data-lp-motion] #landing .cv-cap:not(.on) {
     grid-template-columns: 1.4fr repeat(4, 1fr);
   }
 }
-#landing .foot h4 {
+#landing .foot h3 {
   color: #fff;
   font-size: 13px;
   font-weight: 600;
