@@ -77,7 +77,10 @@ export function registerServiceWorker() {
   window.addEventListener('appinstalled', () => set({ installPrompt: null, installed: true }));
 
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  window.addEventListener('load', async () => {
+  // The app's code arrives after the page itself, so the page may have loaded already.
+  const whenLoaded = (fn: () => void) =>
+    document.readyState === 'complete' ? fn() : window.addEventListener('load', fn, { once: true });
+  whenLoaded(async () => {
     try {
       const registration = await navigator.serviceWorker.register('/sw.js');
       watch(registration);

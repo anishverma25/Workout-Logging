@@ -1,13 +1,15 @@
 name: SEO live check
 
 # Checks the live site as a search engine sees it (scripts/seo-live-check.mjs): after each push
-# to the deployed branch (once Cloudflare Pages has had time to deploy), every morning, and on
-# demand. A failure means search engines may be seeing something wrong right now.
+# to the deployed branch (once Cloudflare Pages has had time to deploy), and on demand. A failure
+# means search engines may be seeing something wrong right now.
+#
+# The daily run lives in seo-live-daily.yml on the repository's default branch
+# (phase-1-foundation): GitHub starts scheduled workflows only from the default branch, and that
+# file checks out phase-2-wip to run this same script, so no repository setting has to change.
 on:
   push:
     branches: [phase-2-wip]
-  schedule:
-    - cron: '17 1 * * *'
   workflow_dispatch:
 
 jobs:

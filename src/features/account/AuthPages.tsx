@@ -1,4 +1,5 @@
 import { reportStep } from '@/app/errorReport';
+import { markSignedUp } from '@/app/acquisitionSync';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ChevronLeft, CloudOff, Crown, MailCheck } from 'lucide-react';
@@ -237,6 +238,7 @@ export function SignInPage() {
     markTourSeen();
     if (isBrandNew(createdAt)) {
       reportStep('signed_up');
+      markSignedUp();
       markReleaseSeen();
       navigate(`/setup?next=${encodeURIComponent(next)}`, { replace: true });
     } else navigate(next, { replace: true });
@@ -359,6 +361,7 @@ export function SignUpPage() {
       throw err;
     }
     reportStep('signed_up');
+    markSignedUp();
     markTourSeen();
     // A new account has never used the old app: no notes on what changed in it.
     markReleaseSeen();

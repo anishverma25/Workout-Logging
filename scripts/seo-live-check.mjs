@@ -5,7 +5,8 @@
  *
  *   node scripts/seo-live-check.mjs [https://macrotrophy.in]
  *
- * Run by .github/workflows/seo-live.yml after each deploy and every day. Exits 1 on a problem.
+ * Run by .github/workflows/seo-live.yml after each deploy, and every day by seo-live-daily.yml on the
+ * repository's default branch (scheduled runs only start from there). Exits 1 on a problem.
  */
 const BASE = (process.argv[2] ?? 'https://macrotrophy.in').replace(/\/$/, '');
 const LEGACY = ['https://overloadgym.in', 'https://www.macrotrophy.in'];
@@ -18,7 +19,7 @@ const pass = (m) => {
   ok.push(problems.length === seen ? m : `${m}: see FAIL lines`);
   seen = problems.length;
 };
-/** Drawn by the app (the interactive tour): no heading in the HTML by design. */
+/** Drawn by the app (the interactive tour): no heading in the HTML by design, kept out of search. */
 const APP_DRAWN = ['/welcome'];
 
 const get = (url, opts = {}) =>
@@ -57,6 +58,11 @@ const locs = [];
   if (!t.startsWith('<?xml') || !t.includes('<urlset')) fail('sitemap is not a urlset');
   for (const m of t.matchAll(/<loc>([^<]+)<\/loc>/g)) locs.push(m[1]);
   if (locs.length < 5) fail(`sitemap lists only ${locs.length} URLs`);
+  // A lastmod, where there is one, is a real day and never in the future.
+  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  for (const m of t.matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1]) || m[1] > tomorrow) fail(`sitemap lastmod ${m[1]}`);
+  for (const path of APP_DRAWN) if (locs.includes(`${BASE}${path}`)) fail(`sitemap lists ${path}`);
   pass(`sitemap (${locs.length} URLs)`);
 }
 const titles = new Map();
@@ -103,12 +109,25 @@ pass('every sitemap page: 200, own canonical, title, description, h1, indexable'
 }
 
 // Addresses that are not public pages stay out of search; private screens never get indexed.
-for (const path of [`/does-not-exist-${Date.now()}`, '/history', '/sign-in']) {
+for (const path of [`/does-not-exist-${Date.now()}`, '/history', '/sign-in', ...APP_DRAWN]) {
   const r = await get(`${BASE}${path}`);
   if (!(r.headers.get('x-robots-tag') ?? '').includes('noindex'))
     fail(`${path}: no noindex header`);
 }
 pass('non-public addresses carry noindex');
+
+// A made-up address is a real 404 (with the app's page); real screens are not.
+{
+  const missing = await get(`${BASE}/does-not-exist-${Date.now()}`);
+  if (missing.status !== 404) fail(`made-up address: status ${missing.status}, expected 404`);
+  if (!(await missing.text()).includes('<div id="root"'))
+    fail('made-up address: page body missing');
+  for (const path of ['/history', '/sign-in', '/welcome', '/groups/global']) {
+    const r = await get(`${BASE}${path}`);
+    if (r.status !== 200) fail(`${path}: status ${r.status}, expected 200`);
+  }
+  pass('made-up addresses answer 404, screens 200');
+}
 
 // Files for search and AI tools.
 {
