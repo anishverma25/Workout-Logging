@@ -98,11 +98,17 @@ test('a family recipe is made once and each person logs a share', async ({ page 
       .click();
     const g = page.getByRole('radio', { name: 'grams', exact: true });
     if (await g.count()) await g.click();
-    await page
+    // Switching to grams redraws the amount box; on a busy machine an amount typed during the
+    // redraw is lost and Add stays disabled. Type again until the amount has stuck.
+    const amount = page
       .locator('[data-recipe-amount-input] input, input[data-recipe-amount-input]')
-      .first()
-      .fill(grams);
-    await page.locator('[data-recipe-amount-done]').click();
+      .first();
+    const done = page.locator('[data-recipe-amount-done]');
+    await expect(async () => {
+      await amount.fill(grams);
+      await expect(done).toBeEnabled({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
+    await done.click();
   }
   await expect(page.locator('[data-recipe-line]')).toHaveCount(3);
   await page.locator('[data-recipe-cooked] input, input[data-recipe-cooked]').first().fill('1000');
