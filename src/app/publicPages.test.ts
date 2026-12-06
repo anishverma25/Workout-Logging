@@ -38,13 +38,28 @@ describe('public pages', () => {
     const xml = sitemapXml();
     expect(xml).toContain(`<loc>${SITE_ORIGIN}/</loc>`);
     expect(xml).toContain(`<loc>${SITE_ORIGIN}/terms</loc>`);
+    expect(xml).not.toContain('/welcome<');
     expect(xml).not.toContain('/sign-in<');
     expect(xml).not.toContain('/sign-up<');
   });
 
-  it('keeps only sign-in and sign-up out of search results, never listed and never indexed', () => {
+  it('gives a lastmod only where the date is known, and never a date in the future', () => {
+    const xml = sitemapXml();
+    // India is up to a day ahead of UTC.
+    const today = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    for (const page of PUBLIC_PAGES.filter((p) => p.updated)) {
+      expect(page.updated, page.path).toMatch(/^2026-(1[0-2])-\d{2}$|^20(2[7-9]|3\d)-\d{2}-\d{2}$/);
+      expect(page.updated! <= today, page.path).toBe(true);
+      expect(xml).toContain(
+        `<loc>${SITE_ORIGIN}${page.path}</loc><lastmod>${page.updated}</lastmod>`,
+      );
+    }
+    expect(xml).toContain(`<loc>${SITE_ORIGIN}/terms</loc></url>`);
+  });
+
+  it('keeps the tour, sign-in and sign-up out of search results, never listed and never indexed', () => {
     const hidden = PUBLIC_PAGES.filter((p) => p.noindex).map((p) => p.path);
-    expect(hidden).toEqual(['/sign-up', '/sign-in']);
+    expect(hidden).toEqual(['/welcome', '/sign-up', '/sign-in']);
     for (const page of PUBLIC_PAGES) {
       if (page.noindex) expect(page.inSitemap, page.path).toBe(false);
       const html = pageHtml(INDEX, page);

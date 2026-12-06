@@ -124,11 +124,11 @@ test('story cards: every design stays in the safe frame, and the map never cover
     }
   }
 
-  // The map added to every other design of the workout card.
-  await sheet
-    .getByRole('button', { name: 'Workout', exact: true })
-    .click()
-    .catch(() => {});
+  // The map added to every other design of the workout card. The Workout and New record chips
+  // only show when the demo workout has a record, which depends on the day the test runs; a
+  // click on a missing chip used to wait until the test timed out.
+  const workoutChip = sheet.getByRole('button', { name: 'Workout', exact: true });
+  if (await workoutChip.count()) await workoutChip.click();
   await sheet.getByRole('button', { name: 'Sticker stats', exact: true }).click();
   await sheet.getByRole('switch', { name: 'Add the muscle map' }).click();
   for (const [id, name] of DESIGNS.slice(0, 7)) {

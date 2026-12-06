@@ -50,7 +50,13 @@ function fakeStorage(entries: Record<string, string>) {
 
 /** Runs index.html's head script and reports whether it showed the home page. */
 function bootShows(pathname: string, storage: ReturnType<typeof fakeStorage>): boolean {
+  return boot(pathname, storage).shown;
+}
+
+/** Runs the head script and also lists what it preloaded. */
+function boot(pathname: string, storage: ReturnType<typeof fakeStorage>) {
   let shown = false;
+  const preloads: string[] = [];
   runInNewContext(BOOT, {
     location: { pathname },
     localStorage: storage,
@@ -60,9 +66,16 @@ function bootShows(pathname: string, storage: ReturnType<typeof fakeStorage>): b
           if (name === LANDING_ATTR) shown = true;
         },
       },
+      createElement: () => {
+        const attrs: Record<string, string> = {};
+        return { attrs, setAttribute: (k: string, v: string) => (attrs[k] = v) };
+      },
+      head: {
+        appendChild: (el: { attrs: Record<string, string> }) => preloads.push(el.attrs.href ?? ''),
+      },
     },
   });
-  return shown;
+  return { shown, preloads };
 }
 
 const CASES: [string, string, Record<string, string>][] = [
@@ -92,6 +105,27 @@ describe('public home page', () => {
       'only a sign-in code waiting',
       'other app data',
     ]);
+  });
+
+  it('preloads the home page files only for visitors, and the app font only for the app', () => {
+    // Landing visitors never download the app's Inter files; the app never downloads the
+    // home page's poster or Figtree (they would compete with what is on screen).
+    const visitor = boot('/', fakeStorage({}));
+    expect(visitor.preloads).toEqual([
+      '/fonts/figtree-latin.woff2',
+      '/landing/v4/v/poster-mobile.webp',
+      '/landing/v4/v/poster-desktop.webp',
+    ]);
+    for (const [path, entries] of [
+      ['/', { 'overload.seenTour': '1' }],
+      ['/history', {}],
+      ['/', { 'sb-abcdef-auth-token': '{}' }],
+    ] as const) {
+      const app = boot(path, fakeStorage(entries));
+      expect(app.shown).toBe(false);
+      expect(app.preloads).toEqual(['/fonts/inter-400.woff2', '/fonts/inter-600.woff2']);
+    }
+    expect(INDEX).not.toMatch(/<link rel="preload" href="\/fonts\/inter/);
   });
 
   it('fills every marker', () => {

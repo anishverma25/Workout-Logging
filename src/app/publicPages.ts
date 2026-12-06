@@ -30,6 +30,12 @@ export interface PublicPage {
   noindex?: boolean;
   /** Shown as a trail under the result (BreadcrumbList): pages one level below home. */
   breadcrumb?: string;
+  /**
+   * The day this page's words last changed (YYYY-MM-DD), written into sitemap.xml as lastmod.
+   * Only set when the date is known for sure; change it in the same commit as the words. A page
+   * without it simply has no lastmod (search engines treat a wrong date worse than none).
+   */
+  updated?: string;
 }
 
 export const HOME_PAGE: PublicPage = {
@@ -37,6 +43,8 @@ export const HOME_PAGE: PublicPage = {
   title: 'Macrotrophy: Workout Tracker, Indian Food Calorie Counter',
   description: `Log every set and every Indian meal in one app. Macrotrophy plans your next week from both, with Macrotrophy AI and a weekly report. ${TRIAL_DAYS} days of Pro free.`,
   inSitemap: true,
+  // The approved home page went live on 5 December 2026.
+  updated: '2026-12-05',
 };
 
 /** The science page, open to everyone: every formula in the app and the research behind it. */
@@ -64,7 +72,11 @@ export const PUBLIC_PAGES: PublicPage[] = [
     title: 'Take the tour | Macrotrophy',
     description:
       'See how Macrotrophy logs workouts and Indian meals, tracks your progress and coaches you with Macrotrophy AI, using sample data and no account.',
-    inSitemap: true,
+    // The tour is sample screens drawn by the app, saying what the home page already says in
+    // full HTML. Kept out of search results so it never competes with the home page; its
+    // links are still followed. (December 2026, SEO report item 22b.)
+    inSitemap: false,
+    noindex: true,
   },
   {
     path: '/sign-up',
@@ -94,6 +106,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
     description:
       'What Macrotrophy keeps about you and your training, why, and how you can remove it.',
     inSitemap: true,
+    // Where members come from and daily visit totals were added.
+    updated: '2026-12-06',
   },
   {
     path: '/refunds',
@@ -138,7 +152,10 @@ export const ROBOTS_NOINDEX = '<meta name="robots" content="noindex, follow" />'
 export function sitemapXml(pages: PublicPage[] = PUBLIC_PAGES): string {
   const urls = pages
     .filter((p) => p.inSitemap)
-    .map((p) => `  <url><loc>${SITE_ORIGIN}${p.path}</loc></url>`)
+    .map(
+      (p) =>
+        `  <url><loc>${SITE_ORIGIN}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`,
+    )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
