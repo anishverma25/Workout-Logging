@@ -42,17 +42,29 @@ test('the Pro offer shows creators: photo, handle, words; tap, swipe and faces m
   expect(quote!.y + quote!.height).toBeLessThanOrEqual(card!.y + card!.height);
   await shot(page, 'trial-creators-long');
 
-  // A swipe left moves on, a swipe right goes back.
+  // A swipe left moves on, a swipe right goes back. Each swipe measures the card right before it
+  // and checks the finger lands on it: on a slow machine the page can still be settling after
+  // the taps above, and a swipe from stale coordinates would miss the card (December 2026).
   const area = box.getByRole('button', { name: /another creator/ });
-  const b = (await area.boundingBox())!;
   const swipe = async (from: number, to: number) => {
-    await page.mouse.move(b.x + from, b.y + b.height / 2);
+    await area.scrollIntoViewIfNeeded();
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+    const b = (await area.boundingBox())!;
+    const y = b.y + b.height / 2;
+    const onCard = await area.evaluate(
+      (el, [x, py]) => el.contains(document.elementFromPoint(x!, py!)),
+      [b.x + b.width * from, y],
+    );
+    expect(onCard, 'the swipe starts on the review card').toBe(true);
+    await page.mouse.move(b.x + b.width * from, y);
     await page.mouse.down();
-    await page.mouse.move(b.x + to, b.y + b.height / 2, { steps: 5 });
+    await page.mouse.move(b.x + b.width * to, y, { steps: 5 });
     await page.mouse.up();
   };
-  await swipe(b.width * 0.8, b.width * 0.2);
+  await swipe(0.8, 0.2);
   await expect(box.locator('[data-creator]')).toHaveAttribute('data-creator', 'om.mortal');
-  await swipe(b.width * 0.2, b.width * 0.8);
+  await swipe(0.2, 0.8);
   await expect(box.locator('[data-creator]')).toHaveAttribute('data-creator', 'udayveer_10');
 });
