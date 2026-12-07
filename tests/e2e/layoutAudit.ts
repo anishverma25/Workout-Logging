@@ -6,9 +6,11 @@ export /** Layout problems inside `scopeSel` (a page's main, or an open sheet). 
 const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => {
   // The first visible match: the page also holds the landing's hidden <main> (December 2026,
   // found when the card-edge check below caught nothing), which has no size and no content.
-  const scope = [...document.querySelectorAll(scopeSel)].find(
+  const found = [...document.querySelectorAll(scopeSel)].find(
     (el) => el.getBoundingClientRect().width > 0,
   );
+  // A full-screen page (the import column check, setup) has no <main>: check the whole page.
+  const scope = found ?? (scopeSel === 'main' ? document.body : null);
   if (!scope) return ['nothing to check: ' + scopeSel];
   // On a phone the layout viewport grows with anything that overflows, so innerWidth
   // would hide the problem: compare with the real screen width instead.
@@ -126,7 +128,9 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
         out.push('out of its card: ' + (el.textContent || '').trim().slice(0, 30));
     });
   });
-  if (scopeSel === 'main' && h1 && h1.getBoundingClientRect().top < 20)
-    out.push('title too close to top: ' + Math.round(h1.getBoundingClientRect().top));
+  // Where the title sits on the page, so a test that scrolled down first is not misread.
+  const titleTop = h1 ? h1.getBoundingClientRect().top + window.scrollY : null;
+  if (scopeSel === 'main' && titleTop !== null && titleTop < 20)
+    out.push('title too close to top: ' + Math.round(titleTop));
   return [...new Set(out)].slice(0, 6);
 };

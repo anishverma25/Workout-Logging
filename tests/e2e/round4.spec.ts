@@ -190,7 +190,8 @@ test('AI snap: one more roti than the photo showed, counts change before logging
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('radio', { name: 'Lunch' }).click();
   // The AI options are a slim row at the top, above everything else.
-  const hero = sheet.locator('[data-ai-hero]');
+  // (December 2026: Create your own sits under this row in the same block; the row stays slim.)
+  const hero = sheet.locator('[data-ai-hero] [data-ai-row]');
   expect((await hero.boundingBox())!.height).toBeLessThan(60);
   await sheet.locator('[data-photo-meal]').click();
   await sheet.getByRole('button', { name: 'Turn on' }).click();

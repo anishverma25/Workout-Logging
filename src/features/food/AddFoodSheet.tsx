@@ -955,7 +955,7 @@ function AiQuick({
   const lock = pro ? null : <Crown className="size-3.5 shrink-0 text-text-2" aria-label="Pro" />;
   return (
     <section aria-label="Log with Macrotrophy AI" data-ai-hero>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2" data-ai-row>
         {pro ? (
           <>
             <button type="button" onClick={onType} className={chip} data-type-meal>
