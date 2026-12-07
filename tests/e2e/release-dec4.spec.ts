@@ -105,9 +105,53 @@ test('a finished workout asks to share it, and the workout page shares in one ta
   await expect(button).toBeVisible();
   await auditAt(page);
   await button.click();
-  await expect(
-    page.getByRole('dialog', { name: 'Share to your story' }).locator('[data-story-canvas]'),
-  ).toBeVisible();
+  const editor = page.getByRole('dialog', { name: 'Share to your story' });
+  const canvas = editor.locator('[data-story-canvas]');
+  await expect(canvas).toBeVisible();
+
+  // December 2026: a finger that starts on the card scrolls to the controls; only a touch on the
+  // stats box (or the map) moves it. Share sits at the right of the footer.
+  expect(await canvas.evaluate((c) => getComputedStyle(c).touchAction)).toBe('pan-y');
+  const card = (await canvas.boundingBox())!;
+  // The stats box in card units (1080 wide), as the editor publishes it.
+  const [left, top, w, h] = (await canvas.getAttribute('data-box'))!.split(',').map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const k = card.width / 1080;
+  const touch = (x: number, y: number) =>
+    canvas.evaluate(
+      (c, [px, py]) => {
+        const t = new Touch({ identifier: 1, target: c, clientX: px!, clientY: py! });
+        const e = new TouchEvent('touchstart', {
+          cancelable: true,
+          bubbles: true,
+          touches: [t],
+          targetTouches: [t],
+          changedTouches: [t],
+        });
+        c.dispatchEvent(e);
+        c.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [t] }));
+        return e.defaultPrevented;
+      },
+      [x, y],
+    );
+  // The middle of the stats box: held for dragging.
+  expect(await touch(card.x + (left + w / 2) * k, card.y + (top + h / 2) * k)).toBe(true);
+  // A corner far from it: the page scrolls.
+  const farX = left + w / 2 > 540 ? card.x + 8 : card.x + card.width - 8;
+  const farY = top + h / 2 > 960 ? card.y + 8 : card.y + card.height - 8;
+  expect(await touch(farX, farY)).toBe(false);
+  // The main action (Share, or Save image where the phone cannot share files) sits at the right.
+  const actions = editor.locator('[data-story-actions] button');
+  const main = (await actions.last().boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(main.x + main.width).toBeGreaterThan(vp.width * 0.75);
+  await expect(actions.last()).toHaveText(/^(Share|Save image)$/);
+  await editor.locator('[data-story-edit-hint]').click();
+  await expect(editor.locator('[data-story-controls]')).toBeInViewport();
 });
 
 test('an own exercise not in the library can be added for everyone later', async ({
