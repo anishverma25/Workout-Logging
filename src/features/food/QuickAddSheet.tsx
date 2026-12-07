@@ -27,10 +27,8 @@ export function QuickAddButton({ date, now }: { date: string; now: Date }) {
         data-quick-add-row
       >
         <span className="min-w-0 flex-1">
-          <span className="type-headline block text-text-1">Quick add</span>
-          <span className="type-meta block text-text-2">
-            Just the calories, for anything you ate
-          </span>
+          <span className="type-headline block text-text-1">Ate something else?</span>
+          <span className="type-meta block text-text-2">Log just the calories</span>
         </span>
         <button
           type="button"
