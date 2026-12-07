@@ -1,3 +1,5 @@
+import { QuickAddButton } from './QuickAddSheet';
+import { QUICK_ADD_ID } from '@/data/repositories/food';
 import { useOnce } from '@/lib/useOnce';
 import { EatNextCard } from './EatNextCard';
 import { FoodThanks } from './FoodThanks';
@@ -163,6 +165,7 @@ export function FoodPage() {
           </section>
           {/* Owner, 25 Nov 2026: meals straight after today's totals, then a slim Eat next, water,
               and the full day analysis last, so logging needs no scrolling. */}
+          <QuickAddButton date={date} now={now} />
           <EatNextCard ctx={ctx} date={date} today={today} now={now} />
           <WaterCard ctx={ctx} date={date} />
           <DayAnalysisCard ctx={ctx} date={date} now={now} />
@@ -577,7 +580,10 @@ function MealCard({
         <ul className="pointer-events-auto relative mt-1.5 flex flex-col divide-y-[0.5px] divide-divider">
           {items.map((l) => {
             const food = ctx.foodById.get(l.foodId);
-            const portion = portionText(l.amount, l.unit, l.size, food ?? null);
+            const portion =
+              l.foodId === QUICK_ADD_ID
+                ? 'Quick add'
+                : portionText(l.amount, l.unit, l.size, food ?? null);
             const oil = l.oilLevel && l.oilLevel !== 'normal' ? ` · ${l.oilLevel} oil` : '';
             return (
               <li key={l.id}>

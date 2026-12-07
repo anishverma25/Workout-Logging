@@ -11,7 +11,7 @@ const FAKE = 'http://localhost:54329';
 async function addLabelFood(page: Page, name: string, share: boolean) {
   await page.locator('[data-add-food]').click();
   const sheet = page.getByRole('dialog');
-  await sheet.getByRole('button', { name: 'Add your own food or family recipe' }).click();
+  await sheet.getByRole('button', { name: 'Create your own food or recipe' }).click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   // Nothing on the form mentions a discount: the thank-you is not an offer.
   await expect(form).not.toContainText(/%|discount|Pro/);

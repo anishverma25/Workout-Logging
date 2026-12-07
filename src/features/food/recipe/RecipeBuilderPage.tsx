@@ -1,3 +1,5 @@
+import { useEntitlement, useFeature } from '@/app/entitlement';
+import { ProLock } from '@/features/pro/ProLock';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Copy, MoreHorizontal, Plus, Scale, Trash2, Users } from 'lucide-react';
@@ -56,6 +58,20 @@ export function RecipeBuilderPage() {
     [food.data, recipeId],
   );
   const title = recipeId ? 'Edit recipe' : 'New recipe';
+  const entitlement = useEntitlement();
+  const pro = useFeature('recipe_builder');
+
+  // Pro (December 2026). Recipes already made stay in food search for everyone to log.
+  if (!entitlement.loading && !entitlement.unknown && !pro) {
+    return (
+      <>
+        <PageHeader title={title} back={{ to: '/food', label: 'Food' }} />
+        <div className="mx-auto max-w-2xl" data-recipe-locked>
+          <ProLock feature="recipe_builder" />
+        </div>
+      </>
+    );
+  }
 
   if (food.status !== 'success') {
     return (

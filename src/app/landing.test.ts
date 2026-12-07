@@ -33,7 +33,7 @@ const TEXT = decode(LANDING);
  * Pro features the page lists before the app gates them: the owner moves the recipe builder to
  * Pro (December 2026). Remove a key here once PRO_FEATURES has it.
  */
-const OWNER_PLANNED_PRO = ['recipe_builder'];
+const OWNER_PLANNED_PRO: string[] = [];
 
 function fakeStorage(entries: Record<string, string>) {
   const keys = Object.keys(entries);

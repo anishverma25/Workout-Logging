@@ -446,6 +446,7 @@ const COMPARE: { label: string; free: boolean | string }[] = [
   { label: 'Indian food logging with calories', free: true },
   { label: 'Protein, carbs, fat and fibre, and Eat next', free: false },
   { label: PRO_FEATURES.usual_meals.title, free: false },
+  { label: PRO_FEATURES.recipe_builder.title, free: false },
   { label: 'Groups', free: '1 (Pro 10)' },
   { label: 'The global leaderboard', free: true },
   { label: 'Progress', free: 'Last 7 days' },

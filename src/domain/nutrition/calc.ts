@@ -75,6 +75,8 @@ export interface Food {
   recipe: { lines: { name: string; grams: number }[]; cookedG: number; makes: string } | null;
   /** The maker, for packaged foods: search ranks it, the list groups by it (November 2026). */
   brand?: string;
+  /** One of the regional recipes (`data/library/regional`): search puts it after an everyday dish on a tie. */
+  regional?: boolean;
   /** The label lists no fibre: shown as a dash, never as 0 g. */
   fibreUnknown?: boolean;
   /** The pack's calories differ from 4/4/9 of its macros by over 20%; kept exactly as printed. */

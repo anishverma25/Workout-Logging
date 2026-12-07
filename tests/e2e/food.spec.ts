@@ -72,7 +72,7 @@ test('a family recipe is made once and each person logs a share', async ({ page 
   await page.locator('[data-add-food]').click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Add your own food or family recipe' })
+    .getByRole('button', { name: 'Create your own food or recipe' })
     .click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'Family recipe' }).click();

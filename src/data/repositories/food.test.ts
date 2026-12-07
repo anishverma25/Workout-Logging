@@ -6,6 +6,8 @@ import {
   FoodError,
   keepPlateFoods,
   logFoods,
+  logQuickAdd,
+  QUICK_ADD_ID,
   renameOwnFood,
   restoreFoodLogs,
   saveCustomFood,
@@ -228,5 +230,57 @@ describe('Macrotrophy AI foods on the plate', () => {
     expect((await db.customFoods.get(kept[0]!.food.id))!.name).toBe('Yoga Bar chocolate');
     expect(await db.outbox.count()).toBe(2);
     await expect(renameOwnFood(db, kept[0]!.food.id, log!.id, '   ')).rejects.toThrow(FoodError);
+  });
+});
+
+describe('quick add', () => {
+  it('logs the calories with an optional name and macros, and queues it for sync', async () => {
+    const log = await logQuickAdd(db, {
+      date: '2026-12-07',
+      meal: 'snacks',
+      name: '  office   samosa ',
+      kcal: 262.4,
+      proteinG: 4,
+      carbsG: null,
+      fatG: 17.25,
+    });
+    expect(log).toMatchObject({
+      foodId: QUICK_ADD_ID,
+      foodName: 'office samosa',
+      kcal: 262,
+      proteinG: 4,
+      carbsG: 0,
+      fatG: 17.3,
+      amount: 1,
+      unit: 'serving',
+      meal: 'snacks',
+    });
+    expect(await db.outbox.get(`foodLogs:${log.id}`)).toBeTruthy();
+  });
+
+  it('only the calories are needed; no name says Quick add; nonsense is refused', async () => {
+    const log = await logQuickAdd(db, {
+      date: '2026-12-07',
+      meal: 'lunch',
+      name: '',
+      kcal: 500,
+      proteinG: null,
+      carbsG: null,
+      fatG: null,
+    });
+    expect(log.foodName).toBe('Quick add');
+    const bad = {
+      date: '2026-12-07',
+      meal: 'lunch' as const,
+      name: '',
+      proteinG: null,
+      carbsG: null,
+      fatG: null,
+    };
+    await expect(logQuickAdd(db, { ...bad, kcal: 0 })).rejects.toBeInstanceOf(FoodError);
+    await expect(logQuickAdd(db, { ...bad, kcal: 9000 })).rejects.toBeInstanceOf(FoodError);
+    await expect(logQuickAdd(db, { ...bad, kcal: 300, fatG: -1 })).rejects.toBeInstanceOf(
+      FoodError,
+    );
   });
 });

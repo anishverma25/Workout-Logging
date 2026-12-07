@@ -126,6 +126,9 @@ test('the tour comes first, then an account, then setup builds a personalised pl
   await expect(prices).toContainText('₹399');
   await expect(prices).toContainText('₹1,499');
   await trial.locator('[data-trial-start]').click();
+  // Women are invited once to Cycle and health; Not now goes on to the app.
+  await expect(page.locator('[data-cycle-setup="invite"]')).toBeVisible();
+  await page.locator('[data-cycle-not-now]').click();
   await expect(page).toHaveURL(/\/routines\/[\w-]+$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Upper Lower Push Pull Legs');
 

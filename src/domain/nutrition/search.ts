@@ -92,16 +92,19 @@ function wordScore(word: string, food: Food): number {
   const { name, alias } = tokens(food);
   const forms = [word, ...(SYNONYMS[word] ?? [])].map(phonetic);
   let best = 0;
-  for (const f of forms) {
+  forms.forEach((f, k) => {
+    // What was typed counts fully; a partner word ("paneer" for cheese) a little less, so
+    // cheese finds cheese first and paneer after it (December 2026).
+    const w = k === 0 ? 1 : 0.8;
     name.forEach((t, i) => {
-      if (t === f) best = Math.max(best, 10 - i * 0.1);
-      else if (t.startsWith(f)) best = Math.max(best, 7 - i * 0.1);
+      if (t === f) best = Math.max(best, (10 - i * 0.1) * w);
+      else if (t.startsWith(f)) best = Math.max(best, (7 - i * 0.1) * w);
     });
     for (const t of alias) {
-      if (t === f) best = Math.max(best, 6);
-      else if (t.startsWith(f)) best = Math.max(best, 4);
+      if (t === f) best = Math.max(best, 6 * w);
+      else if (t.startsWith(f)) best = Math.max(best, 4 * w);
     }
-  }
+  });
   return best;
 }
 
@@ -198,7 +201,7 @@ export function foodScore(food: Food, query: string, fuzzy = false): number {
   const aliasExact = food.aliases.some((a) => normalize(a) === q) ? 4 * words.length + 1 : 0;
   // Larger than any alias can add, so a name that is the query always wins ("Protein bar" of
   // your own over a brand's bar that lists "protein bar" as another name).
-  const nameExact = base === q ? 4 * words.length + 3 : 0;
+  const nameExact = base === q || base === `${q}s` ? 4 * words.length + 3 : 0;
   const exact = aliasExact + nameExact;
   // The curated library first, then Indian Nutrient Databank dishes, then USDA foods.
   const tail = food.source === 'usda' ? 4 : food.source === 'indb' ? 2 : 0;
@@ -212,7 +215,27 @@ export function foodScore(food: Food, query: string, fuzzy = false): number {
     !reference && exact === 0 && nameWords.length > 1 && nameWords.at(-1) === words.at(-1)
       ? 0.5
       : 0;
-  return total + exact + brand + head - tail - normalize(food.name).length * 0.01;
+  // Among partial matches, the everyday library before regional specialities (December 2026).
+  const regional = food.regional && exact === 0 ? 0.4 : 0;
+  return total + exact + brand + head - tail - regional - normalize(food.name).length * 0.01;
+}
+
+/**
+ * A reference entry that is the plain food itself: "Honey", "Lemons, raw" for lemon, "Cheese,
+ * cheddar" for cheese. These show in the first results even though other reference entries
+ * wait behind "Show more", so a plain word always finds the plain food (December 2026).
+ */
+/** Every word typed is a whole word of the food's name ("maggi" in "Maggi noodles"). */
+function wholeWords(food: Food, words: string[]): boolean {
+  const { name } = tokens(food);
+  return words.length > 0 && words.every((w) => name.includes(phonetic(w)));
+}
+
+export function isPlainFood(food: Food, query: string): boolean {
+  const q = normalize(query);
+  if (!q || q.includes(' ')) return normalize(food.name) === q;
+  const head = normalize(food.name.split(/[,(]/)[0] ?? food.name);
+  return head === q || head === `${q}s` || head === `${q}es`;
 }
 
 /** Whether a food fits a diet. Jain food is vegetarian without onion, garlic or roots. */
@@ -296,7 +319,9 @@ export function searchFoods(
   // Nothing (or almost nothing) for what was typed: allow a typo in each word. Not when the
   // words do match foods outside the person's diet ("chicken" for a vegetarian is not a typo).
   const outsideDiet = matches.length === 0 && !!diet && pool.some((f) => foodScore(f, query) > 0);
-  if (matches.length < 3 && !outsideDiet && words.some((w) => w.length >= 4)) {
+  // Only when nothing at all matches: a typo match next to real ones is noise ("maggi" found
+  // Magic Middles cookies, "coke" found chole).
+  if (matches.length === 0 && !outsideDiet && words.some((w) => w.length >= 4)) {
     const seen = new Set(matches.map((m) => m.food));
     matches = [...matches, ...rank(foods, true).filter((m) => !seen.has(m.food))];
   }
@@ -373,7 +398,13 @@ export function groupResults(
   const everyday = results.filter((f) => !f.brand && f.source !== 'usda');
   const reference = results.filter((f) => !f.brand && f.source === 'usda');
   const packs = results.filter((f) => f.brand && named(f));
-  const firstReference = everyday.length < FEW_EVERYDAY ? reference.slice(0, 5) : [];
+  // Reference entries fill in only when nothing everyday is named what was typed; a word that
+  // merely starts theirs ("maggi" in "magic") is not what was meant.
+  const typedExactly = everyday.some((f) => wholeWords(f, words));
+  const firstReference =
+    everyday.length < FEW_EVERYDAY && !typedExactly
+      ? reference.slice(0, 5)
+      : reference.filter((f) => isPlainFood(f, query)).slice(0, 2);
   const keep = new Set([
     ...everyday.slice(0, FIRST_EVERYDAY),
     ...firstReference,

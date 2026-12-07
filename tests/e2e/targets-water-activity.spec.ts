@@ -39,6 +39,9 @@ async function newPerson(page: Page, tag: string) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Create my routine' }).click();
   await page.locator('[data-trial-start]').click();
+  // Women are invited once to Cycle and health; Not now goes on to the app.
+  await expect(page.locator('[data-cycle-setup="invite"]')).toBeVisible();
+  await page.locator('[data-cycle-not-now]').click();
   await expect(page).toHaveURL(/\/routines\/[\w-]+$/);
 }
 
