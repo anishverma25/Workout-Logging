@@ -1,5 +1,11 @@
 # 1:1 coaching: admin guide
 
+> **Retired (December 2026).** Coaching is no longer sold: migration
+> `20261207000047_cycle_health_mentions.sql` sets `billing_plans.active = false` for
+> `coach_monthly`, the app's coaching pages are gone and `/coaching` opens the Pro page. The plan
+> was also cancelled in Razorpay. Members who already paid keep `coaching_expires_at` (and the Pro
+> it includes) until it ends; the queries below still work for them.
+
 1:1 coaching (November 2026) is a ₹999 a month plan that includes Pro for the month and a
 personal coach on calls and WhatsApp. It is sold on `/coaching`, linked from More, the Pro page
 and the release announcement. Everything below is run in the Supabase SQL editor.

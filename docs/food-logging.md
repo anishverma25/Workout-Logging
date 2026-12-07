@@ -182,3 +182,23 @@ A person's own recipe is built on its own page, `/food/recipe/new` or `/food/rec
 - An unsaved recipe is kept in the tab (`sessionStorage`) and leaving asks first.
 - Tests: `domain/nutrition/recipe.test.ts`, `data/repositories/recipe.test.ts`,
   `data/sync/recipeLines.test.ts`, `tests/e2e/release-dec3.spec.ts`.
+
+## December 2026 (no migration for food)
+
+- **Quick add** (`features/food/QuickAddSheet.tsx`, `logQuickAdd` in
+  `data/repositories/food.ts`): calories only (1 to `QUICK_ADD_MAX_KCAL`, 5,000), optional name,
+  macros and meal (default: the meal for the time of day). Logged as one serving of the food
+  `quick-add`, subtitle "Quick add". The row sits just above Eat next.
+- **Create your own food or recipe** is at the top of Add food (`data-create-own-food`); results
+  are separate boxes (`data-result-list`).
+- **Recipe builder is Pro** (`recipe_builder`); recipes already saved stay loggable for everyone.
+- **The plain food first** (`domain/nutrition/search.ts`): a plain reference food whose name is
+  the word typed (or its plural) beats dishes named after it; regional dishes lose ties; the
+  typo fallback runs only when nothing matches. Rules, not a word list, so new foods follow them
+  (`everyday.test.ts`, "the plain food first").
+- **Spoon foods start at a spoon** (`spoonMeasure` in `data/library/measures.ts`): a USDA or
+  Indian Nutrient Databank food whose main word is honey, syrup, oil, ghee, butter, jam, spread,
+  ketchup, mayonnaise, mustard, dressing, vinegar or a condiment sauce starts at 1 tbsp or 1 tsp
+  at its own density, instead of a cup or a katori (honey was offered as 1 cup, 1,031 kcal). The
+  old measure stays in the list, so earlier logs and usual meals still work. Dishes named after
+  them ("Honey chilli potato", "Butter chicken", "Chilli chicken in sauce") are untouched.
