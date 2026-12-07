@@ -4,7 +4,11 @@
  */
 export /** Layout problems inside `scopeSel` (a page's main, or an open sheet). Runs in the page. */
 const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => {
-  const scope = document.querySelector(scopeSel);
+  // The first visible match: the page also holds the landing's hidden <main> (December 2026,
+  // found when the card-edge check below caught nothing), which has no size and no content.
+  const scope = [...document.querySelectorAll(scopeSel)].find(
+    (el) => el.getBoundingClientRect().width > 0,
+  );
   if (!scope) return ['nothing to check: ' + scopeSel];
   // On a phone the layout viewport grows with anything that overflows, so innerWidth
   // would hide the problem: compare with the real screen width instead.
@@ -54,7 +58,10 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
         b.height > 0 &&
         st.visibility !== 'hidden' &&
         !el.closest('.sr-only') &&
-        !el.hasAttribute('data-compose-fab')
+        !el.hasAttribute('data-compose-fab') &&
+        // A whole-card tap area drawn behind its own controls (meal tiles) is hidden from
+        // assistive tech and sits under the labelled button on purpose.
+        el.getAttribute('aria-hidden') !== 'true'
       );
     })
     .slice(0, 250);
@@ -63,6 +70,8 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
       const x = taps[i]!,
         y = taps[j]!;
       if (x.contains(y) || y.contains(x)) continue;
+      // A docked bottom bar floats over the page, which scrolls behind it: not a clash.
+      if (!x.closest('[data-bottom-bar]') !== !y.closest('[data-bottom-bar]')) continue;
       const a = seen(x),
         b = seen(y);
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
@@ -84,6 +93,9 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
     .forEach((el) => {
       const b = el.getBoundingClientRect();
       if (!b.width || b.height > 56) return;
+      // A choice card with a title line and a note line is two lines by design, not a pill.
+      const blocks = [...el.children].filter((k) => getComputedStyle(k).display === 'block');
+      if (blocks.length > 1) return;
       const range = document.createRange();
       range.selectNodeContents(el);
       const tops = new Set(

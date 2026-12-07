@@ -753,13 +753,14 @@ export const SCIENCE: TopicGroup[] = [
           'What Cycle and health tracks and the rules it follows: your periods and how you feel, your next window, the bleeding chart, what changes with your method, and the two rules that stop the app misreading your body.',
         formulas: [
           {
-            tex: String.raw`\text{score} = \sum \text{pads} \times \{1, 5, ${PBAC_POINTS.pad.full}\} + \sum \text{tampons} \times \{1, 5, ${PBAC_POINTS.tampon.full}\} + \text{clots} + \text{flooding}`,
+            // Three lines so it fits a 360 px phone (the device check found it running off).
+            tex: String.raw`\begin{aligned} \text{score} &= \textstyle\sum \text{pads} \times \{1, 5, ${PBAC_POINTS.pad.full}\} \\ &\quad + \textstyle\sum \text{tampons} \times \{1, 5, ${PBAC_POINTS.tampon.full}\} \\ &\quad + \text{clots} + \text{flooding} \end{aligned}`,
             spoken:
               'The bleeding chart score adds 1, 5 or 20 points for each pad and 1, 5 or 10 for each tampon, by how soaked it was, plus clots and flooding',
             where: `Small clots ${PBAC_POINTS.clotSmall} point, large clots ${PBAC_POINTS.clotLarge}, each time it leaked through ${PBAC_POINTS.flooding}, summed over one period. A cup is counted in ml and cloth pads as changes, because the chart was not made for them.`,
           },
           {
-            tex: String.raw`\text{window} = \text{last start} + [\min, \max] \text{ of your last } ${CYCLES_IN_WINDOW} \text{ cycles}`,
+            tex: String.raw`\begin{aligned} \text{window} &= \text{last start} \\ &\quad + [\min, \max] \text{ of your} \\ &\quad\;\; \text{last } ${CYCLES_IN_WINDOW} \text{ cycles} \end{aligned}`,
             spoken:
               'Your next window runs from your last start plus your shortest recent cycle to your last start plus your longest',
             where: `Once ${CYCLES_FOR_LOGS} cycles are logged; before that, the range you told us. No window when your cycles differ by more than ${MAX_WINDOW_DAYS} days or one was longer than ${MAX_CYCLE_DAYS}.`,
