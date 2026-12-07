@@ -4,10 +4,11 @@ import {
   PrimaryButton,
   SecondaryButton,
   SegmentedControl,
-  Stepper,
   TextButton,
 } from '@/components/kit';
+import { Minus, Plus } from 'lucide-react';
 import { TextArea } from '@/components/ui/Fields';
+import { haptic } from '@/lib/haptics';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { deleteCycleDay, logCycleDay } from '@/data/repositories/health';
@@ -42,7 +43,9 @@ export function DaySheet({
   context,
   products,
   today,
+  presetStart = false,
 }: {
+  presetStart?: boolean;
   open: boolean;
   onClose: () => void;
   date: string;
@@ -62,6 +65,7 @@ export function DaySheet({
     >
       {open ? (
         <DayForm
+          presetStart={presetStart}
           date={date}
           entry={entry}
           periods={periods}
@@ -75,6 +79,7 @@ export function DaySheet({
 }
 
 function DayForm({
+  presetStart,
   date,
   entry,
   periods,
@@ -88,11 +93,12 @@ function DayForm({
   context: CycleContext;
   products: Product[];
   onDone: () => void;
+  presetStart: boolean;
 }) {
   const toast = useToast();
   const d = entry?.data ?? {};
   const word = bleedWord(context);
-  const [start, setStart] = useState(!!d.periodStart);
+  const [start, setStart] = useState(!!d.periodStart || presetStart);
   const [end, setEnd] = useState(!!d.periodEnd);
   const [flow, setFlow] = useState<CycleDayData['flow']>(d.flow ?? null);
   const [pads, setPads] = useState<Soak>(d.pads ?? NO_SOAK);
@@ -366,20 +372,43 @@ function Counter({
   max?: number;
   step?: number;
 }) {
+  const btn =
+    'pressable chrome inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-fill text-text-1 disabled:text-text-3';
   return (
-    <div className="flex items-center justify-between gap-3 rounded-card bg-surface-2 py-1.5 pr-1.5 pl-4">
+    <div
+      className="flex min-h-14 items-center gap-3 rounded-card bg-surface-2 py-2 pr-2 pl-4"
+      role="group"
+      aria-label={label}
+    >
       <span className="type-body min-w-0 flex-1 text-text-1">{label}</span>
-      <Stepper
-        label={label}
-        value={value}
-        onChange={onChange}
-        min={0}
-        max={max}
-        step={step}
-        size="headline"
-        decreaseLabel={`One less: ${label}`}
-        increaseLabel={`One more: ${label}`}
-      />
+      <button
+        type="button"
+        className={btn}
+        aria-label={`Decrease ${label}`}
+        disabled={value <= 0}
+        onClick={() => onChange(Math.max(0, value - step))}
+      >
+        <Minus className="size-4" aria-hidden />
+      </button>
+      <output
+        aria-live="polite"
+        aria-label={label}
+        className="type-headline tabular w-9 text-center text-text-1"
+      >
+        {value}
+      </output>
+      <button
+        type="button"
+        className={btn}
+        aria-label={`Increase ${label}`}
+        disabled={value >= max}
+        onClick={() => {
+          haptic('light');
+          onChange(Math.min(max, value + step));
+        }}
+      >
+        <Plus className="size-4" aria-hidden />
+      </button>
     </div>
   );
 }

@@ -35,7 +35,13 @@ import {
 } from '@/data/repositories/health';
 import { saveTargetSettings } from '@/data/repositories/profile';
 import { methodRule } from '@/domain/cycle/context';
-import { cycleLengths, daysBetween, flowTotals, PBAC_HEAVY } from '@/domain/cycle/cycles';
+import {
+  cycleLengths,
+  daysBetween,
+  flowTotals,
+  mayBeSpotting,
+  PBAC_HEAVY,
+} from '@/domain/cycle/cycles';
 import type { CycleContext, PERIOD_PRODUCTS } from '@/domain/models/schemas';
 import { useFoodContext } from '@/features/food/useFoodContext';
 import { useNow } from '@/lib/useNow';
@@ -150,6 +156,7 @@ function SetUp({ cycle }: { cycle: CycleState }) {
   const rule = methodRule(ctx.context);
   const word = bleedWord(ctx.context);
   const [dayOpen, setDayOpen] = useState<string | null>(null);
+  const [presetStart, setPresetStart] = useState(false);
   const [method, setMethod] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const toast = useToast();
@@ -161,6 +168,9 @@ function SetUp({ cycle }: { cycle: CycleState }) {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
 
   const lengths = cycleLengths(cycle.periods);
+  const durations = cycle.periods
+    .filter((p) => p.days !== null && !p.endGuessed)
+    .map((p) => p.days!);
   const recent = [...cycle.periods].reverse().slice(0, 6);
   const lastDone = [...cycle.periods].reverse().find((p) => p.end !== null) ?? null;
   const lastTotals = cycle.current
@@ -170,6 +180,12 @@ function SetUp({ cycle }: { cycle: CycleState }) {
       : null;
 
   async function quickStart() {
+    // A start within 10 days of the last may be spotting: the day sheet asks first.
+    if (mayBeSpotting(cycle.periods, cycle.today)) {
+      setPresetStart(true);
+      setDayOpen(cycle.today);
+      return;
+    }
     await logCycleDay(db, cycle.today, { periodStart: true });
     toast(`${word} started today`);
   }
@@ -209,26 +225,26 @@ function SetUp({ cycle }: { cycle: CycleState }) {
 
       {logs && cycle.periods.length ? (
         <Section title="Your cycles">
-          <div className="grid grid-cols-2 gap-3">
-            <MiniStat
-              label="Cycles logged"
-              value={lengths.length}
-              sub={lengths.length ? `Last ${lengths.at(-1)} days` : 'Start to next start'}
-            />
-            <MiniStat
-              label={cycle.current ? 'This period' : 'Last period'}
-              value={
-                cycle.current
-                  ? `Day ${cycle.day}`
-                  : lastDone?.days
-                    ? `${lastDone.days} days`
-                    : 'Going on'
-              }
-              sub={lastDone?.endGuessed && !cycle.current ? 'End not logged, a guess' : undefined}
-            />
-          </div>
+          {lengths.length ? (
+            <div className="mb-3 grid grid-cols-2 gap-3" data-cycle-stats>
+              <MiniStat
+                label="Usual cycle"
+                value={`${Math.round(lengths.reduce((s, n) => s + n, 0) / lengths.length)} days`}
+                sub={`${lengths.length} ${lengths.length === 1 ? 'cycle' : 'cycles'} logged`}
+              />
+              <MiniStat
+                label="Usual period"
+                value={
+                  durations.length
+                    ? `${Math.round(durations.reduce((s, n) => s + n, 0) / durations.length)} days`
+                    : 'Not yet'
+                }
+                sub="Start to end"
+              />
+            </div>
+          ) : null}
           {lastTotals && (lastTotals.pbac !== null || lastTotals.cupMl !== null) ? (
-            <div className="mt-3 rounded-card bg-surface px-4 py-3.5" data-cycle-pbac>
+            <div className="rounded-card bg-surface px-4 py-3.5" data-cycle-pbac>
               <p className="type-meta text-text-2">
                 {cycle.current ? 'This period so far' : 'Last period'}
               </p>
@@ -324,7 +340,11 @@ function SetUp({ cycle }: { cycle: CycleState }) {
 
       <DaySheet
         open={dayOpen !== null}
-        onClose={() => setDayOpen(null)}
+        onClose={() => {
+          setDayOpen(null);
+          setPresetStart(false);
+        }}
+        presetStart={presetStart}
         date={dayOpen ?? cycle.today}
         entry={dayOpen ? entryFor(dayOpen) : null}
         periods={cycle.periods}
@@ -364,8 +384,11 @@ function TodayCard({
   onLog: () => void;
 }) {
   const p = cycle.prediction;
+  const lastDay = !!cycle.current && cycle.current.end === cycle.today && !cycle.current.endGuessed;
   const headline = cycle.current
-    ? `Day ${cycle.day} of your ${word.toLowerCase()}`
+    ? lastDay
+      ? `Day ${cycle.day}, the last day of your ${word.toLowerCase()}`
+      : `Day ${cycle.day} of your ${word.toLowerCase()}`
     : p.kind === 'window'
       ? p.passed
         ? `Expected ${windowText(p.from, p.to)}`
@@ -402,7 +425,7 @@ function TodayCard({
       </h2>
       {sub ? <p className="type-meta mt-1 text-text-2">{sub}</p> : null}
       <div className="mt-5 grid grid-cols-2 gap-2">
-        {logs ? (
+        {logs && !lastDay ? (
           cycle.current ? (
             <SecondaryButton block onClick={onEnd} data-cycle-end>
               {word} ended
@@ -413,7 +436,12 @@ function TodayCard({
             </PrimaryButton>
           )
         ) : null}
-        <SecondaryButton block onClick={onLog} data-cycle-log className={logs ? '' : 'col-span-2'}>
+        <SecondaryButton
+          block
+          onClick={onLog}
+          data-cycle-log
+          className={logs && !lastDay ? '' : 'col-span-2'}
+        >
           Log today
         </SecondaryButton>
       </div>

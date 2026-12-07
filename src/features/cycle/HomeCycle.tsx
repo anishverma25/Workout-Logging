@@ -4,11 +4,12 @@ import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { logCycleDay } from '@/data/repositories/health';
 import { methodRule } from '@/domain/cycle/context';
+import { mayBeSpotting } from '@/domain/cycle/cycles';
 import { bleedWord, windowText } from './copy';
 import { closeHomeCard, declineInvite, useCycle } from './useCycle';
 
 /**
- * One slim line under the week on Home (plan section 6.4): the day of her period or the next
+ * One slim line near the top of Home (plan section 6.4): the day of her period or the next
  * window, with one tap to log a start or an end. Hidden in discreet mode and when she has not
  * set it up, and for methods with nothing to predict or log.
  */
@@ -29,10 +30,12 @@ export function HomeCycleLine() {
     ? (cycle.day ?? 0) >= 5
       ? { label: 'Ended today', run: { periodEnd: true } }
       : null
-    : { label: 'Started today', run: { periodStart: true } };
+    : mayBeSpotting(cycle.periods, cycle.today)
+      ? null
+      : { label: 'Started today', run: { periodStart: true } };
   return (
     <div
-      className="mt-3 flex items-center gap-3 border-t-[0.5px] border-divider pt-3"
+      className="flex items-center gap-3 rounded-card bg-surface py-2.5 pr-2.5 pl-3"
       data-home-cycle
     >
       <span
