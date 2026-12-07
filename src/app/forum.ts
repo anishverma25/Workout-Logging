@@ -125,7 +125,14 @@ export interface Me {
 
 export interface ActivityItem {
   id: number;
-  kind: 'reply' | 'followed_reply' | 'best_answer' | 'karma_milestone' | 'reward' | 'moderation';
+  kind:
+    | 'reply'
+    | 'followed_reply'
+    | 'mention'
+    | 'best_answer'
+    | 'karma_milestone'
+    | 'reward'
+    | 'moderation';
   postId: string | null;
   postTitle: string | null;
   actor: string;
@@ -485,6 +492,19 @@ export const getActivity = () =>
       createdAt: str(a.created_at),
       read: a.read === true,
     })),
+  );
+
+export interface MentionSuggestion {
+  username: string;
+  verified: boolean;
+}
+
+/** Usernames starting with what follows "@" (server: at most 6, no blocks either way). */
+export const suggestMentions = (prefix: string) =>
+  call('forum_mention_suggest', { p_prefix: prefix }, (v) =>
+    arr(v)
+      .map((r): MentionSuggestion => ({ username: str(r.username), verified: r.verified === true }))
+      .filter((r) => r.username),
   );
 
 export const markActivityRead = () => call('forum_activity_read', {}, () => true);

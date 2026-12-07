@@ -23,6 +23,8 @@ import { WriteGate } from './gate';
 import { AuthorAvatar, AuthorName, TopicIcon } from './parts';
 import { useDockHeight } from './dock';
 import { POST_FONTS, fontFamilyCss, loadAllPostFonts, usePostFont } from './postFont';
+import { MentionList } from './mentions';
+import { useMentions } from './useMentions';
 
 type CardChoice = 'workouts_30' | 'workouts_90' | 'workouts_365' | 'workouts_all' | null;
 
@@ -144,6 +146,8 @@ function Composer({
   const [clientId] = useState(() => crypto.randomUUID());
   const file = useRef<HTMLInputElement>(null);
   const dock = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const mentions = useMentions(bodyRef, body, setBody);
   useDockHeight(dock);
   const max = kind === 'journey' ? LIMITS.journey : LIMITS.question;
 
@@ -301,9 +305,11 @@ function Composer({
             {kind === 'question' ? 'Details' : 'Your story'}
           </label>
           <textarea
+            ref={bodyRef}
             id="community-body"
             value={body}
             onChange={(e) => setBody(e.target.value)}
+            {...mentions.bind}
             maxLength={max}
             rows={kind === 'journey' ? 7 : 5}
             placeholder={
@@ -315,6 +321,9 @@ function Composer({
             className="type-body mt-2 block min-h-32 w-full resize-none bg-transparent text-[1rem] leading-[1.5] text-text-1 outline-none placeholder:text-text-3"
             data-body
           />
+          {mentions.open ? (
+            <MentionList list={mentions.list} pick={mentions.pick} className="mt-2 mb-1" />
+          ) : null}
         </div>
 
         <div

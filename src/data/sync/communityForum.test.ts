@@ -363,6 +363,47 @@ describe('Community', () => {
     expect(await reply(troll, p, 'I am sorry about that earlier.')).toMatch(/-/);
   });
 
+  it('tells people they were mentioned once, never the author, never through a block, anonymous stays anonymous (0047)', async () => {
+    const writer = await member('mentionwriter');
+    const named = await member('mentioned.one');
+    const other = await member('mentioned_two');
+    const blocker = await member('mentionblocker');
+    await as(blocker, `public.forum_block('member', null, $1)`, ['mentionwriter']);
+    type Act = { kind: string; actor: string; post_id: string | null; detail: string };
+    const mentions = async (id: string) =>
+      (await as<Act[] | null>(id, 'public.forum_activity_list()'))?.filter(
+        (a) => a.kind === 'mention',
+      ) ?? [];
+
+    // Case, punctuation after the name, a repeat and the author naming themself.
+    const postId = await post(writer, 'Form check please @Mentioned.One', {
+      body: 'Thanks @mentioned.one, @mentioned_two! Also @mentionwriter and @mentionblocker and email a@mentioned_two.com',
+    });
+    expect(await mentions(named)).toHaveLength(1);
+    expect((await mentions(named))[0]).toMatchObject({ actor: '@mentionwriter', post_id: postId });
+    expect(await mentions(other)).toHaveLength(1);
+    expect(await mentions(writer)).toHaveLength(0);
+    expect(await mentions(blocker)).toHaveLength(0);
+
+    // An anonymous reply names its thread label, never the account.
+    await reply(writer, postId, 'Same question from me @mentioned_two', true);
+    const anon = await mentions(other);
+    expect(anon).toHaveLength(2);
+    expect(JSON.stringify(anon)).not.toContain(writer);
+    expect(anon.some((a) => /^Anonymous Lifter/.test(a.actor))).toBe(true);
+
+    // Suggestions: prefix, never yourself, never through a block either way.
+    const names = async (id: string, q: string) =>
+      (await as<{ username: string }[]>(id, 'public.forum_mention_suggest($1)', [q])).map(
+        (r) => r.username,
+      );
+    expect(await names(writer, 'mentioned')).toEqual(['mentioned.one', 'mentioned_two']);
+    expect(await names(writer, 'mentionw')).toEqual([]);
+    expect(await names(writer, 'mentionb')).toEqual([]);
+    expect(await names(blocker, 'mentionw')).toEqual([]);
+    expect(await names(writer, 'x y')).toEqual([]);
+  });
+
   it('blocks an anonymous author without revealing them, and only their anonymous content', async () => {
     const blocker = await member('blocker');
     const anon = await member('anonposter');

@@ -64,6 +64,8 @@ import {
 import { useDockHeight } from './dock';
 import { usePostFont } from './postFont';
 import { EditSheet, ReportSheet } from './sheets';
+import { MentionList, MentionText } from './mentions';
+import { useMentions } from './useMentions';
 
 type Target = { kind: 'post' | 'reply' | 'media'; id: string };
 
@@ -783,7 +785,7 @@ function Linked({ text }: { text: string }) {
             {p.length > 56 ? '…' : ''}
           </a>
         ) : (
-          <span key={i}>{p}</span>
+          <MentionText key={i} text={p} />
         ),
       )}
     </>
@@ -854,6 +856,7 @@ const ReplyComposer = function ReplyComposer({
     }
   };
   const left = LIMITS.reply - body.length;
+  const mentions = useMentions(ref, body, setBody);
   const dock = useRef<HTMLDivElement>(null);
   useDockHeight(dock);
   return (
@@ -887,6 +890,9 @@ const ReplyComposer = function ReplyComposer({
           <p className="type-meta mb-2 text-danger-text" role="alert">
             {error}
           </p>
+        ) : null}
+        {mentions.open ? (
+          <MentionList list={mentions.list} pick={mentions.pick} className="mb-2 pl-11" />
         ) : null}
         <div className="flex items-end gap-2">
           <button
@@ -927,6 +933,7 @@ const ReplyComposer = function ReplyComposer({
               maxLength={LIMITS.reply}
               rows={1}
               onChange={(e) => setBody(e.target.value)}
+              {...mentions.bind}
               placeholder={
                 anonymous ? 'Reply anonymously' : question ? 'Write an answer' : 'Add a reply'
               }
