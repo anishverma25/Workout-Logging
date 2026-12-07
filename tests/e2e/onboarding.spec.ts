@@ -46,8 +46,9 @@ test('the tour comes first, then an account, then setup builds a personalised pl
   for (let i = 0; i < 3; i++) await next();
   await expect(page.locator('[data-tour-score]')).toContainText('points');
   await next();
-  // The rating as an award, then one member's words at a time.
-  await expect(page.locator('[data-tour-reviews] blockquote')).not.toBeEmpty();
+  // Fitness creators, one at a time, with their photo and handle; no stars.
+  await expect(page.locator('[data-tour-reviews] [data-creator] blockquote')).not.toBeEmpty();
+  await expect(page.locator('[data-tour-reviews] [data-creator]')).toContainText('@');
   for (let i = 0; i < 2; i++) await next();
   await page.getByRole('button', { name: 'Create my account' }).click();
 

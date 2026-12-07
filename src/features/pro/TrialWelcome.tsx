@@ -15,7 +15,7 @@ import { useEntitlement } from '@/app/entitlement';
 import { SecondaryButton, TextButton } from '@/components/kit';
 import { TRIAL_HOURS } from '@/domain/entitlement/entitlement';
 import { safeNext } from '@/features/account/next';
-import { QuoteSpotlight, RatingLaurel } from '@/features/tour/Reviews';
+import { CreatorReviews } from '@/features/tour/Reviews';
 import { formatCalendarDate } from '@/lib/format';
 import { PlansSection } from './Plans';
 
@@ -187,9 +187,15 @@ export function TrialWelcomePage() {
           </table>
         </div>
 
-        <section className="mt-10 flex flex-col gap-6" aria-label="What members say">
-          <RatingLaurel />
-          <QuoteSpotlight active />
+        <section
+          className="mt-10 flex flex-col gap-3"
+          aria-labelledby="trial-creators"
+          data-trial-reviews
+        >
+          <h2 id="trial-creators" className="type-title text-text-1">
+            What fitness creators say
+          </h2>
+          <CreatorReviews />
         </section>
 
         <div className="mt-8" data-trial-prices>
