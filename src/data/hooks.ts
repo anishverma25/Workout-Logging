@@ -28,6 +28,7 @@ import {
   type WorkoutView,
 } from './repositories/workoutView';
 import { loadTrainingData, pickProfile } from './repositories/training';
+import { loadHealth, type HealthData } from './repositories/health';
 
 export type QueryState<T> =
   | { status: 'loading'; data: undefined; error: undefined }
@@ -245,3 +246,6 @@ export const useBodyWeights = () =>
   useLiveData<BodyWeightEntry[]>(async () =>
     (await db.bodyWeights.toArray()).filter((e) => e.deletedAt === null),
   );
+
+/** Her cycle days and settings (private; see `repositories/health.ts`). */
+export const useHealthData = () => useLiveData<HealthData>(() => loadHealth(db));

@@ -69,7 +69,9 @@ export type Cause =
   | 'deload'
   | 'event'
   | 'pain'
-  | 'restore';
+  | 'restore'
+  /** Her cycle and health settings (pregnancy, a period near the weigh-ins). */
+  | 'health';
 
 interface ChangeBase {
   id: string;
@@ -158,6 +160,12 @@ export interface DecideInput {
   temporaries: Temporary[];
   /** Monday of the last deload week, if there was one. */
   lastDeload: string | null;
+  /**
+   * From her cycle and health settings, when she set them up (plan "Macrotrophy for women"):
+   * no calorie cut while pregnant or breastfeeding, and a cut waits a week when a period is
+   * near the weigh-ins. Missing: nothing changes.
+   */
+  cycle?: { noCut: 'pregnant' | null; periodNear: boolean };
   exercise: {
     name: (id: string) => string;
     keyOf: (id: string) => string | null;
@@ -271,6 +279,40 @@ function decideCalories(
       },
       hold: null,
     };
+
+  if (input.cycle?.noCut === 'pregnant') {
+    if (maintenance !== null && kcal <= maintenance - KCAL_ROUND)
+      return {
+        change: {
+          id: 'calories',
+          kind: 'calories',
+          from: kcal,
+          to: maintenance,
+          cause: 'health',
+          topic: 'cycle-health',
+          until: null,
+          title: {
+            en: `Calories ${kcalText(kcal)} to ${kcalText(maintenance)}`,
+            hi: `Calories ${kcalText(kcal)} se ${kcalText(maintenance)}`,
+          },
+          reason: {
+            en: 'You said you are pregnant or breastfeeding: the plan never cuts calories then. This is about your maintenance.',
+            hi: 'Aapne bataya ki aap pregnant hain ya breastfeed karti hain: tab plan kabhi calories kam nahi karta. Yeh aapka maintenance hai.',
+          },
+        },
+        hold: null,
+      };
+    return {
+      change: null,
+      hold: {
+        kind: 'calories',
+        reason: {
+          en: `Calories stay at ${kcalText(kcal)}: no cut while you are pregnant or breastfeeding.`,
+          hi: `Calories ${kcalText(kcal)} par rahengi: pregnancy ya breastfeeding mein koi cut nahi.`,
+        },
+      },
+    };
+  }
 
   if (event && EVENT_EFFECTS[event.kind].maintenance) {
     const label = EVENT_LABEL[event.kind];
@@ -387,6 +429,18 @@ function decideCalories(
       },
     };
   }
+  // A period near the weigh-ins: the weight may be water, so a cut waits a week (plan 9.3).
+  if (to < kcal && input.cycle?.periodNear)
+    return {
+      change: null,
+      hold: {
+        kind: 'calories',
+        reason: {
+          en: `Calories stay at ${kcalText(kcal)} this week: your period may be moving your weight. The plan checks again next week.`,
+          hi: `Is hafte calories ${kcalText(kcal)} par rahengi: aapka period weight badal sakta hai. Plan agle hafte phir check karega.`,
+        },
+      },
+    };
   const moving =
     Math.abs(share) < 0.0005
       ? { en: 'held steady', hi: 'steady raha' }

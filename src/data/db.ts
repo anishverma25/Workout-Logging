@@ -16,6 +16,10 @@ import type {
   WorkoutExercise,
   WorkoutSet,
   PlanItem,
+  CycleEntry,
+  HealthContext,
+  HealthLab,
+  ExerciseTag,
 } from '@/domain/models/schemas';
 
 /** Key-value records for app state that is not domain data (preferences, demo flags, timer). */
@@ -42,7 +46,11 @@ export type DomainTable =
   | 'customFoods'
   | 'waterLogs'
   | 'activityLogs'
-  | 'planItems';
+  | 'planItems'
+  | 'cycleEntries'
+  | 'healthContext'
+  | 'healthLabs'
+  | 'exerciseTags';
 
 /** What the outbox can hold: domain records, plus the preferences stored in meta. */
 export type SyncTable = DomainTable | 'preferences';
@@ -90,6 +98,10 @@ export class WorkoutDatabase extends Dexie {
   waterLogs!: EntityTable<WaterLog, 'id'>;
   activityLogs!: EntityTable<ActivityLog, 'id'>;
   planItems!: EntityTable<PlanItem, 'id'>;
+  cycleEntries!: EntityTable<CycleEntry, 'id'>;
+  healthContext!: EntityTable<HealthContext, 'id'>;
+  healthLabs!: EntityTable<HealthLab, 'id'>;
+  exerciseTags!: EntityTable<ExerciseTag, 'id'>;
   meta!: EntityTable<MetaRecord, 'key'>;
   outbox!: EntityTable<OutboxEntry, 'id'>;
 
@@ -144,6 +156,14 @@ export class WorkoutDatabase extends Dexie {
     this.version(6).stores({
       planItems: 'id, kind, status, origin',
     });
+    // v7: cycle and health (private): period days, the method and settings, blood tests and
+    // private exercise tags. New tables only; nothing existing changes.
+    this.version(7).stores({
+      cycleEntries: 'id, date, origin',
+      healthContext: 'id, effectiveFrom, origin',
+      healthLabs: 'id, date, origin',
+      exerciseTags: 'id, date, workoutId, origin',
+    });
     // Another tab opened a newer version of the app and wants to upgrade this database. Dexie
     // closes this connection (after any write in progress finishes); the app says so once.
     this.on('versionchange', (event) => {
@@ -171,6 +191,10 @@ export class WorkoutDatabase extends Dexie {
       this.waterLogs,
       this.activityLogs,
       this.planItems,
+      this.cycleEntries,
+      this.healthContext,
+      this.healthLabs,
+      this.exerciseTags,
     ] as const;
   }
 }

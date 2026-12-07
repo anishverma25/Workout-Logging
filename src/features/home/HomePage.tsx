@@ -1,3 +1,4 @@
+import { NewCycleCard } from '@/features/cycle/HomeCycle';
 import { isHardSet } from '@/domain/analytics/muscles';
 import { isWorkingSet } from '@/domain/analytics/sessions';
 import { wrapped, wrappedDue } from '@/domain/share/wrapped';
@@ -107,6 +108,10 @@ export function HomePage() {
           brain={brain}
         />
       ) : null}
+
+      <div className="mb-6 empty:hidden">
+        <NewCycleCard />
+      </div>
 
       {training.status === 'loading' ? <HomeSkeleton /> : null}
       {training.status === 'error' ? (

@@ -20,6 +20,61 @@ export interface Citation {
 }
 
 export const CITATIONS: Record<string, Citation> = {
+  // Cycle and health (December 2026): links as given in the plan's source list.
+  colensoSemple2023: {
+    id: 'colensoSemple2023',
+    authors: 'Colenso-Semple LM, D’Souza AC, Elliott-Sale KJ, Phillips SM',
+    year: 2023,
+    title:
+      'Current evidence shows no influence of women’s menstrual cycle phase on acute strength performance or adaptations to resistance exercise training',
+    journal: 'Frontiers in Sports and Active Living',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/',
+    openAccess: true,
+  },
+  bruinvels2021: {
+    id: 'bruinvels2021',
+    authors: 'Bruinvels G, Goldsmith E, Blagrove R, and colleagues',
+    year: 2021,
+    title:
+      'Prevalence and frequency of menstrual cycle symptoms are associated with availability to train and compete: a study of 6812 exercising women recruited using the Strava exercise app',
+    journal: 'British Journal of Sports Medicine',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/33199360/',
+    openAccess: false,
+  },
+  higham1990: {
+    id: 'higham1990',
+    authors: 'Higham JM, O’Brien PM, Shaw RW',
+    year: 1990,
+    title: 'Assessment of menstrual blood loss using a pictorial chart',
+    journal: 'British Journal of Obstetrics and Gynaecology',
+    url: 'https://read.qxmd.com/read/2400752/assessment-of-menstrual-blood-loss-using-a-pictorial-chart',
+    openAccess: false,
+  },
+  cdcHmb: {
+    id: 'cdcHmb',
+    authors: 'Centers for Disease Control and Prevention',
+    title: 'About heavy menstrual bleeding',
+    journal: 'CDC',
+    url: 'https://cdc.gov/female-blood-disorders/about/heavy-menstrual-bleeding.html',
+    openAccess: true,
+  },
+  msdIud: {
+    id: 'msdIud',
+    authors: 'MSD Manual Professional Version',
+    title: 'Comparison of intrauterine devices',
+    journal: 'MSD Manual',
+    url: 'https://www.msdmanuals.com/professional/multimedia/table/comparison-of-intrauterine-devices',
+    openAccess: true,
+  },
+  moore2023: {
+    id: 'moore2023',
+    authors: 'Moore and colleagues',
+    year: 2023,
+    title: 'Fluid across the menstrual cycle',
+    journal: 'Nutrients 15(2):429',
+    url: 'https://www.mdpi.com/2072-6643/15/2/429',
+    openAccess: true,
+  },
   pelland2026: {
     id: 'pelland2026',
     authors: 'Pelland JC, Remmert JF, Robinson ZP, Hinson SR, Zourdos MC',
@@ -556,6 +611,17 @@ export const METRIC_EVIDENCE: Record<
   personalRecords: { kind: 'definition', citations: [] },
   workoutsPerWeek: { kind: 'definition', citations: [] },
   trialLength: { kind: 'definition', citations: [] },
+  cycleHealth: {
+    kind: 'evidence',
+    citations: [
+      'colensoSemple2023',
+      'bruinvels2021',
+      'higham1990',
+      'cdcHmb',
+      'msdIud',
+      'moore2023',
+    ],
+  },
   groupScore: { kind: 'definition', citations: ['acsm2026', 'zourdos2016', 'morton2018'] },
   weeklyReport: {
     kind: 'evidence',

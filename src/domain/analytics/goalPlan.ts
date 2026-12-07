@@ -50,6 +50,8 @@ export interface TargetInput {
   heightCm?: number | null;
   /** When known and under 18, the plan never cuts calories. */
   age?: number | null;
+  /** Pregnant or breastfeeding (her health settings): the plan never cuts calories. */
+  pregnant?: boolean;
 }
 
 export interface TargetPlan {
@@ -76,7 +78,8 @@ export type IntakeStatus =
   | 'wrong_way'
   | 'too_low'
   | 'target_too_low'
-  | 'under_18';
+  | 'under_18'
+  | 'pregnant';
 
 export interface IntakeOutcome {
   status: IntakeStatus;
@@ -108,8 +111,10 @@ export function unsafeTarget(input: {
   targetKg: number;
   heightCm?: number | null;
   age?: number | null;
-}): 'target_too_low' | 'under_18' | null {
+  pregnant?: boolean;
+}): 'target_too_low' | 'under_18' | 'pregnant' | null {
   if (direction(input.weightKg, input.targetKg) !== 'lose') return null;
+  if (input.pregnant) return 'pregnant';
   if (input.age != null && input.age < ADULT_AGE) return 'under_18';
   if (input.heightCm && bmi(input.targetKg, input.heightCm) < MIN_TARGET_BMI)
     return 'target_too_low';

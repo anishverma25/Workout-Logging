@@ -125,6 +125,10 @@ export async function copyGuestData(
   const waterLogs = await own<SyncedRecord>('waterLogs');
   const activityLogs = await own<SyncedRecord>('activityLogs');
   const planItems = await own<SyncedRecord>('planItems');
+  const cycleEntries = await own<SyncedRecord>('cycleEntries');
+  const healthContext = await own<SyncedRecord>('healthContext');
+  const healthLabs = await own<SyncedRecord>('healthLabs');
+  const exerciseTags = await own<SyncedRecord>('exerciseTags');
 
   const plan: [DomainTable, SyncedRecord[]][] = [
     ['profiles', profiles],
@@ -143,6 +147,10 @@ export async function copyGuestData(
     ['waterLogs', waterLogs],
     ['activityLogs', activityLogs],
     ['planItems', planItems],
+    ['cycleEntries', cycleEntries],
+    ['healthContext', healthContext],
+    ['healthLabs', healthLabs],
+    ['exerciseTags', exerciseTags],
   ];
 
   // Read before the account transaction: awaiting another database inside it would end it.

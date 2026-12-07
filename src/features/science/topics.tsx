@@ -1,5 +1,15 @@
 import { PROTEIN_DAY_SHARE } from '@/domain/nutrition/analysis';
 import {
+  CYCLES_FOR_LOGS,
+  CYCLES_IN_WINDOW,
+  GUESS_END_DAYS,
+  MAX_CYCLE_DAYS,
+  MAX_WINDOW_DAYS,
+  PBAC_HEAVY,
+  PBAC_POINTS,
+  SPOTTING_GAP_DAYS,
+} from '@/domain/cycle/cycles';
+import {
   CUT_BAND,
   DELOAD_SHARE,
   KCAL_ROUND,
@@ -735,6 +745,57 @@ export const SCIENCE: TopicGroup[] = [
     id: 'body',
     title: 'Body',
     topics: [
+      {
+        id: 'cycle-health',
+        title: 'Your cycle, training and food',
+        evidence: 'cycleHealth',
+        shows:
+          'What Cycle and health tracks and the rules it follows: your periods and how you feel, your next window, the bleeding chart, what changes with your method, and the two rules that stop the app misreading your body.',
+        formulas: [
+          {
+            tex: String.raw`\text{score} = \sum \text{pads} \times \{1, 5, ${PBAC_POINTS.pad.full}\} + \sum \text{tampons} \times \{1, 5, ${PBAC_POINTS.tampon.full}\} + \text{clots} + \text{flooding}`,
+            spoken:
+              'The bleeding chart score adds 1, 5 or 20 points for each pad and 1, 5 or 10 for each tampon, by how soaked it was, plus clots and flooding',
+            where: `Small clots ${PBAC_POINTS.clotSmall} point, large clots ${PBAC_POINTS.clotLarge}, each time it leaked through ${PBAC_POINTS.flooding}, summed over one period. A cup is counted in ml and cloth pads as changes, because the chart was not made for them.`,
+          },
+          {
+            tex: String.raw`\text{window} = \text{last start} + [\min, \max] \text{ of your last } ${CYCLES_IN_WINDOW} \text{ cycles}`,
+            spoken:
+              'Your next window runs from your last start plus your shortest recent cycle to your last start plus your longest',
+            where: `Once ${CYCLES_FOR_LOGS} cycles are logged; before that, the range you told us. No window when your cycles differ by more than ${MAX_WINDOW_DAYS} days or one was longer than ${MAX_CYCLE_DAYS}.`,
+          },
+        ],
+        why: [
+          <>
+            An umbrella review of five systematic reviews (Colenso-Semple and colleagues, 2023)
+            found little or no effect of the phase of the cycle on strength or muscle gain, so the
+            app never changes training by a calendar phase. Symptoms are a different matter: in
+            6,812 women who exercise (Bruinvels and colleagues, 2021), most reported tiredness and
+            cramps, so the app goes by what you tell it, not by a date.
+          </>,
+          <>
+            The bleeding chart (Higham and colleagues, 1990) is the pictorial chart gynaecologists
+            use; a score of {PBAC_HEAVY} or more matched heavy bleeding in the original study. Signs
+            worth checking (CDC): changing a pad or tampon in under 2 hours, soaking through every
+            hour, a period over 7 days, large clots, or tiredness and breathlessness.
+          </>,
+          <>
+            Methods change what to expect (MSD Manual): copper coils often bring heavier periods and
+            cramps; hormonal coils, implants and injections often bring irregular or no bleeding. So
+            the window is only shown for regular cycles and the copper coil.
+          </>,
+          <>
+            Weight can move a little around a period, mostly as water (a small trial, Moore and
+            colleagues 2023, found no clear difference on average, so the app never subtracts a
+            fixed amount). Two rules protect you now: while you are pregnant or breastfeeding the
+            app never plans or allows a calorie cut, and when a period starts near your weigh-ins, a
+            calorie cut waits one week.
+          </>,
+        ],
+        forYou:
+          'Log your period start and end, and what you use. Train as you feel: a shorter or lighter session on a hard day is fine, and light movement can ease cramps for some people.',
+        limits: `The window is from your own past cycles or your answer, never one exact date, and never for birth control. Spotting does not start a cycle; a start within ${SPOTTING_GAP_DAYS} days of the last asks first, and a period with no end logged is closed after ${GUESS_END_DAYS} days as a guess. The score is self-reported, for your doctor, not a diagnosis. Tracking is for 18 and over for now.`,
+      },
       {
         id: 'body-weight',
         title: 'Body weight trend',

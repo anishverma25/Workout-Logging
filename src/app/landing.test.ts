@@ -11,7 +11,7 @@ import {
   PRO_GROUPS,
 } from '@/domain/entitlement/limits';
 import { LANDING_ATTR, wantsLanding } from './landing';
-import { COACHING_PRICE, FAQ, PUBLIC_PRICES, fillLanding, structuredData } from './marketing';
+import { FAQ, PUBLIC_PRICES, fillLanding, structuredData } from './marketing';
 import { CARDS, CREATORS, LANDING_FAQ, LP, MORE, SPOTLIGHTS, igUrl } from './landingPage';
 import { PUBLIC_PAGES } from './publicPages';
 
@@ -213,7 +213,6 @@ describe('public home page', () => {
     expect(LANDING).not.toMatch(/<s[ >]/);
     expect(LANDING).not.toMatch(/early bird/i);
     expect(LANDING).not.toMatch(/₹[\d,]+ a day/);
-    expect(COACHING_PRICE).toBe(999);
   });
 
   it('states the plan limits the app enforces', () => {

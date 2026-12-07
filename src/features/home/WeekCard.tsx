@@ -1,3 +1,4 @@
+import { HomeCycleLine } from '@/features/cycle/HomeCycle';
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import type { DashboardModel } from '@/domain/analytics/dashboard';
@@ -58,6 +59,7 @@ export function WeekCard({
       <div className="rounded-card bg-surface p-4">
         <WeekRings week={week} />
         <WeekStrip days={days} />
+        <HomeCycleLine />
       </div>
       <BottomSheet open={about} onClose={() => setAbout(false)} title="This week">
         {about ? (

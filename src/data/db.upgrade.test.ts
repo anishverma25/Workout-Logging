@@ -26,6 +26,12 @@ const HISTORY: Record<string, string | null>[] = [
   { foodLogs: 'id, date, foodId, origin', customFoods: 'id, origin' },
   { waterLogs: 'id, date, origin', activityLogs: 'id, date, kind, origin' },
   { planItems: 'id, kind, status, origin' },
+  {
+    cycleEntries: 'id, date, origin',
+    healthContext: 'id, effectiveFrom, origin',
+    healthLabs: 'id, date, origin',
+    exerciseTags: 'id, date, workoutId, origin',
+  },
 ];
 const CURRENT = HISTORY.length;
 
@@ -106,6 +112,8 @@ describe('database upgrades keep every row', () => {
       // Tables added later exist and work.
       await db.planItems.put({ id: 'pi1', kind: 'event', status: 'active', ...base } as never);
       expect(await db.planItems.count()).toBe(1);
+      await db.cycleEntries.put({ id: 'ce1', date: '2026-12-01', data: {}, ...base } as never);
+      expect(await db.cycleEntries.count()).toBe(1);
       await db.delete();
     });
   }

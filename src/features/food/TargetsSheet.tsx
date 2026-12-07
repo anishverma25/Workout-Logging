@@ -10,6 +10,8 @@ import {
 } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
+import { useHealthData } from '@/data/hooks';
+import { latestContext, noCutReason } from '@/domain/cycle/context';
 import { ProfileError, saveTargetSettings } from '@/data/repositories/profile';
 import type { EnergyPlan } from '@/domain/analytics/body';
 import type { Profile } from '@/domain/models/schemas';
@@ -48,6 +50,7 @@ export function TargetsSheet({
     <BottomSheet open={open} onClose={onClose} title="Your daily targets" wide>
       {open && profile ? (
         <TargetsBody
+          maintenanceKcal={energy?.tdee ?? null}
           profile={profile}
           calc={calculatedTargets(energy, weightKg)}
           weightKg={weightKg}
@@ -62,17 +65,21 @@ type Field = 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fibreG' | 'waterMl';
 type MacroField = 'proteinG' | 'carbsG' | 'fatG' | 'fibreG';
 
 function TargetsBody({
+  maintenanceKcal,
   profile,
   calc,
   weightKg,
   onDone,
 }: {
+  maintenanceKcal: number | null;
   profile: Profile;
   calc: CalculatedTargets | null;
   weightKg: number | null;
   onDone: () => void;
 }) {
   const toast = useToast();
+  const health = useHealthData();
+  const pregnant = !!noCutReason(latestContext(health.data?.contexts ?? [])?.data);
   const [mode, setMode] = useState<TargetMode | null>(targetMode(profile));
   // Only the numbers the person typed are theirs; the macros they leave alone are recommended
   // from their calories and goal, and move when the calories or another macro change.
@@ -122,6 +129,13 @@ function TargetsBody({
   // Own calories under the plan's floor need one confirmation (batch 10, D11).
   const [confirmLow, setConfirmLow] = useState(false);
   const low = mode === 'own' && own.kcal !== null && own.kcal < MIN_DAILY_KCAL;
+  // Pregnant or breastfeeding: the app never sets a target under maintenance (plan 8.9).
+  const underMaintenance =
+    pregnant &&
+    mode === 'own' &&
+    own.kcal !== null &&
+    maintenanceKcal !== null &&
+    own.kcal < maintenanceKcal - 50;
 
   async function save() {
     if (!mode) return;
@@ -300,7 +314,19 @@ function TargetsBody({
             it.
           </p>
         ) : null}
-        <PrimaryButton block onClick={() => void save()} loading={busy} disabled={!mode}>
+        {underMaintenance ? (
+          <p className="type-meta text-text-2" role="alert" data-pregnant-calories>
+            While you’re pregnant or breastfeeding, the app doesn’t set calories under your
+            maintenance, about {maintenanceKcal!.toLocaleString('en-IN')} kcal. Your doctor can
+            tell you what’s right for you.
+          </p>
+        ) : null}
+        <PrimaryButton
+          block
+          onClick={() => void save()}
+          loading={busy}
+          disabled={!mode || underMaintenance}
+        >
           {mode === 'calculated'
             ? 'Use these targets'
             : low && confirmLow

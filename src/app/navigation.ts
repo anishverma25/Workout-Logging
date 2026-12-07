@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  ClipboardList,
   CalendarRange,
   CircleUserRound,
   Flame,
@@ -79,7 +78,6 @@ export const SECONDARY_NAV: NavItem[] = [
   { to: '/settings', label: 'Settings', icon: Settings, tone: 'graphite', group: 'app' },
   { to: '/whats-new', label: 'What is new', icon: Gift, tone: 'lime', group: 'app' },
   { to: '/pro', label: 'Pro', icon: Crown, tone: 'plum', group: 'app' },
-  { to: '/coaching', label: '1:1 coaching', icon: ClipboardList, tone: 'lime', group: 'app' },
   {
     to: '/feedback',
     label: 'Send feedback',

@@ -2,7 +2,8 @@ import { ageFromBirthDate } from '@/lib/dates';
 import { useMemo } from 'react';
 import { reportWindow } from '@/app/weeklyReport';
 import { db } from '@/data/db';
-import { useLiveData, usePreferences, useTrainingData } from '@/data/hooks';
+import { useHealthData, useLiveData, usePreferences, useTrainingData } from '@/data/hooks';
+import { cycleSafety } from '@/domain/cycle/safety';
 import { SYSTEM_EXERCISE_KEYS, exerciseIdFor } from '@/data/library/exercises';
 import {
   decisionsFrom,
@@ -43,8 +44,10 @@ export function useBrain(now: Date) {
   const food = useFoodContextFrom(now, training);
   const items = usePlanItems();
   const prefs = usePreferences();
+  const health = useHealthData();
   const data = training.data;
-  const ready = food.status === 'success' && items.status === 'success' && !!data;
+  const ready =
+    food.status === 'success' && items.status === 'success' && health.status !== 'loading' && !!data;
   // Recomputed when the hour changes, not every minute.
   const hour = Math.floor(now.getTime() / 3_600_000);
 
@@ -143,6 +146,9 @@ export function useBrain(now: Date) {
             })),
           temporaries: temporariesFrom(items.data),
           lastDeload: lastDeloadFrom(items.data),
+          cycle: health.data
+            ? cycleSafety(health.data.entries, health.data.contexts, nextWeekStart)
+            : undefined,
           exercise: {
             name: (id) => names.get(id) ?? 'Exercise',
             keyOf: (id) => KEY_BY_ID.get(id) ?? null,
@@ -177,6 +183,7 @@ export function useBrain(now: Date) {
     food.snapshot,
     food.targets.kcal,
     food.targets.proteinG,
+    health.data,
   ]);
 
   return {

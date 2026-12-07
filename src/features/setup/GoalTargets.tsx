@@ -132,6 +132,10 @@ function Timeline({
       main =
         'Under 18, your body is still growing, so the plan holds your weight and builds strength instead of cutting.';
       break;
+    case 'pregnant':
+      main =
+        'Paused while you’re pregnant or breastfeeding: the plan holds your weight and never cuts calories.';
+      break;
     case 'no_change':
       main = `At ${kcalText(kcal)} kcal your weight would hold, so you would not reach ${target}.`;
       break;

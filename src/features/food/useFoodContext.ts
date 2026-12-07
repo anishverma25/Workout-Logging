@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { useSharedFoods } from '@/app/sharedFoods';
-import { useFoodData, useTrainingData, type QueryState } from '@/data/hooks';
+import { useFoodData, useHealthData, useTrainingData, type QueryState } from '@/data/hooks';
+import { latestContext, noCutReason } from '@/domain/cycle/context';
 import { customToFood, FOODS } from '@/data/library/foods';
 import { moreFoodsStore } from '@/data/library/moreFoods';
 import { bodySnapshot } from '@/domain/analytics/body';
@@ -38,6 +39,8 @@ export function useFoodContext(now: Date) {
 /** The same, for screens that already read the training data. */
 export function useFoodContextFrom(now: Date, training: QueryState<TrainingData>) {
   const food = useFoodData();
+  const health = useHealthData();
+  const noDeficit = !!noCutReason(latestContext(health.data?.contexts ?? [])?.data);
   const data = training.data;
   const profile = data?.profile ?? null;
 
@@ -53,8 +56,9 @@ export function useFoodContextFrom(now: Date, training: QueryState<TrainingData>
       measurements: data.measurements,
       loggedDaysPerWeek: loggedDaysPerWeek(buildSessions(data), at),
       now: at,
+      noDeficit,
     });
-  }, [data, profile, day]);
+  }, [data, profile, day, noDeficit]);
 
   const more = useSyncExternalStore(moreFoodsStore.subscribe, moreFoodsStore.get);
   const shared = useSharedFoods();

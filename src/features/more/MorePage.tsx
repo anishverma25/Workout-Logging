@@ -1,7 +1,17 @@
 import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
 import { IMPORT_APPS_LINE } from '@/features/import/otherApps';
 import { Link } from 'react-router';
-import { ChevronRight, Crown, FileUp, RefreshCw, Sparkles } from 'lucide-react';
+import {
+  ChevronRight,
+  Crown,
+  Droplet,
+  FileUp,
+  HeartPulse,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
+import { DISCREET_TITLE, PAGE_TITLE } from '@/features/cycle/copy';
+import { useCycle } from '@/features/cycle/useCycle';
 import { useAccount } from '@/app/account';
 import { useEntitlement } from '@/app/entitlement';
 import { applyUpdate, usePwa } from '@/app/pwa';
@@ -12,7 +22,6 @@ import { SyncBadge } from '@/features/account/SyncStatus';
 import { useProfile } from '@/data/hooks';
 import { LegalLinks } from '@/features/legal/LegalPage';
 import { ProRow } from '@/features/pro/ProRow';
-import { CoachingRow } from '@/features/coaching/CoachingRow';
 import { GOAL_LABEL, EXPERIENCE_LABEL } from '@/domain/models/labels';
 
 const GROUPS: { key: NonNullable<NavItem['group']>; title: string }[] = [
@@ -42,14 +51,12 @@ export function MorePage() {
           <ProfileCard />
           {/* Pro sits right under the person, with its price (owner request, UI v3 A2). */}
           <ProRow />
-          <CoachingRow />
         </div>
         <ReloadNote />
         {GROUPS.map((g) => (
           <ListGroup key={g.key} title={g.title}>
             {MORE_NAV.filter(
-              (i) =>
-                i.group === g.key && i.to !== '/profile' && i.to !== '/pro' && i.to !== '/coaching',
+              (i) => i.group === g.key && i.to !== '/profile' && i.to !== '/pro',
             ).map((i) => (
               <ListRow
                 key={i.to}
@@ -60,6 +67,7 @@ export function MorePage() {
                 detail={i.to === '/account' ? email : undefined}
               />
             ))}
+            {g.key === 'you' ? <CycleRow /> : null}
             {g.key === 'app' ? (
               <>
                 <ListRow
@@ -141,5 +149,23 @@ function ProfileCard() {
       </span>
       <ChevronRight className="size-5 shrink-0 text-text-3" aria-hidden />
     </Link>
+  );
+}
+
+/**
+ * Cycle and health, for everyone but men (it appears if sex is changed in Profile). In discreet
+ * mode it is just "Health", with a neutral icon.
+ */
+function CycleRow() {
+  const cycle = useCycle();
+  if (cycle.loading || cycle.audience === 'hidden') return null;
+  return (
+    <ListRow
+      to="/cycle"
+      icon={cycle.discreet ? HeartPulse : Droplet}
+      tone="sky"
+      title={cycle.discreet ? DISCREET_TITLE : PAGE_TITLE}
+      detail={cycle.on || cycle.discreet ? undefined : 'Private. Set up in a minute.'}
+    />
   );
 }

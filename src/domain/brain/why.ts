@@ -156,6 +156,13 @@ function steps(c: Change): Text[] {
           hi: 'Is hafte jitna ho sake kijiye. Kuch nahi bigadta: baad mein plan apne aap normal ho jayega.',
         },
       ];
+    case 'health':
+      return [
+        {
+          en: 'Eat at about your maintenance. Your doctor can tell you what is right for you now.',
+          hi: 'Lagbhag apne maintenance par khaiye. Abhi aapke liye kya sahi hai, aapke doctor bata sakte hain.',
+        },
+      ];
     case 'restore':
       return [
         {

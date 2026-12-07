@@ -107,6 +107,12 @@ export const router = createBrowserRouter([
         path: 'trial',
         lazy: page(() => import('@/features/pro/TrialWelcome'), 'TrialWelcomePage'),
       },
+      // Setting up cycle and health: right after account setup (with the invitation) or from
+      // the page in More.
+      {
+        path: 'cycle/setup',
+        lazy: page(() => import('@/features/cycle/CycleSetupPage'), 'CycleSetupPage'),
+      },
       // Bringing history over from any other app: setup's first step, More and Settings.
       {
         path: 'import',
@@ -247,9 +253,11 @@ export const router = createBrowserRouter([
             path: 'groups/:groupId',
             lazy: page(() => import('@/features/groups/GroupPage'), 'GroupPage'),
           },
+          // 1:1 coaching ended in December 2026: old links open Pro.
+          { path: 'coaching', element: <Navigate to="/pro" replace /> },
           {
-            path: 'coaching',
-            lazy: page(() => import('@/features/coaching/CoachingPage'), 'CoachingPage'),
+            path: 'cycle',
+            lazy: page(() => import('@/features/cycle/CyclePage'), 'CyclePage'),
           },
           { path: 'more', lazy: page(() => import('@/features/more/MorePage'), 'MorePage') },
           {
