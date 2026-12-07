@@ -655,8 +655,8 @@ function SetupFlow({
                   />
                   {draft.sex === 'female' && (cycleAge === null || cycleAge >= 18) ? (
                     <p className="type-meta mt-2 text-text-2" data-cycle-hint>
-                      Want the app to work around your cycle too? You can set it up after this,
-                      or skip.
+                      Want the app to work around your cycle too? You can set it up after this, or
+                      skip.
                     </p>
                   ) : null}
                 </div>

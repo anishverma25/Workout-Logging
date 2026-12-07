@@ -41,7 +41,10 @@ test('Add food: create your own at the top, results in their own boxes, honey fi
   test.setTimeout(90_000);
   await signUpFresh(page, { tag: 'addfood' });
   await page.goto('/food');
-  await page.getByRole('button', { name: /^Add food/ }).first().click();
+  await page
+    .getByRole('button', { name: /^Add food/ })
+    .first()
+    .click();
   const sheet = page.getByRole('dialog', { name: 'Add food' });
   const create = sheet.locator('[data-create-own-food]');
   await expect(create).toBeVisible();

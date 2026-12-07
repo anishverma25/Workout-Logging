@@ -47,7 +47,10 @@ export function useBrain(now: Date) {
   const health = useHealthData();
   const data = training.data;
   const ready =
-    food.status === 'success' && items.status === 'success' && health.status !== 'loading' && !!data;
+    food.status === 'success' &&
+    items.status === 'success' &&
+    health.status !== 'loading' &&
+    !!data;
   // Recomputed when the hour changes, not every minute.
   const hour = Math.floor(now.getTime() / 3_600_000);
 

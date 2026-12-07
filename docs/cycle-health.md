@@ -12,12 +12,12 @@ adds the four tables below, `workouts.easy_day`, the Community mention functions
 
 ## Data
 
-| Table (Dexie v7) | One row per | Holds |
-| --- | --- | --- |
-| `cycle_entries` (`cycleEntries`) | day | start or end, flow, pad and tampon counts by soak, clots, flooding, symptoms, note |
-| `health_context` (`healthContext`) | change of settings | method, stated cycle length, hard days, products, discreet, prediction on, consent version |
-| `health_labs` (`healthLabs`) | test | haemoglobin or ferritin (pass 1B shows them) |
-| `exercise_tags` (`exerciseTags`) | exercise in a workout | leak or pressure (pass 1B) |
+| Table (Dexie v7)                   | One row per           | Holds                                                                                      |
+| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `cycle_entries` (`cycleEntries`)   | day                   | start or end, flow, pad and tampon counts by soak, clots, flooding, symptoms, note         |
+| `health_context` (`healthContext`) | change of settings    | method, stated cycle length, hard days, products, discreet, prediction on, consent version |
+| `health_labs` (`healthLabs`)       | test                  | haemoglobin or ferritin (pass 1B shows them)                                               |
+| `exercise_tags` (`exerciseTags`)   | exercise in a workout | leak or pressure (pass 1B)                                                                 |
 
 All four have RLS with own-row policies and no access for visitors. Writes go through
 `src/data/repositories/health.ts`. A day's row id is stable per account and date, so two phones

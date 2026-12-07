@@ -317,8 +317,8 @@ function TargetsBody({
         {underMaintenance ? (
           <p className="type-meta text-text-2" role="alert" data-pregnant-calories>
             While you’re pregnant or breastfeeding, the app doesn’t set calories under your
-            maintenance, about {maintenanceKcal!.toLocaleString('en-IN')} kcal. Your doctor can
-            tell you what’s right for you.
+            maintenance, about {maintenanceKcal!.toLocaleString('en-IN')} kcal. Your doctor can tell
+            you what’s right for you.
           </p>
         ) : null}
         <PrimaryButton

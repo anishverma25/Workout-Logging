@@ -266,7 +266,9 @@ test('a webhook with a bad signature changes nothing', async () => {
   expect(res.status).toBe(401);
 });
 
-test('1:1 coaching has ended: old links open Pro and it is not offered anywhere', async ({ page }) => {
+test('1:1 coaching has ended: old links open Pro and it is not offered anywhere', async ({
+  page,
+}) => {
   await signUp(page);
   await page.goto('/coaching');
   await expect(page).toHaveURL(/\/pro$/);
