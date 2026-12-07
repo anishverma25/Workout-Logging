@@ -2,7 +2,17 @@ import { FREE_ROUTINES } from '@/domain/entitlement/limits';
 import type { ReactNode } from 'react';
 import { BrainArt, FoodArt, LifeArt, NowArt, PlanArt, SocialArt, VoiceArt } from './whatsNewArt';
 import { BoardArt, LookArt, PayArt } from './whatsNewArt2';
-import { AnswerShot, AskShot, FeedShot, KarmaShot, MealsShot } from './whatsNewShots';
+import {
+  AnswerShot,
+  AskShot,
+  CycleShot,
+  FeedShot,
+  KarmaShot,
+  MealsShot,
+  MentionShot,
+  QuickAddShot,
+  SearchShot,
+} from './whatsNewShots';
 import { COMMUNITY_REWARD_DAYS, COMMUNITY_REWARD_KARMA } from '@/domain/entitlement/limits';
 
 /**
@@ -20,6 +30,8 @@ export interface ReleaseStep {
   plan: string;
   /** Where to find it. */
   where: { label: string; to: string };
+  /** Only for women who can use cycle and health (18 or over, or age not given). */
+  forCycle?: true;
 }
 
 /** The Macrotrophy Brain (early November 2026). */
@@ -329,14 +341,14 @@ export const FAIR_PLAY_STEPS: ReleaseStep[] = [
   },
 ];
 
-/** The Community launch (November 2026): what members see once after the update. */
-export const RELEASE_TITLE = 'Community is here';
+/** The Community launch (November 2026). */
+export const COMMUNITY_TITLE = 'Community is here';
 
-export const RELEASE_STEPS: ReleaseStep[] = [
+export const COMMUNITY_STEPS: ReleaseStep[] = [
   {
     id: 'community',
     kicker: 'Meet Community',
-    title: RELEASE_TITLE,
+    title: COMMUNITY_TITLE,
     lead: 'Ask questions, share your journey and learn from lifters across India, with fitness creators in the conversation too.',
     art: <FeedShot />,
     points: [
@@ -443,5 +455,96 @@ export const RELEASE_STEPS: ReleaseStep[] = [
     ],
     plan: 'Anyone can earn it, free members too',
     where: { label: 'Join the community', to: '/community' },
+  },
+];
+
+/**
+ * December 2026: cycle and health for women, quick add, the plain food first in search, and
+ * tagging people in Community. What members see once after the update. The cycle page shows only
+ * to women who can use it (`forCycle`), so nobody else is told about a feature they cannot open.
+ */
+export const RELEASE_TITLE = 'Cycle and health';
+
+export const RELEASE_STEPS: ReleaseStep[] = [
+  {
+    id: 'cycle',
+    kicker: 'New for women',
+    title: RELEASE_TITLE,
+    lead: 'Log your period privately. The app learns your own pattern, and a period no longer cuts your calories by mistake.',
+    art: <CycleShot />,
+    points: [
+      {
+        strong: 'Private to you.',
+        text: 'Never shared with Macrotrophy AI, Community, groups or story cards. Discreet mode shows only \u201cHealth\u201d.',
+      },
+      {
+        strong: 'Your own pattern.',
+        text: 'The next window comes from your own logs and what you told us, never from an average.',
+      },
+      {
+        strong: 'Water weight is not fat.',
+        text: 'With Pro\u2019s weekly plan, your calories hold around your period instead of being cut.',
+      },
+    ],
+    plan: 'Free for everyone. The weekly plan is Pro',
+    where: { label: 'Set it up', to: '/cycle/setup?intro=1&next=/cycle' },
+    forCycle: true,
+  },
+  {
+    id: 'quick-add',
+    kicker: 'Food',
+    title: 'Quick add, just the calories',
+    lead: 'Ate something you cannot find? Type the calories and you are done. A name, macros and the meal are optional.',
+    art: <QuickAddShot />,
+    points: [
+      {
+        strong: 'Right on Food.',
+        text: 'Next to Eat next, one tap away.',
+      },
+      {
+        strong: 'Your own foods first.',
+        text: 'Create your own food or recipe now sits at the top of Add food.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Open Food', to: '/food' },
+  },
+  {
+    id: 'search',
+    kicker: 'Food',
+    title: 'The food you meant, first',
+    lead: 'Type honey and you get honey, not honey chilli potato. Every result sits in its own box.',
+    art: <SearchShot />,
+    points: [
+      {
+        strong: 'Plain food first.',
+        text: 'Then the dishes and packs made with it.',
+      },
+      {
+        strong: 'Sensible portions.',
+        text: 'Honey, oils, ketchup and spreads start at a spoon, not a cup.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Log a food', to: '/food' },
+  },
+  {
+    id: 'mentions',
+    kicker: 'Community',
+    title: 'Tag people with @',
+    lead: 'Type @ and a few letters in a post or reply, then pick who you mean. They see it in Activity.',
+    art: <MentionShot />,
+    points: [
+      {
+        strong: 'Names link to profiles.',
+        text: 'Tap any @username in a thread to see who it is.',
+      },
+      {
+        strong: 'Blocks still hold.',
+        text: 'Someone who blocked you is never offered and never told.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Open Community', to: '/community' },
   },
 ];

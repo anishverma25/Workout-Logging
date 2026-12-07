@@ -187,7 +187,7 @@ test('a food saved earlier can be suggested for everyone from Food settings', as
   await page.locator('[data-add-food]').click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Add your own food or family recipe' })
+    .getByRole('button', { name: 'Create your own food or recipe' })
     .click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'From a label' }).click();

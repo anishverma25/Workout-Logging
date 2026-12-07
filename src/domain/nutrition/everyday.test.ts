@@ -101,3 +101,38 @@ describe('a short first list for any word', () => {
     expect(r.indexOf('Jeera rice')).toBeLessThan(r.indexOf('Rice kheer'));
   });
 });
+
+/**
+ * The most likely food first, for any word, now and as foods are added (owner, December 2026:
+ * "honey" showed honey chilli potato first). Rules, not a list of words.
+ */
+describe('the plain food first', () => {
+  it('a plain word finds the plain food first, even from the reference database', () => {
+    expect(first('honey')[0]!.name).toBe('Honey');
+    expect(first('almond')[0]!.name).toBe('Almonds');
+    expect(first('sugar')[0]!.name).toBe('Sugar');
+    expect(first('ghee')[0]!.name).toBe('Ghee');
+    expect(first('tofu')[0]!.name).toBe('Tofu');
+  });
+
+  it('what was typed beats a partner word ("cheese" before paneer)', () => {
+    const names = first('cheese').map((f) => f.name);
+    const firstPaneer = names.findIndex((n) => /paneer/i.test(n));
+    expect(names.slice(0, 3).every((n) => /cheese/i.test(n))).toBe(true);
+    expect(firstPaneer === -1 || firstPaneer > 2).toBe(true);
+  });
+
+  it('no typo matches next to real ones ("coke" never finds chole)', () => {
+    const names = first('coke').map((f) => f.name);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((n) => /coca|coke/i.test(n))).toBe(true);
+  });
+
+  it('typos still work when nothing matches as typed', () => {
+    expect(first('panneer')[0]!.name).toMatch(/paneer/i);
+  });
+
+  it('an everyday dish wins a tie over a regional speciality ("fish")', () => {
+    expect(first('fish')[0]!.name).toBe('Grilled fish');
+  });
+});

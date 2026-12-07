@@ -705,7 +705,8 @@ function Results({
     >
       {results.length ? (
         <>
-          <ul className="flex flex-col">
+          {/* Each result its own box, 8 apart, like the lists before a search (owner, Dec 2026). */}
+          <ul className="flex flex-col gap-2" data-result-list>
             {shownResults.map((f) => (
               <FoodRow key={f.id} food={f} rows={rows} />
             ))}
@@ -714,7 +715,7 @@ function Results({
             <button
               type="button"
               onClick={() => setOpenFor(query)}
-              className="pressable type-headline mt-1 flex h-11 w-full items-center justify-center rounded-nested bg-surface-2 text-text-1"
+              className="pressable type-headline mt-2 flex h-11 w-full items-center justify-center rounded-nested bg-surface-2 text-text-1"
               data-keep-keyboard
               data-more-results
             >
@@ -826,7 +827,7 @@ function Quick({
 
   return (
     <div className="flex flex-col gap-5">
-      <AiQuick pro={pro} onType={onType} onPhoto={onPhoto} onLabel={onLabel} />
+      <AiQuick pro={pro} onType={onType} onPhoto={onPhoto} onLabel={onLabel} onCreate={onCreate} />
       {recent.length ? (
         <FoodList id="recent-foods" title="Recently eaten" foods={recent} rows={rows} />
       ) : null}
@@ -900,10 +901,6 @@ function Quick({
           rows={rows}
         />
       ) : null}
-
-      <SecondaryButton compact onClick={onCreate} icon={<Plus className="size-4" aria-hidden />}>
-        Add your own food or family recipe
-      </SecondaryButton>
     </div>
   );
 }
@@ -944,11 +941,13 @@ function AiQuick({
   onType,
   onPhoto,
   onLabel,
+  onCreate,
 }: {
   pro: boolean;
   onType: () => void;
   onPhoto: () => void;
   onLabel: () => void;
+  onCreate: () => void;
 }) {
   const chip =
     'pressable chrome type-meta inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-2 font-semibold text-text-1';
@@ -956,7 +955,7 @@ function AiQuick({
   const lock = pro ? null : <Crown className="size-3.5 shrink-0 text-text-2" aria-label="Pro" />;
   return (
     <section aria-label="Log with Macrotrophy AI" data-ai-hero>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2" data-ai-row>
         {pro ? (
           <>
             <button type="button" onClick={onType} className={chip} data-type-meal>
@@ -987,6 +986,16 @@ function AiQuick({
           <span className="truncate">Label</span>
         </button>
       </div>
+      {/* Owner request (December 2026): making your own food sits at the top, not after the lists. */}
+      <button
+        type="button"
+        onClick={onCreate}
+        className="pressable chrome type-subhead mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-surface-2 px-4 font-semibold text-text-1"
+        data-create-own-food
+      >
+        <Plus className="size-4 shrink-0 text-lime" aria-hidden />
+        Create your own food or recipe
+      </button>
     </section>
   );
 }

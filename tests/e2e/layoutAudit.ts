@@ -4,7 +4,13 @@
  */
 export /** Layout problems inside `scopeSel` (a page's main, or an open sheet). Runs in the page. */
 const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => {
-  const scope = document.querySelector(scopeSel);
+  // The first visible match: the page also holds the landing's hidden <main> (December 2026,
+  // found when the card-edge check below caught nothing), which has no size and no content.
+  const found = [...document.querySelectorAll(scopeSel)].find(
+    (el) => el.getBoundingClientRect().width > 0,
+  );
+  // A full-screen page (the import column check, setup) has no <main>: check the whole page.
+  const scope = found ?? (scopeSel === 'main' ? document.body : null);
   if (!scope) return ['nothing to check: ' + scopeSel];
   // On a phone the layout viewport grows with anything that overflows, so innerWidth
   // would hide the problem: compare with the real screen width instead.
@@ -54,7 +60,10 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
         b.height > 0 &&
         st.visibility !== 'hidden' &&
         !el.closest('.sr-only') &&
-        !el.hasAttribute('data-compose-fab')
+        !el.hasAttribute('data-compose-fab') &&
+        // A whole-card tap area drawn behind its own controls (meal tiles) is hidden from
+        // assistive tech and sits under the labelled button on purpose.
+        el.getAttribute('aria-hidden') !== 'true'
       );
     })
     .slice(0, 250);
@@ -63,6 +72,8 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
       const x = taps[i]!,
         y = taps[j]!;
       if (x.contains(y) || y.contains(x)) continue;
+      // A docked bottom bar floats over the page, which scrolls behind it: not a clash.
+      if (!x.closest('[data-bottom-bar]') !== !y.closest('[data-bottom-bar]')) continue;
       const a = seen(x),
         b = seen(y);
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
@@ -84,6 +95,9 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
     .forEach((el) => {
       const b = el.getBoundingClientRect();
       if (!b.width || b.height > 56) return;
+      // A choice card with a title line and a note line is two lines by design, not a pill.
+      const blocks = [...el.children].filter((k) => getComputedStyle(k).display === 'block');
+      if (blocks.length > 1) return;
       const range = document.createRange();
       range.selectNodeContents(el);
       const tops = new Set(
@@ -100,7 +114,23 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
       if (b.width && (b.right > s.right + 0.5 || b.left < s.left - 0.5))
         out.push('cut by the sheet: ' + (el.textContent || '').trim().slice(0, 30));
     });
-  if (scopeSel === 'main' && h1 && h1.getBoundingClientRect().top < 20)
-    out.push('title too close to top: ' + Math.round(h1.getBoundingClientRect().top));
+  // Nothing may stick out of the card it sits in (December 2026: the Progress "Volume load"
+  // change capsule ran past its tile). Cards are the rounded surfaces; scrolling rows are left out.
+  scope.querySelectorAll('.rounded-card').forEach((card) => {
+    const c = card.getBoundingClientRect();
+    if (!c.width) return;
+    card.querySelectorAll('button, a, p, span, dd, dt, h2, h3').forEach((el) => {
+      if (el.closest('[data-scroll-x], .overflow-x-auto, .sr-only')) return;
+      const inner = el.closest('.rounded-card');
+      if (inner !== card) return;
+      const b = el.getBoundingClientRect();
+      if (b.width && (b.right > c.right + 1 || b.left < c.left - 1))
+        out.push('out of its card: ' + (el.textContent || '').trim().slice(0, 30));
+    });
+  });
+  // Where the title sits on the page, so a test that scrolled down first is not misread.
+  const titleTop = h1 ? h1.getBoundingClientRect().top + window.scrollY : null;
+  if (scopeSel === 'main' && titleTop !== null && titleTop < 20)
+    out.push('title too close to top: ' + Math.round(titleTop));
   return [...new Set(out)].slice(0, 6);
 };

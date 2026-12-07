@@ -22,7 +22,8 @@ test('eat next: what is left today and a food added with one tap', async ({ page
   await expect(first).toContainText(/\d+ kcal · \d+ g P/);
   await first.locator('[data-eat-next-add]').click();
   await expect(page.getByText(`Logged ${name} to`)).toBeVisible();
-  await expect(page.locator('[data-day-totals]')).not.toContainText('0 eaten');
+  // "550 eaten" also ends in "0 eaten": nothing eaten reads exactly "· 0 eaten".
+  await expect(page.locator('[data-day-totals]')).not.toContainText(/· 0 eaten/);
   // It is not suggested again once it is on the plate.
   await expect(card.locator('[data-eat-next-item]').filter({ hasText: name })).toHaveCount(0);
 });
@@ -59,7 +60,8 @@ test('plan my week: a mess week with room food, kept after a reload, logged with
   await page.locator('[data-plan-meal="breakfast"] [data-plan-log]').click();
   await expect(page.getByText('Logged breakfast')).toBeVisible();
   await page.goto('/food');
-  await expect(page.locator('[data-day-totals]')).not.toContainText('0 eaten');
+  // "550 eaten" also ends in "0 eaten": nothing eaten reads exactly "· 0 eaten".
+  await expect(page.locator('[data-day-totals]')).not.toContainText(/· 0 eaten/);
 });
 
 test('read a menu: dish names from the photo, numbers from the library', async ({ page }) => {

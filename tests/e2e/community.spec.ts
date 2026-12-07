@@ -234,3 +234,49 @@ test('photos and fonts: remove before posting, a font on the post, then X, Escap
   await expect(viewer).toHaveCount(0);
   await expect(page.locator('[data-post-title]')).toBeVisible();
 });
+
+test('tag someone with @: pick them from the list, they get it in Activity, the name links to them', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  // The person who will be tagged.
+  const other = await secondPerson(browser);
+  await signUpFresh(other.page, { tag: 'tagged' });
+  const taggedName = name('tagd');
+  await joinCommunity(other.page, taggedName);
+
+  // The writer asks a question, then tags them in a reply from the list.
+  await signUpFresh(page, { tag: 'tagger' });
+  await joinCommunity(page, name('tagr'));
+  await page.getByRole('radio', { name: 'Training' }).click();
+  await page.locator('[data-title]').fill(`Who knows good shoulder work ${Date.now()}`);
+  await page.locator('[data-body]').fill('Looking for a simple routine for my shoulders.');
+  await page.locator('[data-post-submit]').click();
+  await expect(page).toHaveURL(/\/community\/p\//);
+  const postUrl = page.url();
+
+  const box = page.locator('[data-reply-body]');
+  await box.click();
+  await box.pressSequentially(`Asking @${taggedName.slice(0, 5)}`);
+  const option = page.locator(`[data-mention-option="${taggedName}"]`);
+  await expect(option).toBeVisible();
+  await option.click();
+  await expect(box).toHaveValue(`Asking @${taggedName} `);
+  await expect(box).toBeFocused();
+  await box.pressSequentially('what do you think?');
+  await page.locator('[data-send-reply]').click();
+  const sent = page.locator('[data-reply]').filter({ hasText: 'what do you think?' });
+  await expect(sent.locator(`[data-mention-link="${taggedName}"]`)).toBeVisible();
+  await sent.locator(`[data-mention-link="${taggedName}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/community/u/${taggedName}$`));
+
+  // They are told once, and the activity opens the thread.
+  await other.page.goto('/community/activity');
+  const row = other.page.locator('[data-activity="mention"]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('mentioned you');
+  await row.click();
+  await expect(other.page).toHaveURL(postUrl);
+  await other.context.close();
+});

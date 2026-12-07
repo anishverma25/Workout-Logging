@@ -66,3 +66,18 @@ owner bans, mutes, hides, restores and verifies with `community_owner_*` (SQL ed
   `verified` (the same `forum_is_verified` as Community). Global board: only for people shown
   by name or username, never on initials. Group boards: always. Controlled by the same
   `community_owner_verify` / `community_owner_unverify`.
+
+## Mentions (December 2026, migration 0047)
+
+- Typing `@` and a letter in a post or reply lists up to 6 usernames from
+  `forum_mention_suggest` (never yourself, never anyone you blocked or who blocked you); picking
+  one puts `@username ` in (`useMentions`, `MentionList`). The pattern is the server's
+  (`forum_mentions_in`, mirrored in `src/domain/community/mentions.ts`): 3 to 20 characters, not
+  inside an email.
+- `forum_notify_mentions` (trigger on posts and replies) tells at most 5 people per item, once
+  (`mention:<id>`), only when the item is visible, never the author and never someone who blocked
+  the author. An anonymous author shows as their thread label ("Anonymous Lifter N").
+- In threads each `@username` links to `/community/u/:username` (`MentionText`); Activity shows
+  "`@x` mentioned you" and opens the thread.
+- Tests: `communityForum.test.ts` ("tells people they were mentioned once...") and
+  `tests/e2e/community.spec.ts` ("tag someone with @").

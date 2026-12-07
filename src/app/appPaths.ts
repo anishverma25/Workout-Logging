@@ -24,6 +24,8 @@ export const APP_PATHS = [
   'community/p/:postId',
   'community/u/:username',
   'contact',
+  'cycle',
+  'cycle/setup',
   'exercises',
   'feedback',
   'food',

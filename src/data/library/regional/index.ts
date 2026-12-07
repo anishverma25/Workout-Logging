@@ -34,6 +34,8 @@ export const REGIONAL_DISHES = [
 ];
 
 export const REGIONAL_FOODS: Food[] = [
-  ...buildDishes(REGIONAL_DISHES),
+  // Marked regional, so a famous everyday dish wins a tie in search ("Grilled fish" before a
+  // regional speciality that also ends in "fish").
+  ...buildDishes(REGIONAL_DISHES).map((f) => ({ ...f, regional: true })),
   ...buildLabels(REGIONAL_LABELS.filter((l) => !REPLACED_IDS.has(l.id))),
 ];

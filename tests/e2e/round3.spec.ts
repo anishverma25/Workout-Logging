@@ -57,7 +57,7 @@ test('a food of your own: grams for a serving, carbs and fat from calories and p
 }) => {
   await signUpFresh(page, { at: '/food', tag: 'own-serving' });
   const sheet = await openAddFood(page, 'Snacks');
-  await sheet.getByRole('button', { name: 'Add your own food or family recipe' }).click();
+  await sheet.getByRole('button', { name: 'Create your own food or recipe' }).click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'From a label' }).click();
   await form.getByLabel('Name').fill('Protein bar');

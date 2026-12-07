@@ -41,7 +41,9 @@ import {
 import { SegmentedControl as OptionalSegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
-import { usePreferences, useTrainingData } from '@/data/hooks';
+import { useHealthData, usePreferences, useTrainingData } from '@/data/hooks';
+import { latestContext, noCutReason } from '@/domain/cycle/context';
+import { useCycle } from '@/features/cycle/useCycle';
 import { activeRoutine } from '@/domain/analytics/schedule';
 import { recommendProgram, personalizeTemplate } from '@/data/library/programs';
 import { addBodyWeight } from '@/data/repositories/bodyweight';
@@ -264,6 +266,8 @@ function SetupFlow({
   }, [account.user]);
   const toast = useToast();
   const prefs = usePreferences();
+  const healthData = useHealthData();
+  const cycleState = useCycle();
   // A new account starts by being offered its history from another app (owner, 3 Dec 2026).
   // Coming back from the import page, editing a profile or with a routine already imported, the
   // questions start at the name.
@@ -324,7 +328,9 @@ function SetupFlow({
   );
   const templateKey = recommendation?.template.key ?? null;
 
+  const pregnant = !!noCutReason(latestContext(healthData.data?.contexts ?? [])?.data);
   const energy = energyPlan({
+    noDeficit: pregnant,
     sex: draft.sex,
     age: draft.birthDate ? ageFromBirthDate(draft.birthDate) : null,
     heightCm: draft.heightCm,
@@ -351,6 +357,7 @@ function SetupFlow({
           today: toDateKey(new Date()),
           heightCm: draft.heightCm,
           age: draft.birthDate ? ageFromBirthDate(draft.birthDate) : null,
+          pregnant,
         }
       : null;
   const goalPlan = targetInput ? targetPlan(targetInput) : null;
@@ -393,6 +400,17 @@ function SetupFlow({
       return to;
     });
   };
+
+  // Women 18 and over (or with no birth date) are invited once to cycle and health, after the
+  // Pro page and before the app (plan "Macrotrophy for women", section 6.1).
+  const cycleAge = draft.birthDate ? ageFromBirthDate(draft.birthDate) : null;
+  const inviteCycle =
+    draft.sex === 'female' &&
+    (cycleAge === null || cycleAge >= 18) &&
+    !cycleState.context &&
+    !cycleState.declined;
+  const withCycle = (to: string) =>
+    inviteCycle ? `/cycle/setup?intro=1&next=${encodeURIComponent(to)}` : to;
 
   async function finish(createRoutine: boolean | 'blank') {
     setBusy(true);
@@ -453,7 +471,7 @@ function SetupFlow({
         const routine = await createBlankRoutine(db, draft.trainingDays ?? 3);
         await setActiveRoutine(db, routine.id);
         toast('Add your exercises to each day');
-        navigate(`/routines/${routine.id}`, { replace: true });
+        navigate(withCycle(`/routines/${routine.id}`), { replace: true });
         return;
       }
       if (createRoutine && templateKey) {
@@ -465,11 +483,11 @@ function SetupFlow({
         });
         await setActiveRoutine(db, routine.id);
         toast('Your plan is ready');
-        navigate(`/routines/${routine.id}`, { replace: true });
+        navigate(withCycle(`/routines/${routine.id}`), { replace: true });
         return;
       }
       toast(imported ? 'You are all set' : 'Profile saved');
-      navigate(next, { replace: true });
+      navigate(withCycle(next), { replace: true });
     } catch (err) {
       setError(err instanceof ProfileError ? err.message : 'Could not save. Try again.');
       setBusy(false);
@@ -635,6 +653,12 @@ function SetupFlow({
                       { value: 'unspecified', label: 'Prefer not to say' },
                     ]}
                   />
+                  {draft.sex === 'female' && (cycleAge === null || cycleAge >= 18) ? (
+                    <p className="type-meta mt-2 text-text-2" data-cycle-hint>
+                      Want the app to work around your cycle too? You can set it up after this, or
+                      skip.
+                    </p>
+                  ) : null}
                 </div>
                 <BirthDateField value={draft.birthDate} onChange={(v) => set('birthDate', v)} />
                 <div>

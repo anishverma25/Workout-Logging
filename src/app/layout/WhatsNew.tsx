@@ -4,7 +4,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { Sparkles } from 'lucide-react';
 import { PrimaryButton, SecondaryButton } from '@/components/kit';
 import { cn } from '@/lib/cn';
-import { RELEASE_STEPS, type ReleaseStep } from './whatsNewContent';
+import type { ReleaseStep } from './whatsNewContent';
+import { useReleaseSteps } from './useReleaseSteps';
 import { useAccount } from '@/app/account';
 import { seenRelease, markReleaseSeen, newerThanRelease, RELEASE_ID } from './whatsNewStore';
 
@@ -27,13 +28,14 @@ export function WhatsNew() {
     if (brandNew && open) markReleaseSeen();
   }, [brandNew, open]);
   const [step, setStep] = useState(0);
+  const { ready, steps: RELEASE_STEPS } = useReleaseSteps();
   const busy =
     pathname.startsWith('/workout') ||
     pathname.startsWith('/setup') ||
     pathname.startsWith('/groups') ||
     pathname.startsWith('/whats-new') ||
     pathname.startsWith('/trial');
-  const shown = open && !busy && !brandNew;
+  const shown = open && !busy && !brandNew && ready;
   const close = () => {
     markReleaseSeen();
     setOpen(false);

@@ -447,6 +447,141 @@ export const PlanItem = z.object({
 });
 export type PlanItem = z.infer<typeof PlanItem>;
 
+/*
+ * Cycle and health (December 2026, plan "Macrotrophy for women", pass 1A). Private to the person:
+ * never in Community, groups, boards, share cards, the weekly report or the AI brief (tested).
+ * The details live in `data` so a later app version can add fields without a migration; unknown
+ * fields from a newer version are kept (`passthrough`), never stripped.
+ */
+export const FLOW_LEVELS = ['spotting', 'light', 'medium', 'heavy', 'very_heavy'] as const;
+export const SOAK_LEVELS = ['light', 'half', 'full'] as const;
+export const CYCLE_SYMPTOMS = [
+  'cramps',
+  'tiredness',
+  'headache',
+  'bloating',
+  'back_pain',
+  'breast_tenderness',
+  'low_mood',
+  'poor_sleep',
+  'dizziness',
+  'breathlessness',
+] as const;
+export const FLOW_SIGNS = [
+  'under_2_hours',
+  'soaking_hourly',
+  'doubling_up',
+  'changing_at_night',
+  'large_clots',
+] as const;
+const count = z.number().int().min(0).max(200);
+const soak = z.object({ light: count, half: count, full: count });
+export const CycleDayData = z
+  .object({
+    /** The first day of a period (spotting never starts one). */
+    periodStart: z.boolean().optional(),
+    /** The last day of a period. */
+    periodEnd: z.boolean().optional(),
+    flow: z.enum(FLOW_LEVELS).nullable().optional(),
+    /** Pad and tampon changes by how soaked they were (the PBAC chart). */
+    pads: soak.optional(),
+    tampons: soak.optional(),
+    clotsSmall: count.optional(),
+    clotsLarge: count.optional(),
+    flooding: count.optional(),
+    /** Menstrual cup: ml summed over the day's empties. */
+    cupMl: z.number().min(0).max(1000).optional(),
+    /** Cloth pads or period underwear: changes only (no score for these). */
+    changes: count.optional(),
+    flowSigns: z.array(z.enum(FLOW_SIGNS)).max(10).optional(),
+    overall: z.enum(['none', 'mild', 'strong']).nullable().optional(),
+    symptoms: z.array(z.enum(CYCLE_SYMPTOMS)).max(12).optional(),
+    note: z.string().max(200).optional(),
+  })
+  .passthrough();
+export type CycleDayData = z.infer<typeof CycleDayData>;
+
+export const CycleEntry = z.object({
+  ...baseRecord,
+  date: isoDate,
+  data: CycleDayData,
+});
+export type CycleEntry = z.infer<typeof CycleEntry>;
+
+export const CYCLE_CONTEXTS = [
+  'regular',
+  'irregular',
+  'pill',
+  'hormonal_coil',
+  'implant_injection',
+  'copper_coil',
+  'no_periods',
+  'pregnant',
+  'not_say',
+] as const;
+export type CycleContext = (typeof CYCLE_CONTEXTS)[number];
+export const STATED_LENGTHS = ['21_25', '26_30', '31_35', 'varies', 'unknown'] as const;
+export const HARD_DAYS = ['before', 'day1', 'day2', 'day3', 'later', 'none'] as const;
+export const PERIOD_PRODUCTS = ['pads', 'cloth', 'tampons', 'cup', 'underwear'] as const;
+export const HEALTH_MODULES = [
+  'tracking',
+  'hard_days',
+  'weight',
+  'heavy',
+  'nutrients',
+  'pcos',
+  'pelvic',
+] as const;
+export const HealthContextData = z
+  .object({
+    context: z.enum(CYCLE_CONTEXTS),
+    statedLength: z.enum(STATED_LENGTHS).nullable().optional(),
+    /** The last period start she remembered in setup, until her logs take over. */
+    lastStart: isoDate.nullable().optional(),
+    hardDays: z.array(z.enum(HARD_DAYS)).max(6).optional(),
+    usualSymptoms: z.array(z.string().max(30)).max(12).optional(),
+    products: z.array(z.enum(PERIOD_PRODUCTS)).max(5).optional(),
+    modules: z.array(z.enum(HEALTH_MODULES)).max(10).optional(),
+    predictionOn: z.boolean().optional(),
+    discreet: z.boolean().optional(),
+    aiConsent: z.boolean().optional(),
+    shading: z.boolean().optional(),
+    /** Turned off: nothing shows or acts until she turns it on again. Data is kept. */
+    off: z.boolean().optional(),
+    consentVersion: z.number().int().min(1).max(100).optional(),
+    consentedAt: isoDateTime.optional(),
+  })
+  .passthrough();
+export type HealthContextData = z.infer<typeof HealthContextData>;
+
+export const HealthContext = z.object({
+  ...baseRecord,
+  /** The day this method or situation started (a change of method starts a new row). */
+  effectiveFrom: isoDate,
+  data: HealthContextData,
+});
+export type HealthContext = z.infer<typeof HealthContext>;
+
+/** A blood test result typed from her report (pass 2). */
+export const HealthLab = z.object({
+  ...baseRecord,
+  date: isoDate,
+  kind: z.enum(['haemoglobin', 'ferritin']),
+  value: z.number().min(0).max(100000),
+  unit: z.string().min(1).max(12),
+});
+export type HealthLab = z.infer<typeof HealthLab>;
+
+/** A private tag on an exercise in a workout, such as "leaked on this" (pass 2). */
+export const ExerciseTag = z.object({
+  ...baseRecord,
+  workoutId: z.string().uuid().nullable(),
+  exerciseId: z.string().min(1).max(80),
+  date: isoDate,
+  kind: z.enum(['leak', 'pressure']),
+});
+export type ExerciseTag = z.infer<typeof ExerciseTag>;
+
 const per100Record = z.object({
   kcal: z.number().min(0).max(900),
   proteinG: z.number().min(0).max(100),

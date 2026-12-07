@@ -24,13 +24,7 @@ export interface BillingPlan {
 
 export class BillingError extends Error {}
 
-/** The 1:1 coaching plan: a month of coaching with Pro included (November 2026). */
-export interface CoachingPlan extends Omit<BillingPlan, 'id'> {
-  id: CoachingPlanId;
-}
-
 let cached: BillingPlan[] | null = null;
-let cachedCoaching: CoachingPlan | null = null;
 let inflight: Promise<BillingPlan[]> | null = null;
 
 const toPlan = (p: Record<string, unknown>) => ({
@@ -50,8 +44,6 @@ async function load(): Promise<BillingPlan[]> {
   cached = rows
     .filter((p) => p.id === 'monthly' || p.id === 'quarterly' || p.id === 'yearly')
     .map((p) => ({ id: p.id as ProPlanId, ...toPlan(p) }));
-  const coach = rows.find((p) => p.id === 'coach_monthly' && Number(p.price_inr) > 0);
-  cachedCoaching = coach ? { id: 'coach_monthly', ...toPlan(coach) } : null;
   return cached;
 }
 
@@ -75,26 +67,6 @@ export function usePlans(): BillingPlan[] | null {
     };
   }, []);
   return plans;
-}
-
-/**
- * The coaching plan: undefined while loading, null when the server has none (an older server,
- * or accounts are off).
- */
-export function useCoachingPlan(): CoachingPlan | null | undefined {
-  const [plan, setPlan] = useState<CoachingPlan | null | undefined>(
-    cached ? cachedCoaching : undefined,
-  );
-  useEffect(() => {
-    let live = true;
-    void fetchPlans().then(() => {
-      if (live) setPlan(cachedCoaching);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return plan;
 }
 
 /** Price per month, for comparing plans honestly. */

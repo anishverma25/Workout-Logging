@@ -1,5 +1,5 @@
 import { isSideSet, setVolumeLoad } from '@/domain/analytics/volume';
-import type { ActivityLog, FoodLog, WaterLog } from '@/domain/models/schemas';
+import type { ActivityLog, CycleEntry, FoodLog, WaterLog } from '@/domain/models/schemas';
 import { buildSessions, type TrainingData } from '@/domain/analytics/sessions';
 import { isAlive } from '@/domain/analytics/sessions';
 import { MEASUREMENT_FIELDS } from '@/domain/models/schemas';
@@ -202,4 +202,55 @@ export function downloadText(text: string, name: string, type = 'text/csv') {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Her cycle days, one row a day, for her own records or her doctor (plan section 11.3). Only
+ * what she logged; empty cells are things she did not log, never zero.
+ */
+export function cycleCsv(entries: CycleEntry[]): string {
+  const days = entries
+    .filter((e) => e.deletedAt === null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const soak = (s: { light: number; half: number; full: number } | undefined) =>
+    s ? `${s.light}/${s.half}/${s.full}` : '';
+  return toCsv([
+    [
+      'date',
+      'period_start',
+      'period_end',
+      'flow',
+      'pads_light_half_full',
+      'tampons_light_half_full',
+      'clots_small',
+      'clots_large',
+      'leaked_through',
+      'cup_ml',
+      'changes',
+      'flow_signs',
+      'symptoms_overall',
+      'symptoms',
+      'note',
+    ],
+    ...days.map((e) => {
+      const d = e.data;
+      return [
+        e.date,
+        d.periodStart ? 'yes' : '',
+        d.periodEnd ? 'yes' : '',
+        d.flow ?? '',
+        soak(d.pads),
+        soak(d.tampons),
+        d.clotsSmall ?? '',
+        d.clotsLarge ?? '',
+        d.flooding ?? '',
+        d.cupMl ?? '',
+        d.changes ?? '',
+        (d.flowSigns ?? []).join(' '),
+        d.overall ?? '',
+        (d.symptoms ?? []).join(' '),
+        d.note ?? '',
+      ];
+    }),
+  ]);
 }

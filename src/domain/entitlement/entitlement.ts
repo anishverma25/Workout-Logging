@@ -186,7 +186,8 @@ export type ProFeature =
   | 'macro_tracking'
   | 'gym_tools'
   | 'body_measurements'
-  | 'usual_meals';
+  | 'usual_meals'
+  | 'recipe_builder';
 
 export const PRO_FEATURES: Record<ProFeature, { title: string; description: string }> = {
   long_range: {
@@ -211,6 +212,11 @@ export const PRO_FEATURES: Record<ProFeature, { title: string; description: stri
     title: 'Body measurements and photo comparison',
     description:
       'Waist, chest, arms and more with a trend for each, a body-fat estimate, and progress photos side by side.',
+  },
+  recipe_builder: {
+    title: 'Recipe builder',
+    description:
+      'Build any dish made at home from the food database, in grams or spoons, and log a share of the pot. Recipes you already made stay yours to log.',
   },
   usual_meals: {
     title: 'Usual meals in one tap',

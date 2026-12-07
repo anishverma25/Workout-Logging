@@ -780,3 +780,28 @@ Read README.md for setup, architecture and calculation rules.
     of the sitemap; `PublicPage.updated` gives a sitemap lastmod only where the date is known.
     The daily live check runs from `seo-live-daily.yml` on the default branch. `CACHE_EPOCH`
     `ui-24`.
+- Women 1A and December fixes (December 2026, migration `20261207000047_cycle_health_mentions.sql`,
+  Dexie v7, `docs/cycle-health.md`):
+  - Cycle and health (`/cycle`, `/cycle/setup`, `features/cycle`, `domain/cycle`): set-up by
+    method, day log with pad and tampon counts and the bleeding chart score, calendar, own-pattern
+    prediction, spotting question, pregnancy rule (no calorie cut anywhere), Brain holds calories
+    around a period (`cycleSafety`), discreet mode, CSV and delete. Four late tables
+    (`cycle_entries`, `health_context`, `health_labs`, `exercise_tags`). Cycle data never reaches
+    the AI, Community, groups, cards or reports (`features/cycle/copy.test.ts`). Topic
+    `cycle-health`.
+  - 1:1 coaching retired: `coach_monthly` inactive, `features/coaching` removed, `/coaching` opens
+    `/pro`; entitlement still honours `coaching_expires_at` for members who paid.
+  - Food: Quick add (`QuickAddSheet`), Create your own at the top of Add food, results in separate
+    boxes, plain food first in search, spoon foods start at a spoon (`spoonMeasure`), recipe
+    builder is Pro (`recipe_builder`). Details in `docs/food-logging.md`.
+  - Community @mentions (`forum_mention_suggest`, `forum_notify_mentions`, `useMentions`,
+    `MentionText`, Activity kind `mention`), `docs/community.md`.
+  - Reviews in the tour and the Pro offer are the landing page's creators with photos
+    (`app/creators.ts`, `CreatorReviews`); no stars or ratings in the app.
+  - Story editor: a finger on the card scrolls unless it starts on the stats or map box; the main
+    action sits at the right of the footer with "Scroll to edit the card".
+  - Layout: `Delta` never runs out of its card; `tests/e2e/layoutAudit.ts` now checks the visible
+    `<main>` (it had been reading the landing's hidden one) and fails on anything sticking out of
+    a `.rounded-card`. Playwright reads `RELEASE_ID` from the app for the seen announcement.
+  - Release `2026-12-cycle` (cycle page only for women who can use it, `useReleaseSteps`),
+    `CACHE_EPOCH` `ui-25`.

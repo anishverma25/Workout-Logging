@@ -260,7 +260,6 @@ export interface Prices {
  * migration and the home page. Change them together with the SQL update.
  */
 export const PUBLIC_PRICES: Prices = { monthly: 149, quarterly: 399, yearly: 1499 };
-export const COACHING_PRICE = 999;
 
 /**
  * What search engines read about Macrotrophy: the organisation, the site (so "Macrotrophy" and

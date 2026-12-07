@@ -2,18 +2,13 @@ import { expect, test } from '@playwright/test';
 import { signUpFresh } from './session';
 
 /**
- * The release walkthrough (the Community launch, November 2026): five parts, full screen, each
- * with a real screen of the feature, shown once after the update, and kept on the "What is new"
- * page.
+ * The release walkthrough (December 2026): full screen, each part with a real screen of the
+ * feature, shown once after the update and kept on the "What is new" page. Cycle and health is
+ * shown only to women who can use it.
  */
 
-const TITLES = [
-  'Community is here',
-  'Post anonymously, any time',
-  'The best answer rises to the top',
-  'Macros for every meal',
-  'Earn 30 days of Pro, free',
-];
+const TITLES = ['Quick add, just the calories', 'The food you meant, first', 'Tag people with @'];
+const CYCLE = 'Cycle and health';
 
 test('the walkthrough explains every part of the release and ends on the plans', async ({
   page,
@@ -38,7 +33,7 @@ test('the walkthrough explains every part of the release and ends on the plans',
     expect(box!.height).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) - 1);
     if (i < TITLES.length - 1) await dialog.getByRole('button', { name: 'Next' }).click();
   }
-  await dialog.getByRole('button', { name: 'Join the community' }).click();
+  await dialog.getByRole('button', { name: 'Open Community' }).click();
   await expect(page).toHaveURL(/\/community$/);
   await page.goto('/');
   await expect(page.getByRole('dialog', { name: 'New in Macrotrophy' })).toHaveCount(0);
@@ -61,4 +56,30 @@ test('Later closes it for good, and it stays readable from More', async ({ page 
   const all = page.locator('[data-whats-new-page]');
   for (const title of TITLES) await expect(all.getByRole('heading', { name: title })).toBeVisible();
   await expect(all.getByRole('img')).toHaveCount(TITLES.length);
+  await expect(all.getByRole('heading', { name: CYCLE })).toHaveCount(0);
+});
+
+test('a woman sees cycle and health first, and on the What is new page', async ({ page }) => {
+  await signUpFresh(page, { tag: 'announce-woman+old' });
+  await page.goto('/profile/edit');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Asha Rao');
+  await page
+    .getByRole('radiogroup', { name: 'Sex' })
+    .getByRole('radio', { name: 'Female' })
+    .click();
+  await page.locator('[data-save-profile]').click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.evaluate(() => localStorage.removeItem('overload.whatsNew'));
+  await page.goto('/');
+  const dialog = page.getByRole('dialog', { name: 'New in Macrotrophy' });
+  await expect(dialog.getByText(CYCLE, { exact: true })).toBeVisible();
+  await expect(dialog).toContainText(`1 of ${TITLES.length + 1}`);
+  await expect(dialog.getByRole('img')).toBeVisible();
+  for (let i = 0; i < TITLES.length; i++)
+    await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText(TITLES.at(-1)!, { exact: true })).toBeVisible();
+  await page.goto('/whats-new');
+  await expect(
+    page.locator('[data-whats-new-page]').getByRole('heading', { name: CYCLE }),
+  ).toBeVisible();
 });

@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Sparkles,
   VenetianMask,
+  AtSign,
 } from 'lucide-react';
 import { useRemote } from '@/app/community';
 import {
@@ -90,6 +91,8 @@ function ActivityRow({ a }: { a: ActivityItem }) {
       <Crown />
     ) : a.kind === 'moderation' ? (
       <ShieldAlert />
+    ) : a.kind === 'mention' ? (
+      <AtSign />
     ) : (
       <MessageCircle />
     );
@@ -98,15 +101,17 @@ function ActivityRow({ a }: { a: ActivityItem }) {
       ? `${a.actor} replied to your post`
       : a.kind === 'followed_reply'
         ? `${a.actor} replied in a thread you follow`
-        : a.kind === 'best_answer'
-          ? 'Your answer was chosen as the best answer'
-          : a.kind === 'karma_milestone'
-            ? `You reached ${a.detail}`
-            : a.kind === 'reward'
-              ? a.detail === 'held'
-                ? `Your ${COMMUNITY_REWARD_DAYS} days of Pro are saved for when your plan ends`
-                : `Your ${COMMUNITY_REWARD_DAYS} days of Pro are active`
-              : 'A moderation update';
+        : a.kind === 'mention'
+          ? `${a.actor} mentioned you`
+          : a.kind === 'best_answer'
+            ? 'Your answer was chosen as the best answer'
+            : a.kind === 'karma_milestone'
+              ? `You reached ${a.detail}`
+              : a.kind === 'reward'
+                ? a.detail === 'held'
+                  ? `Your ${COMMUNITY_REWARD_DAYS} days of Pro are saved for when your plan ends`
+                  : `Your ${COMMUNITY_REWARD_DAYS} days of Pro are active`
+                : 'A moderation update';
   const to =
     a.kind === 'karma_milestone' || a.kind === 'reward'
       ? '/community/karma'
@@ -132,7 +137,10 @@ function ActivityRow({ a }: { a: ActivityItem }) {
           <span className="type-meta block truncate text-text-2">{a.postTitle}</span>
         ) : null}
         {a.detail &&
-        (a.kind === 'reply' || a.kind === 'followed_reply' || a.kind === 'moderation') ? (
+        (a.kind === 'reply' ||
+          a.kind === 'followed_reply' ||
+          a.kind === 'mention' ||
+          a.kind === 'moderation') ? (
           <span className="type-meta mt-0.5 line-clamp-2 block text-text-3">{a.detail}</span>
         ) : null}
       </span>

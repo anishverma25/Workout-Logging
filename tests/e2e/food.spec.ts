@@ -72,7 +72,7 @@ test('a family recipe is made once and each person logs a share', async ({ page 
   await page.locator('[data-add-food]').click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Add your own food or family recipe' })
+    .getByRole('button', { name: 'Create your own food or recipe' })
     .click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'Family recipe' }).click();
@@ -96,8 +96,16 @@ test('a family recipe is made once and each person logs a share', async ({ page 
       .filter({ hasText: new RegExp(query.split(' ')[0]!, 'i') })
       .first()
       .click();
+    // Wait for this food's amount panel before asking whether it has a grams choice: count()
+    // does not wait, and a plain food (Onion) offers pieces first (December 2026).
+    await expect(
+      page.locator('[data-recipe-amount-input] input, input[data-recipe-amount-input]').first(),
+    ).toBeVisible();
     const g = page.getByRole('radio', { name: 'grams', exact: true });
-    if (await g.count()) await g.click();
+    if (await g.count()) {
+      await g.click();
+      await expect(g).toBeChecked();
+    }
     // Switching to grams redraws the amount box; on a busy machine an amount typed during the
     // redraw is lost and Add stays disabled. Type again until the amount has stuck.
     const amount = page

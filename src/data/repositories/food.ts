@@ -360,3 +360,51 @@ export async function deleteCustomFood(db: WorkoutDatabase, id: string): Promise
     softDelete(db, 'customFoods', [id]),
   );
 }
+
+/** The id quick-added calories are logged under: not a food, just numbers she typed. */
+export const QUICK_ADD_ID = 'quick-add';
+export const QUICK_ADD_MAX_KCAL = 5000;
+
+/**
+ * Quick add (December 2026, like MyFitnessPal's): calories for something she ate, with an
+ * optional name and macros. Logged as one serving with her numbers exactly as typed; no grams
+ * are known, so the log says 1 (the server requires more than 0) and nothing reads them.
+ */
+export async function logQuickAdd(
+  db: WorkoutDatabase,
+  input: {
+    date: string;
+    meal: Meal;
+    name: string;
+    kcal: number;
+    proteinG: number | null;
+    carbsG: number | null;
+    fatG: number | null;
+  },
+): Promise<FoodLog> {
+  const kcal = Math.round(input.kcal);
+  if (!(kcal > 0) || kcal > QUICK_ADD_MAX_KCAL)
+    throw new FoodError(`Enter calories from 1 to ${QUICK_ADD_MAX_KCAL.toLocaleString('en-IN')}.`);
+  for (const g of [input.proteinG, input.carbsG, input.fatG])
+    if (g !== null && !(g >= 0 && g <= 1000)) throw new FoodError('Enter grams from 0 to 1,000.');
+  const log = FoodLog.parse({
+    ...newRecordMeta('user'),
+    date: input.date,
+    meal: input.meal,
+    foodId: QUICK_ADD_ID,
+    foodName: (input.name.replace(/\s+/g, ' ').trim() || 'Quick add').slice(0, 80),
+    amount: 1,
+    unit: 'serving',
+    size: null,
+    grams: 1,
+    oilLevel: null,
+    kcal,
+    proteinG: round1(input.proteinG ?? 0),
+    carbsG: round1(input.carbsG ?? 0),
+    fatG: round1(input.fatG ?? 0),
+    fibreG: 0,
+    libraryVersion: null,
+  });
+  await db.transaction('rw', [db.foodLogs, db.outbox], () => putRecords(db, 'foodLogs', [log]));
+  return log;
+}

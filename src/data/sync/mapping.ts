@@ -2,6 +2,10 @@ import type { ZodType } from 'zod';
 import {
   ActivityLog,
   PlanItem,
+  CycleEntry,
+  HealthContext,
+  HealthLab,
+  ExerciseTag,
   WaterLog,
   BodyMeasurement,
   BodyWeightEntry,
@@ -42,7 +46,11 @@ export type ServerTable =
   | 'custom_foods'
   | 'water_logs'
   | 'activity_logs'
-  | 'plan_items';
+  | 'plan_items'
+  | 'cycle_entries'
+  | 'health_context'
+  | 'health_labs'
+  | 'exercise_tags';
 
 export type ServerRow = Record<string, unknown>;
 
@@ -320,6 +328,35 @@ export const TABLE_SPECS: TableSpec[] = [
     server: 'plan_items',
     fields: ['kind', 'startDate', 'endDate', 'status', 'data'],
     schema: PlanItem,
+    late: true,
+  },
+  // Cycle and health (December 2026): private, owner-only rows (migration 0047).
+  {
+    local: 'cycleEntries',
+    server: 'cycle_entries',
+    fields: ['date', 'data'],
+    schema: CycleEntry,
+    late: true,
+  },
+  {
+    local: 'healthContext',
+    server: 'health_context',
+    fields: ['effectiveFrom', 'data'],
+    schema: HealthContext,
+    late: true,
+  },
+  {
+    local: 'healthLabs',
+    server: 'health_labs',
+    fields: ['date', 'kind', 'value', 'unit'],
+    schema: HealthLab,
+    late: true,
+  },
+  {
+    local: 'exerciseTags',
+    server: 'exercise_tags',
+    fields: ['workoutId', 'exerciseId', 'date', 'kind'],
+    schema: ExerciseTag,
     late: true,
   },
 ];

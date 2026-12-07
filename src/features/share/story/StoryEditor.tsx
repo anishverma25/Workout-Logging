@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { Crown, Download, ImagePlus, RotateCcw, Share } from 'lucide-react';
+import { ChevronDown, Crown, Download, ImagePlus, RotateCcw, Share } from 'lucide-react';
 import { useFeature } from '@/app/entitlement';
 import { ButtonLink } from '@/components/ui/Button';
 import {
@@ -319,6 +319,31 @@ export function StoryEditor({
       ? (last.current?.map?.placement ?? styleRef.current.mapPlacement)
       : styleRef.current.placement;
 
+  // A finger on the card scrolls the page (owner report, December 2026: people could only
+  // scroll from the black edges). Only a touch that starts on the stats or the map (or a second
+  // finger while one holds them) drags; that touch stops the page from scrolling.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onTouchStart = (e: TouchEvent) => {
+      const r = last.current;
+      if (!r) return;
+      if (gesture.current || pointers.current.size > 0) {
+        e.preventDefault();
+        return;
+      }
+      const touch = e.touches[0];
+      if (!touch) return;
+      const pt = toCard(touch);
+      const onBox =
+        hitsBox(r.geometry, styleRef.current.placement.tilt, pt.x, pt.y, 24) ||
+        (!!r.map && hitsBox(r.map.geometry, styleRef.current.mapPlacement.tilt, pt.x, pt.y, 24));
+      if (onBox) e.preventDefault();
+    };
+    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    return () => canvas.removeEventListener('touchstart', onTouchStart);
+  });
+
   function onDown(e: PointerEvent<HTMLElement>, handle: Target | null) {
     const r = last.current;
     if (!r) return;
@@ -504,7 +529,7 @@ export function StoryEditor({
               role="img"
               aria-label={`Your ${content.title} story card. Drag the stats to move them; arrow keys move, plus and minus resize.`}
               data-story-canvas
-              className="block aspect-[9/16] w-full touch-none rounded-nested bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-lime"
+              className="block aspect-[9/16] w-full touch-pan-y rounded-nested bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-lime"
               onPointerDown={(e) => onDown(e, null)}
               onPointerMove={onMove}
               onPointerUp={onUp}
@@ -566,7 +591,7 @@ export function StoryEditor({
         </p>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 scroll-mt-4 flex-col gap-5" data-story-controls>
         <section>
           <Label>Design</Label>
           <ChipGroup
@@ -837,6 +862,14 @@ export function StoryEditor({
           </div>
         ) : null}
 
+        <p className="type-caption text-center text-text-2" data-share-howto>
+          {canShare
+            ? 'Pick Instagram, then Story. Or WhatsApp, then My status.'
+            : 'Save it, then post it to your Instagram story or WhatsApp status from your photos.'}
+        </p>
+
+        {/* Owner request (December 2026): a slim bar with Share at the bottom right, so the
+            card's controls stay in view and the page reads as one to scroll. */}
         <FullScreenFooter>
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 pt-3" data-story-actions>
             {designLocked ? (
@@ -852,20 +885,23 @@ export function StoryEditor({
                 </SecondaryButton>
               </div>
             ) : (
-              <div className="flex gap-2">
-                {canShare ? (
-                  <PrimaryButton
-                    block
-                    icon={<Share aria-hidden />}
-                    loading={busy}
-                    onClick={() => void share()}
-                  >
-                    Share
-                  </PrimaryButton>
-                ) : null}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .querySelector('[data-story-controls]')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="pressable type-meta mr-auto inline-flex min-h-11 min-w-0 items-center gap-1 pr-2 font-semibold text-text-2"
+                  data-story-edit-hint
+                >
+                  <ChevronDown className="size-4 shrink-0" aria-hidden />
+                  <span className="truncate">Scroll to edit the card</span>
+                </button>
                 {canShare ? (
                   <SecondaryButton
-                    block
+                    compact
                     icon={<Download aria-hidden />}
                     disabled={busy}
                     onClick={() => void save()}
@@ -874,7 +910,7 @@ export function StoryEditor({
                   </SecondaryButton>
                 ) : (
                   <PrimaryButton
-                    block
+                    compact
                     icon={<Download aria-hidden />}
                     loading={busy}
                     onClick={() => void save()}
@@ -882,13 +918,19 @@ export function StoryEditor({
                     Save image
                   </PrimaryButton>
                 )}
+                {canShare ? (
+                  <PrimaryButton
+                    compact
+                    icon={<Share aria-hidden />}
+                    loading={busy}
+                    onClick={() => void share()}
+                    data-story-share
+                  >
+                    Share
+                  </PrimaryButton>
+                ) : null}
               </div>
             )}
-            <p className="type-caption text-center text-text-2">
-              {canShare
-                ? 'Pick Instagram, then Story. Or WhatsApp, then My status.'
-                : 'Save it, then post it to your Instagram story or WhatsApp status from your photos.'}
-            </p>
           </div>
         </FullScreenFooter>
       </div>

@@ -200,6 +200,8 @@ export interface EnergyInput {
   /** Average sessions a week over the last 4 weeks, when there are 4 weeks of history. */
   loggedDaysPerWeek: number | null;
   sessionMinutes?: number | null | undefined;
+  /** Pregnant or breastfeeding (her health settings): no deficit, whatever the goal. */
+  noDeficit?: boolean;
 }
 
 export function energyPlan(input: EnergyInput): EnergyPlan | null {
@@ -226,9 +228,10 @@ export function energyPlan(input: EnergyInput): EnergyPlan | null {
   const dailyKcal = round(bmr * pal, 10);
   const trainingKcal = round(trainingKcalPerDay(trainingDays, sessionMinutes, weightKg), 10);
   const tdee = dailyKcal + trainingKcal;
-  // Nobody under 18 is given a deficit: growing bodies need at least maintenance.
+  // Nobody under 18 is given a deficit: growing bodies need at least maintenance. Nor anyone
+  // who said she is pregnant or breastfeeding.
   const adjustment =
-    input.age !== null && input.age < 18
+    (input.age !== null && input.age < 18) || input.noDeficit
       ? Math.max(0, GOAL_ENERGY[input.goal])
       : GOAL_ENERGY[input.goal];
   const targetKcal = round(tdee * (1 + adjustment), 50);
@@ -447,6 +450,8 @@ export function bodySnapshot(input: {
   measurements: BodyMeasurement[];
   loggedDaysPerWeek: number | null;
   now: Date;
+  /** Pregnant or breastfeeding: the energy target never has a deficit. */
+  noDeficit?: boolean;
 }): BodySnapshot {
   const { profile, age, now } = input;
   const trend = weightTrend(input.bodyWeights);
@@ -507,6 +512,7 @@ export function bodySnapshot(input: {
           plannedDays: profile.trainingDays,
           loggedDaysPerWeek: input.loggedDaysPerWeek,
           sessionMinutes: profile.sessionMinutes,
+          noDeficit: input.noDeficit,
         })
       : null,
     trend,

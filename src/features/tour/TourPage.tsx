@@ -882,9 +882,9 @@ function Reviews({ active }: SlideProps) {
     <>
       <Title
         icon={<Star className="size-4" aria-hidden />}
-        kicker="From members"
+        kicker="From creators"
         title="Loved by the people who train with it"
-        body="Real members, in their own words."
+        body="Fitness creators who use it every day, in their own words."
       />
       <ReviewsShowcase active={active} />
     </>
