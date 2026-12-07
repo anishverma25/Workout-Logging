@@ -33,6 +33,8 @@ export interface CycleState {
   loading: boolean;
   today: string;
   audience: Audience;
+  /** Profile sex is female. */
+  female: boolean;
   /** Her current settings and method (the newest row), or null before set-up. */
   context: HealthContextData | null;
   contextRow: HealthContext | null;
@@ -71,6 +73,7 @@ export function useCycle(): CycleState {
         health.status === 'loading' || profile.status === 'loading' || flags.status === 'loading',
       today,
       audience: audienceFor(p, age, flags.data?.adult ?? false),
+      female: p?.sex === 'female',
       context: ctx,
       contextRow: row,
       on: isOn(ctx),

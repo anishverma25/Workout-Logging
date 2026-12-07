@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { RELEASE_ID } from './src/app/layout/whatsNewStore';
 
 /**
  * Optional override for sandboxes that cannot download Playwright's browser build.
@@ -6,10 +7,13 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
-/** The release announcement is marked seen, so it never covers what a test is doing. */
+/**
+ * The release announcement is marked seen, so it never covers what a test is doing. Read from
+ * the app, so a new release never needs this file changed.
+ */
 const seenAnnouncement = (origin: string) => ({
   cookies: [],
-  origins: [{ origin, localStorage: [{ name: 'overload.whatsNew', value: '2026-11-community' }] }],
+  origins: [{ origin, localStorage: [{ name: 'overload.whatsNew', value: RELEASE_ID }] }],
 });
 
 export default defineConfig({

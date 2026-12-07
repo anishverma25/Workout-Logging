@@ -3,6 +3,10 @@ import ask from '@/assets/release/community-ask.jpg';
 import answer from '@/assets/release/community-answer.jpg';
 import karma from '@/assets/release/community-karma.jpg';
 import meals from '@/assets/release/food-meal-macros.jpg';
+import cycle from '@/assets/release/cycle-health.jpg';
+import quickAdd from '@/assets/release/food-quick-add.jpg';
+import search from '@/assets/release/food-search-honey.jpg';
+import mention from '@/assets/release/community-mention.jpg';
 
 /**
  * Real screens of the release (Community launch, November 2026), taken from the app with sample
@@ -53,5 +57,23 @@ export const MealsShot = () => (
     src={meals}
     alt="Breakfast with its calories and carbs, fat and protein in grams"
     height={15}
+  />
+);
+
+// December 2026 (cycle and health, quick add, search, mentions).
+export const CycleShot = () => (
+  <Shot src={cycle} alt="Cycle and health: day 1 of the period and the month's calendar" />
+);
+export const QuickAddShot = () => (
+  <Shot src={quickAdd} alt="Quick add next to Eat next on the Food page" height={17} />
+);
+export const SearchShot = () => (
+  <Shot src={search} alt="Searching honey: Honey first, at one tablespoon and 65 kcal" />
+);
+export const MentionShot = () => (
+  <Shot
+    src={mention}
+    alt="Typing @priya in a reply lists @priya.lifts and @priyanka.trains"
+    height={17}
   />
 );
