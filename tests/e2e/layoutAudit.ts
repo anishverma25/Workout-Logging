@@ -100,6 +100,20 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
       if (b.width && (b.right > s.right + 0.5 || b.left < s.left - 0.5))
         out.push('cut by the sheet: ' + (el.textContent || '').trim().slice(0, 30));
     });
+  // Nothing may stick out of the card it sits in (December 2026: the Progress "Volume load"
+  // change capsule ran past its tile). Cards are the rounded surfaces; scrolling rows are left out.
+  scope.querySelectorAll('.rounded-card').forEach((card) => {
+    const c = card.getBoundingClientRect();
+    if (!c.width) return;
+    card.querySelectorAll('button, a, p, span, dd, dt, h2, h3').forEach((el) => {
+      if (el.closest('[data-scroll-x], .overflow-x-auto, .sr-only')) return;
+      const inner = el.closest('.rounded-card');
+      if (inner !== card) return;
+      const b = el.getBoundingClientRect();
+      if (b.width && (b.right > c.right + 1 || b.left < c.left - 1))
+        out.push('out of its card: ' + (el.textContent || '').trim().slice(0, 30));
+    });
+  });
   if (scopeSel === 'main' && h1 && h1.getBoundingClientRect().top < 20)
     out.push('title too close to top: ' + Math.round(h1.getBoundingClientRect().top));
   return [...new Set(out)].slice(0, 6);

@@ -87,15 +87,16 @@ export function Delta({
   return (
     <span
       className={cn(
-        'type-caption tabular inline-flex h-[1.375rem] shrink-0 items-center gap-0.5 rounded-full px-2 font-semibold whitespace-nowrap',
+        // max-w-full and the truncating label keep a long capsule inside its card on any width.
+        'type-caption tabular inline-flex h-[1.375rem] max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-full px-2 font-semibold whitespace-nowrap',
         tone === 'up' && 'bg-up-dim text-up',
         tone === 'down' && 'bg-down-dim text-down-text',
         tone === 'flat' && 'bg-fill text-text-2',
         className,
       )}
     >
-      {arrow ? <Icon className="size-3" strokeWidth={2.4} aria-hidden /> : null}
-      {children}
+      {arrow ? <Icon className="size-3 shrink-0" strokeWidth={2.4} aria-hidden /> : null}
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   );
 }

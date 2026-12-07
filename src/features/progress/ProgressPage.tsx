@@ -455,15 +455,18 @@ function Tile({
   value,
   detail,
   tone,
+  change,
 }: {
   label: string;
   /** Null (or zero where zero means nothing yet) shows "None yet". */
   value: string | null;
   detail?: string;
   tone?: 'up' | 'down';
+  /** With a tone: the change goes in the capsule, this plain text wraps after it. */
+  change?: string;
 }) {
   return (
-    <div className="rounded-card bg-surface p-4">
+    <div className="min-w-0 rounded-card bg-surface p-4" data-progress-tile>
       <dt className="type-meta font-semibold text-text-2">{label}</dt>
       {value === null ? (
         <dd className="type-headline mt-1.5 text-text-2">None yet</dd>
@@ -471,9 +474,17 @@ function Tile({
         <dd className="type-metric mt-1 text-text-1">{value}</dd>
       )}
       {detail ? (
-        <dd className="type-meta tabular mt-1 text-text-2">
-          {/* A change is a green or red capsule (UI v3, G3); other details stay plain. */}
-          {tone ? <Delta tone={tone}>{detail}</Delta> : detail}
+        <dd className="type-meta tabular mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-text-2">
+          {/* A change is a green or red capsule (UI v3, G3) holding only the number; the words
+              after it wrap inside the tile, so a long period never pushes it out (Dec 2026). */}
+          {tone && change ? (
+            <>
+              <Delta tone={tone}>{change}</Delta>
+              <span className="min-w-0">{detail}</span>
+            </>
+          ) : (
+            detail
+          )}
         </dd>
       ) : null}
     </div>
@@ -508,11 +519,12 @@ function Summary({ model, unit }: { model: ProgressModel; unit: WeightUnit }) {
         value={volume.totalKg > 0 ? formatCompact(toDisplayWeight(volume.totalKg, unit)) : null}
         detail={
           volChange !== null
-            ? `${formatSignedPercent(volChange)} vs previous ${model.window.days} days`
+            ? `vs previous ${model.window.days} days`
             : model.range === 'all'
               ? 'All logged weighted sets'
               : 'No earlier period to compare'
         }
+        change={volChange !== null ? formatSignedPercent(volChange) : undefined}
         tone={
           volChange === null ? undefined : volChange > 0 ? 'up' : volChange < 0 ? 'down' : undefined
         }
