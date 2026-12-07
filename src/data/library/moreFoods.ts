@@ -3,6 +3,7 @@ import type { DietType, Meal, UnitId } from '../../domain/nutrition/types';
 import type { ChainRow } from './chains/index';
 import type { Top300Row } from './top300';
 import { FOODS } from './foods';
+import { spoonMeasure } from './measures';
 import type { BrandedRow } from './branded/types';
 
 /**
@@ -71,8 +72,16 @@ function measure(g: number | null, desc: string | null) {
 }
 
 function fromUsda(r: UsdaRow): Food {
-  const [ndb, name, group, kcal, proteinG, carbsG, fatG, fibreG, m1g, m1, m2g, m2] = r;
+  const [, name, , , , , , , m1g, m1, m2g, m2] = r;
   const piece = measure(m1g, m1) ?? measure(m2g, m2);
+  const spoon = spoonMeasure(name);
+  // A spoon food whose household measure is a cup or more starts at a spoon (the cup stays).
+  if (spoon && (!piece || piece.g > 40)) return spoonFood(usdaBase(r, piece), spoon);
+  return usdaBase(r, piece);
+}
+
+function usdaBase(r: UsdaRow, piece: ReturnType<typeof measure>): Food {
+  const [ndb, name, group, kcal, proteinG, carbsG, fatG, fibreG] = r;
   const units: UnitId[] = piece ? ['piece', 'g'] : ['g'];
   return {
     id: `usda-${ndb}`,
@@ -97,10 +106,21 @@ function fromUsda(r: UsdaRow): Food {
   };
 }
 
+/** Spoons first, then whatever measures the food already had. */
+function spoonFood(food: Food, spoon: { density: number; unit: 'tbsp' | 'tsp' }): Food {
+  const other: UnitId = spoon.unit === 'tbsp' ? 'tsp' : 'tbsp';
+  return {
+    ...food,
+    units: [spoon.unit, other, ...food.units.filter((u) => u !== 'tbsp' && u !== 'tsp')],
+    defaultAmount: 1,
+    density: spoon.density,
+  };
+}
+
 function fromIndb(r: IndbRow): Food {
   const [code, name, kcal, proteinG, carbsG, fatG, fibreG, diet, jain, liquid] = r;
   const alias = /\(([^)]+)\)/.exec(name)?.[1];
-  return {
+  const food: Food = {
     id: `indb-${code}`,
     name,
     aliases: alias ? [alias] : [],
@@ -120,6 +140,8 @@ function fromIndb(r: IndbRow): Food {
     source: 'indb',
     recipe: null,
   };
+  const spoon = liquid ? null : spoonMeasure(name);
+  return spoon ? spoonFood(food, spoon) : food;
 }
 
 let loaded: Food[] = [];

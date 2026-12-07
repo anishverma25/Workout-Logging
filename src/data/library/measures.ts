@@ -57,3 +57,42 @@ export function withMeasures(food: Food): Food {
   const [first, ...rest] = food.units;
   return { ...food, units: [first!, ...add, ...rest], plateG, bowlG };
 }
+
+/**
+ * Foods eaten by the spoon (December 2026: honey from the reference database offered "1 cup,
+ * 1,031 kcal" first, and ketchup a katori). A food counts when its own main word, the last word
+ * before any comma ("Oil, olive", "Tomato ketchup", "Peanut butter"), is one of these, so
+ * "Honey chilli potato" or "Butter chicken" never do. Densities in g per ml.
+ */
+const SPOON_WORDS: [RegExp, { density: number; unit: 'tbsp' | 'tsp' }][] = [
+  [/^(honey|syrups?|molasses|treacle)$/, { density: 1.42, unit: 'tbsp' }],
+  [/^(oils?|ghee|butter|margarine|shortening)$/, { density: 0.92, unit: 'tsp' }],
+  [
+    /^(jam|jams|jelly|jellies|marmalade|preserves|spreads?|nutella)$/,
+    { density: 1.3, unit: 'tbsp' },
+  ],
+  [
+    /^(ketchup|catsup|mayonnaise|mustard|dressings?|vinegar|sriracha)$/,
+    { density: 1.05, unit: 'tbsp' },
+  ],
+];
+const SPOON_SAUCE =
+  /\b(soy|hot|chil+i|worcestershire|barbecue|fish|hoisin|oyster|teriyaki|mustard)\b/;
+
+export function spoonMeasure(name: string): { density: number; unit: 'tbsp' | 'tsp' } | null {
+  const head = name
+    .toLowerCase()
+    .split(',')[0]!
+    .replace(/\([^)]*\)/g, ' ')
+    // The main phrase only: "Soy sauce made from soy" is soy sauce, "Chilli chicken in sauce" is
+    // chicken.
+    .split(/\s+(?:made|with|in|of|from)\s+/)[0]!
+    .trim();
+  const last = head.split(/\s+/).pop() ?? '';
+  // "Soy sauce", "Sauce, hot chile": a sauce only when it is a condiment one, never "Pasta sauce".
+  const words = head.split(/\s+/);
+  if (/^sauces?$/.test(words[0] ?? '') || /^sauces?$/.test(words.at(-1) ?? ''))
+    return SPOON_SAUCE.test(name.toLowerCase()) ? { density: 1.1, unit: 'tbsp' } : null;
+  for (const [word, m] of SPOON_WORDS) if (word.test(last)) return m;
+  return null;
+}
