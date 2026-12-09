@@ -250,7 +250,8 @@ test('Pro snaps a plate: foods from the photo, library values where known, then 
   await expect(result).toContainText('Mango pickle');
   await expect(result).toContainText('From the photo');
   await expect(result.locator('[data-confidence="low"]')).toContainText('Not sure about this one');
-  await expect(sheet.locator('[data-photos-left]')).toContainText('14 photos left today');
+  // A new account is in its trial: 4 plate photos a day (migration 0048), one used.
+  await expect(sheet.locator('[data-photos-left]')).toContainText('3 photos left today');
   await sheet.getByRole('button', { name: 'Put on my plate' }).click();
   await expect(sheet.locator('[data-plate]')).toContainText('2 rotis');
   await sheet.locator('[data-log-plate]').click();
