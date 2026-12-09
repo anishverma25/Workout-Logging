@@ -5,6 +5,8 @@ import { db } from '@/data/db';
 import { useHealthData, useLiveData, usePreferences, useTrainingData } from '@/data/hooks';
 import { useAppFlags } from '@/app/flags';
 import { cycleForBrain } from '@/domain/cycle/forBrain';
+import { isOn, latestContext } from '@/domain/cycle/context';
+import { daysByDate } from '@/domain/cycle/cycles';
 import { SYSTEM_EXERCISE_KEYS, exerciseIdFor } from '@/data/library/exercises';
 import {
   decisionsFrom,
@@ -81,6 +83,13 @@ export function useBrain(now: Date) {
     const leftOutWeighIns = (cycle?.left ?? []).filter(
       (w) => toDateKey(new Date(w.measuredAt)) >= reviewedFrom && new Date(w.measuredAt) < nextWeek,
     ).length;
+    // Strong-symptom days in the week read (her own check-ins), for the easier week (8.2).
+    const ctxOn = isOn(latestContext(health.data?.contexts ?? [])?.data);
+    let strongDays = 0;
+    if (ctxOn && flags.cycle_brain && health.data)
+      for (const [date, d] of daysByDate(health.data.entries))
+        if (date >= toDateKey(win.open) && date < nextWeekStart && d.overall === 'strong')
+          strongDays++;
     const firstDates = [
       sessions[0]?.date,
       logs.length
@@ -168,7 +177,7 @@ export function useBrain(now: Date) {
           temporaries: temporariesFrom(items.data),
           lastDeload: lastDeloadFrom(items.data),
           cycle: cycle
-            ? { noCut: cycle.noCut, periodNear: cycle.periodNear, leftOutWeighIns }
+            ? { noCut: cycle.noCut, periodNear: cycle.periodNear, leftOutWeighIns, strongDays }
             : undefined,
           exercise: {
             name: (id) => names.get(id) ?? 'Exercise',

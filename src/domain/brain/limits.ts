@@ -43,6 +43,10 @@ export const LIFT_UP = 0.02;
 export const LIFT_DOWN = -0.03;
 /** A deload trims sets to this share for one week and is never called twice within this. */
 export const DELOAD_SHARE = 0.6;
+/** Strong symptoms on this many days of the week offer an easier week (women 1B, product rule). */
+export const EASIER_WEEK_DAYS = 3;
+/** An easier week keeps about 70% of the sets: about 30% fewer (plan 8.2, product rule). */
+export const EASIER_WEEK_SHARE = 0.7;
 export const DELOAD_GAP_WEEKS = 4;
 /** Eating this far under maintenance counts as a deficit when judging recovery. */
 export const DEFICIT_KCAL = 250;

@@ -204,3 +204,38 @@ describe('the under-fueling stop and the note in the Brain', () => {
     expect(d.notes.map((n) => n.en).join(' ')).toContain('Left out 3 pre-period weigh-ins');
   });
 });
+
+describe('an easier week from her own check-ins (Pro)', () => {
+  const steady = Array.from({ length: 6 }, (_, w) => week(w, { meanKcal: 1800, meanWeightKg: 64 - 0.48 * w }));
+  const base = (strongDays: number): DecideInput => ({
+    nextWeekStart: mondayKey(6),
+    weeks: steady,
+    model: responseModel({ weeks: steady, recovery: [], researchMaintenance: 2300 }),
+    person: {
+      goal: 'fat_loss',
+      experience: 'intermediate',
+      weightKg: 64,
+      bmrKcal: 1400,
+      targetKg: null,
+      ownProtein: false,
+    },
+    plan: { kcal: 1800, proteinG: 120, muscleSets: { chest: 12, quads: 12 }, exerciseIds: [], sessionMinutes: 60 },
+    events: [],
+    pains: [],
+    stalls: [],
+    temporaries: [],
+    lastDeload: null,
+    exercise,
+    cycle: { noCut: null, periodNear: false, strongDays },
+  });
+
+  it('offers about 30% fewer sets for one week after strong symptoms on 3 days', () => {
+    const c = decideWeek(base(3)).changes.find((x) => x.kind === 'deload');
+    expect(c).toMatchObject({ cause: 'health', share: 0.7, until: '2026-02-23' });
+    expect(c!.reason.en).toContain('strong symptoms on 3 of the last 7 days');
+  });
+
+  it('never on 2 days, and never as a reason for the AI', () => {
+    expect(decideWeek(base(2)).changes.find((x) => x.kind === 'deload')).toBeUndefined();
+  });
+});

@@ -157,6 +157,17 @@ function steps(c: Change): Text[] {
         },
       ];
     case 'health':
+      if (c.kind === 'deload')
+        return [
+          {
+            en: 'Train when you feel up to it. Keep your weights, do fewer sets, and stop early if you need to.',
+            hi: 'Jab mann ho tab train kijiye. Wahi weights rakhiye, sets kam kijiye, aur zarurat ho to jaldi ruk jaiye.',
+          },
+          {
+            en: 'If symptoms are severe or keep coming back, a gynaecologist can help.',
+            hi: 'Agar symptoms bahut zyada hain ya baar baar aate hain, gynaecologist madad kar sakte hain.',
+          },
+        ];
       return [
         {
           en: 'Eat at about your maintenance. Your doctor can tell you what is right for you now.',

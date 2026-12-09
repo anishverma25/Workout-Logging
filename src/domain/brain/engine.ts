@@ -24,6 +24,8 @@ import {
   DEFICIT_KCAL,
   DELOAD_GAP_WEEKS,
   DELOAD_SHARE,
+  EASIER_WEEK_DAYS,
+  EASIER_WEEK_SHARE,
   EVENT_MIN_DAYS,
   HOLD_BAND,
   INTAKE_TOLERANCE,
@@ -173,6 +175,8 @@ export interface DecideInput {
     periodNear: boolean;
     /** Weigh-ins left out of the trend inside her own pre-period window (plan 9.3). */
     leftOutWeighIns?: number;
+    /** Days in the week read with strong symptoms in her check-ins (plan 8.2). */
+    strongDays?: number;
   };
   exercise: {
     name: (id: string) => string;
@@ -835,6 +839,22 @@ export function decideWeek(input: DecideInput): Decision {
       reason: {
         en: `${down.length} lifts dropped across two sessions ${why.en}. One week at about ${Math.round(DELOAD_SHARE * 100)}% of your sets, same weights, then back.`,
         hi: `${down.length} lifts do sessions mein giri ${why.hi}. Ek hafta lagbhag ${Math.round(DELOAD_SHARE * 100)}% sets, wahi weights, phir wapas.`,
+      },
+    });
+  } else if (!quiet && (input.cycle?.strongDays ?? 0) >= EASIER_WEEK_DAYS) {
+    // Her own check-ins: strong symptoms on most days of the week. An easier week she chooses.
+    const n = input.cycle!.strongDays!;
+    changes.push({
+      id: 'deload',
+      kind: 'deload',
+      share: EASIER_WEEK_SHARE,
+      cause: 'health',
+      topic: 'cycle-health',
+      until: addDaysKey(input.nextWeekStart, 7),
+      title: { en: 'An easier week', hi: 'Ek aasaan hafta' },
+      reason: {
+        en: `You logged strong symptoms on ${n} of the last 7 days. One week at about ${Math.round(EASIER_WEEK_SHARE * 100)}% of your sets, same weights, then back by itself.`,
+        hi: `Pichhle 7 mein se ${n} din aapne strong symptoms log kiye. Ek hafta lagbhag ${Math.round(EASIER_WEEK_SHARE * 100)}% sets, wahi weights, phir apne aap wapas.`,
       },
     });
   } else if (!quiet) {
