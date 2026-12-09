@@ -3,7 +3,8 @@ import { useMemo } from 'react';
 import { reportWindow } from '@/app/weeklyReport';
 import { db } from '@/data/db';
 import { useHealthData, useLiveData, usePreferences, useTrainingData } from '@/data/hooks';
-import { cycleSafety } from '@/domain/cycle/safety';
+import { useAppFlags } from '@/app/flags';
+import { cycleForBrain } from '@/domain/cycle/forBrain';
 import { SYSTEM_EXERCISE_KEYS, exerciseIdFor } from '@/data/library/exercises';
 import {
   decisionsFrom,
@@ -45,6 +46,7 @@ export function useBrain(now: Date) {
   const items = usePlanItems();
   const prefs = usePreferences();
   const health = useHealthData();
+  const flags = useAppFlags();
   const data = training.data;
   const ready =
     food.status === 'success' &&
@@ -62,15 +64,31 @@ export function useBrain(now: Date) {
     const nextWeekStart = toDateKey(nextWeek);
     const sessions = buildSessions(data);
     const logs = food.logs.filter(isAlive);
-    const weights = data.bodyWeights.filter(isAlive);
+    const allWeights = data.bodyWeights.filter(isAlive);
+    // Her own pre-period weigh-ins are left out of the trend the Brain reads (plan 9.3).
+    const cycle = health.data
+      ? cycleForBrain({
+          entries: health.data.entries,
+          contexts: health.data.contexts,
+          weights: allWeights,
+          nextWeekStart,
+          today: toDateKey(at),
+          brainOn: flags.cycle_brain,
+        })
+      : null;
+    const weights = cycle?.weights ?? allWeights;
+    const reviewedFrom = toDateKey(addDays(win.open, -14));
+    const leftOutWeighIns = (cycle?.left ?? []).filter(
+      (w) => toDateKey(new Date(w.measuredAt)) >= reviewedFrom && new Date(w.measuredAt) < nextWeek,
+    ).length;
     const firstDates = [
       sessions[0]?.date,
       logs.length
         ? new Date(`${[...logs].sort((a, b) => a.date.localeCompare(b.date))[0]!.date}T12:00:00`)
         : undefined,
-      weights.length
+      allWeights.length
         ? new Date(
-            [...weights].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))[0]!.measuredAt,
+            [...allWeights].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))[0]!.measuredAt,
           )
         : undefined,
     ].filter((d): d is Date => !!d);
@@ -149,8 +167,8 @@ export function useBrain(now: Date) {
             })),
           temporaries: temporariesFrom(items.data),
           lastDeload: lastDeloadFrom(items.data),
-          cycle: health.data
-            ? cycleSafety(health.data.entries, health.data.contexts, nextWeekStart)
+          cycle: cycle
+            ? { noCut: cycle.noCut, periodNear: cycle.periodNear, leftOutWeighIns }
             : undefined,
           exercise: {
             name: (id) => names.get(id) ?? 'Exercise',
@@ -187,6 +205,7 @@ export function useBrain(now: Date) {
     food.targets.kcal,
     food.targets.proteinG,
     health.data,
+    flags.cycle_brain,
   ]);
 
   return {

@@ -98,6 +98,8 @@ export type Change = ChangeBase &
 export interface Hold {
   kind: 'calories' | 'protein' | 'volume' | 'swap';
   reason: Text;
+  /** Comes from her cycle or health settings: shown to her, never put in the AI brief. */
+  health?: true;
 }
 
 export interface Decision {
@@ -165,7 +167,13 @@ export interface DecideInput {
    * no calorie cut while pregnant or breastfeeding, and a cut waits a week when a period is
    * near the weigh-ins. Missing: nothing changes.
    */
-  cycle?: { noCut: 'pregnant' | null; periodNear: boolean };
+  cycle?: {
+    /** No cut below maintenance: pregnant or breastfeeding, or the under-fueling flag (8.7). */
+    noCut: 'pregnant' | 'underfueling' | null;
+    periodNear: boolean;
+    /** Weigh-ins left out of the trend inside her own pre-period window (plan 9.3). */
+    leftOutWeighIns?: number;
+  };
   exercise: {
     name: (id: string) => string;
     keyOf: (id: string) => string | null;
@@ -280,7 +288,30 @@ function decideCalories(
       hold: null,
     };
 
-  if (input.cycle?.noCut === 'pregnant') {
+  const noCut = input.cycle?.noCut ?? null;
+  if (noCut) {
+    const why =
+      noCut === 'pregnant'
+        ? {
+            change: {
+              en: 'You said you are pregnant or breastfeeding: the plan never cuts calories then. This is about your maintenance.',
+              hi: 'Aapne bataya ki aap pregnant hain ya breastfeed karti hain: tab plan kabhi calories kam nahi karta. Yeh aapka maintenance hai.',
+            },
+            hold: {
+              en: `Calories stay at ${kcalText(kcal)}: no cut while you are pregnant or breastfeeding.`,
+              hi: `Calories ${kcalText(kcal)} par rahengi: pregnancy ya breastfeeding mein koi cut nahi.`,
+            },
+          }
+        : {
+            change: {
+              en: 'Training hard while eating too little can stop periods. Eat at maintenance for now; this is about your maintenance. A doctor or sports dietitian can help.',
+              hi: 'Kam khaate hue zyada training se periods ruk sakte hain. Abhi maintenance par khaiye; yeh aapka maintenance hai. Doctor ya sports dietitian madad kar sakte hain.',
+            },
+            hold: {
+              en: `Calories stay at ${kcalText(kcal)}: no cut while your periods have stopped.`,
+              hi: `Calories ${kcalText(kcal)} par rahengi: periods ruke hue hain, tab tak koi cut nahi.`,
+            },
+          };
     if (maintenance !== null && kcal <= maintenance - KCAL_ROUND)
       return {
         change: {
@@ -295,23 +326,11 @@ function decideCalories(
             en: `Calories ${kcalText(kcal)} to ${kcalText(maintenance)}`,
             hi: `Calories ${kcalText(kcal)} se ${kcalText(maintenance)}`,
           },
-          reason: {
-            en: 'You said you are pregnant or breastfeeding: the plan never cuts calories then. This is about your maintenance.',
-            hi: 'Aapne bataya ki aap pregnant hain ya breastfeed karti hain: tab plan kabhi calories kam nahi karta. Yeh aapka maintenance hai.',
-          },
+          reason: why.change,
         },
         hold: null,
       };
-    return {
-      change: null,
-      hold: {
-        kind: 'calories',
-        reason: {
-          en: `Calories stay at ${kcalText(kcal)}: no cut while you are pregnant or breastfeeding.`,
-          hi: `Calories ${kcalText(kcal)} par rahengi: pregnancy ya breastfeeding mein koi cut nahi.`,
-        },
-      },
-    };
+    return { change: null, hold: { kind: 'calories', reason: why.hold, health: true } };
   }
 
   if (event && EVENT_EFFECTS[event.kind].maintenance) {
@@ -439,6 +458,7 @@ function decideCalories(
           en: `Calories stay at ${kcalText(kcal)} this week: your period may be moving your weight. The plan checks again next week.`,
           hi: `Is hafte calories ${kcalText(kcal)} par rahengi: aapka period weight badal sakta hai. Plan agle hafte phir check karega.`,
         },
+        health: true,
       },
     };
   const moving =
@@ -948,6 +968,13 @@ export function decideWeek(input: DecideInput): Decision {
       hi: `Aapke patterns seekh raha hai, hafta ${Math.max(1, model.stage.week)} of ${model.stage.of}. Is hafte: ${food} of ${LEARNING_FOOD_DAYS} food days, ${weighs} of ${LEARNING_WEIGH_INS} weigh-ins. Tab tak plan research defaults par chalega.`,
     });
   }
+
+  const leftOut = input.cycle?.leftOutWeighIns ?? 0;
+  if (leftOut > 0)
+    notes.push({
+      en: `Left out ${leftOut} pre-period ${leftOut === 1 ? 'weigh-in' : 'weigh-ins'} from your trend: you usually read above it then, and it passes.`,
+      hi: `Aapke trend se period se pehle ke ${leftOut} weigh-in hataye: us waqt weight aksar trend se upar hota hai, aur yeh utar jaata hai.`,
+    });
 
   return {
     weekStart: input.nextWeekStart,

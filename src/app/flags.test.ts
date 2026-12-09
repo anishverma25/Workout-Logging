@@ -16,6 +16,12 @@ describe('app switches', () => {
     expect(f.notice).toHaveLength(140);
     expect(parseFlags({ notice: '   ' }).notice).toBeNull();
   });
+  it('the cycle profile in the Brain can be switched off on its own', () => {
+    expect(ALL_ON.cycle_brain).toBe(true);
+    const f = parseFlags({ cycle_brain: false });
+    expect(f.cycle_brain).toBe(false);
+    expect(f.ai_chat).toBe(true);
+  });
   it('Continue with Google stays off until it is switched on', () => {
     expect(ALL_ON.google_sign_in).toBe(false);
     expect(parseFlags({ google_sign_in: 'yes' }).google_sign_in).toBe(false);

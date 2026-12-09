@@ -467,6 +467,7 @@ export const CYCLE_SYMPTOMS = [
   'dizziness',
   'breathlessness',
 ] as const;
+export type CycleSymptom = (typeof CYCLE_SYMPTOMS)[number];
 export const FLOW_SIGNS = [
   'under_2_hours',
   'soaking_hourly',
