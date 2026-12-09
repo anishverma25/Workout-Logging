@@ -27,9 +27,13 @@ test('a trial member sees trial and Pro AI limits, and what is left today', asyn
   const sheet = page.getByRole('dialog');
   await sheet.locator('[data-type-meal]').click();
   await sheet.getByRole('button', { name: 'Turn on' }).click();
-  await expect(sheet.locator('[data-ai-left="food"]')).toHaveText('8 of 8 Ask AI answers left today');
+  await expect(sheet.locator('[data-ai-left="food"]')).toHaveText(
+    '8 of 8 Ask AI answers left today',
+  );
   await sheet.locator('#ai-food').fill('2 roti and dal');
   await sheet.getByRole('button', { name: 'Work it out' }).click();
   await expect(sheet.locator('[data-ai-result]')).toBeVisible();
-  await expect(sheet.locator('[data-ai-left="food"]')).toHaveText('7 of 8 Ask AI answers left today');
+  await expect(sheet.locator('[data-ai-left="food"]')).toHaveText(
+    '7 of 8 Ask AI answers left today',
+  );
 });

@@ -16,10 +16,18 @@ const asService = async <T>(sql: string, params: unknown[] = []) =>
 const claim = (user: string, kind: string, tier: string) =>
   asService<number>('select public.ai_claim($1, $2, $3) as r', [user, kind, tier]);
 const myLimits = (user: string) =>
-  server.asUser(user, async (tx) =>
-    (await tx.query<{ r: { tier: string; limits: Record<string, Record<string, number>>; used: Record<string, number> } }>(
-      'select public.get_my_ai_limits() as r',
-    )).rows[0]!.r,
+  server.asUser(
+    user,
+    async (tx) =>
+      (
+        await tx.query<{
+          r: {
+            tier: string;
+            limits: Record<string, Record<string, number>>;
+            used: Record<string, number>;
+          };
+        }>('select public.get_my_ai_limits() as r')
+      ).rows[0]!.r,
   );
 const endEarlyAccess = () =>
   server.pg.exec(`update public.app_settings set early_access_ended_at = now() - interval '1 day'`);
@@ -71,7 +79,10 @@ describe('AI limits by plan (0048)', () => {
       `select * from public.food_search_cache`,
       `insert into public.food_search_cache (product_key, items) values ('amul lassi', '[]')`,
     ])
-      await expect(server.asUser(user, (tx) => tx.query(sql)), sql).rejects.toThrow();
+      await expect(
+        server.asUser(user, (tx) => tx.query(sql)),
+        sql,
+      ).rejects.toThrow();
     await asService(
       `insert into public.food_search_cache (product_key, items) values ('amul lassi 250 ml', '[]') returning 1 as r`,
     );

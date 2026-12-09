@@ -23,9 +23,11 @@ export interface Offer {
 
 const WHY: Record<SessionOption, string> = {
   keep: 'Train as planned. You can still stop early if you need to.',
-  shorter: 'Drops the last set of each accessory. Fewer sets keep most of the training effect for one day.',
+  shorter:
+    'Drops the last set of each accessory. Fewer sets keep most of the training effect for one day.',
   lighter: 'One more rep in reserve on every set left. Fewer near-max efforts.',
-  gentler: 'Swaps lifts that load the lower back or press on the belly for supported versions. Same muscles.',
+  gentler:
+    'Swaps lifts that load the lower back or press on the belly for supported versions. Same muscles.',
   movement: 'A 20 to 30 minute walk instead. Exercise may ease period pain.',
 };
 
@@ -144,6 +146,8 @@ export function planExercises(
     hasTarget: we.target !== null,
     sets: sets
       .filter((s) => s.workoutExerciseId === we.id)
+      // In the order they are shown, whatever order the database returned them in.
+      .sort((a, b) => a.order - b.order)
       .map((s) => ({
         id: s.id,
         order: s.order,

@@ -47,8 +47,8 @@ describe('colour tokens', () => {
       const chip = over(token(`symptom-${l}-dim`), base);
       expect(contrast(token(`symptom-${l}`).rgb, chip)).toBeGreaterThanOrEqual(4.5);
     }
-    expect(contrast(token(`on-symptom-${l}`).rgb, token(`symptom-${l}`).rgb)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(
+      contrast(token(`on-symptom-${l}`).rgb, token(`symptom-${l}`).rgb),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });

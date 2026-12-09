@@ -73,7 +73,12 @@ describe('protectTrend', () => {
     const off = protectTrend(weighIns(today), entries, [ctxRow({ ...regular, off: true })], today);
     expect(off.left).toEqual([]);
     const early = addDaysKey(starts[1]!, 10);
-    const r = protectTrend(weighIns(early), entries.filter((e) => e.date <= early), [ctxRow(regular)], early);
+    const r = protectTrend(
+      weighIns(early),
+      entries.filter((e) => e.date <= early),
+      [ctxRow(regular)],
+      early,
+    );
     expect(r.left).toEqual([]);
   });
 

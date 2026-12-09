@@ -94,7 +94,8 @@ test('a man is never shown the walkthrough, and What is new still leads with it'
   await page.goto('/whats-new');
   const all = page.locator('[data-whats-new-page]');
   await expect(all.getByRole('heading', { name: WOMEN[0]! })).toBeVisible();
-  for (const title of EARLIER) await expect(all.getByRole('heading', { name: title })).toBeVisible();
+  for (const title of EARLIER)
+    await expect(all.getByRole('heading', { name: title })).toBeVisible();
   // The earlier cycle and health part is for women only.
   await expect(all.getByRole('heading', { name: 'Cycle and health', exact: true })).toHaveCount(0);
 });

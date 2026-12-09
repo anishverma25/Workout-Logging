@@ -79,7 +79,8 @@ export const CITATIONS: Record<string, Citation> = {
     id: 'tucker2025',
     authors: 'Tucker JAL, McCarthy SF, Bornath DPD, Khoja JS, Hazell TJ',
     year: 2025,
-    title: 'The effect of the menstrual cycle on energy intake: a systematic review and meta-analysis',
+    title:
+      'The effect of the menstrual cycle on energy intake: a systematic review and meta-analysis',
     journal: 'Nutrition Reviews 83(3):e866',
     url: 'https://academic.oup.com/nutritionreviews/article/83/3/e866/7713894',
     openAccess: true,

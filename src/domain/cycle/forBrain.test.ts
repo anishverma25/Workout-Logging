@@ -63,9 +63,9 @@ describe('cycleForBrain', () => {
     const today = addDaysKey(FIRST, 28 + 65);
     const base = { entries: twoPeriods, weights, nextWeekStart: null, today, brainOn: false };
     expect(cycleForBrain({ ...base, contexts: [ctxRow(regular)] }).noCut).toBeNull();
-    expect(
-      cycleForBrain({ ...base, contexts: [ctxRow({ context: 'pregnant' })] }).noCut,
-    ).toBe('pregnant');
+    expect(cycleForBrain({ ...base, contexts: [ctxRow({ context: 'pregnant' })] }).noCut).toBe(
+      'pregnant',
+    );
   });
 
   it('changes nothing for someone who never set it up', () => {

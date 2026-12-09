@@ -9,7 +9,9 @@ test('Community starts with its controls right under the title', async ({ page }
   await expect(main).toBeVisible();
   await expect(page.getByText('Ask, answer and share with lifters across India.')).toHaveCount(0);
   const title = await page.getByRole('heading', { level: 1, name: 'Community' }).boundingBox();
-  const hub = await page.getByRole('radiogroup', { name: 'Leaderboards and Community' }).boundingBox();
+  const hub = await page
+    .getByRole('radiogroup', { name: 'Leaderboards and Community' })
+    .boundingBox();
   // The switch sits close under the title.
   expect(hub!.y - (title!.y + title!.height)).toBeLessThanOrEqual(16);
   const feed = page.locator('[data-feed-controls]');

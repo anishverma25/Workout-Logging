@@ -33,7 +33,10 @@ export function BodyCycleNote() {
     ? weightLine(weight)
     : 'Weight can move a little around your period. Your 7-day trend smooths this.';
   return (
-    <div className="mb-4 flex items-start gap-3 rounded-card bg-surface py-3 pr-2 pl-4" data-body-cycle-note>
+    <div
+      className="mb-4 flex items-start gap-3 rounded-card bg-surface py-3 pr-2 pl-4"
+      data-body-cycle-note
+    >
       <p className="type-subhead min-w-0 flex-1 pt-1 text-text-1">{text}</p>
       <button
         type="button"

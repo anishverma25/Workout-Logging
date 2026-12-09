@@ -76,13 +76,31 @@ describe('her choices that worked (9.2)', () => {
     const days = new Map<string, CycleDayData>([
       [
         '2026-06-01',
-        { sessions: [{ workoutId: 'w1', level: 'mild', symptoms: ['cramps'], options: ['shorter'], planned: 16 }] } as CycleDayData,
+        {
+          sessions: [
+            {
+              workoutId: 'w1',
+              level: 'mild',
+              symptoms: ['cramps'],
+              options: ['shorter'],
+              planned: 16,
+            },
+          ],
+        } as CycleDayData,
       ],
     ]);
     const done = (id: string) => (id === 'w1' ? 16 : id === 'w2' ? 18 : null);
     expect(pastChoice(sessionRecords(days), ['cramps'], done)).toBeNull();
     days.set('2026-06-29', {
-      sessions: [{ workoutId: 'w2', level: 'strong', symptoms: ['cramps'], options: ['gentler', 'keep'], planned: 18 }],
+      sessions: [
+        {
+          workoutId: 'w2',
+          level: 'strong',
+          symptoms: ['cramps'],
+          options: ['gentler', 'keep'],
+          planned: 18,
+        },
+      ],
     } as CycleDayData);
     const p = pastChoice(sessionRecords(days), ['cramps'], done)!;
     expect(pastChoiceLine(p)).toBe(
@@ -117,7 +135,9 @@ describe('her weight window and the Brain protection (9.3)', () => {
     expect(w.from).toBe(-4);
     expect(w.to).toBe(-1);
     expect(w.gapKg).toBeGreaterThanOrEqual(0.8);
-    expect(weightLine(w)).toMatch(/^You usually read about 1\.\d kg above your trend in the 4 days before your period \(\d of \d cycles\)/);
+    expect(weightLine(w)).toMatch(
+      /^You usually read about 1\.\d kg above your trend in the 4 days before your period \(\d of \d cycles\)/,
+    );
     const all = weighIns(periods, 1, '2026-03-01', '2026-09-01');
     const { kept, left } = protectWeights(all, (x) => x.date, periods, w);
     expect(left.length).toBe(periods.length * 4);
@@ -160,7 +180,14 @@ describe('her appetite window (9.4)', () => {
     const none: Prediction = { kind: 'none', reason: 'no_data' };
     expect(isPrePeriodDay(addDaysKey(periods[1]!.start, -3), periods, none)).toBe(true);
     expect(isPrePeriodDay(addDaysKey(periods[1]!.start, -10), periods, none)).toBe(false);
-    const pred: Prediction = { kind: 'window', from: '2026-12-10', to: '2026-12-14', source: 'logs', cycles: 3, passed: false };
+    const pred: Prediction = {
+      kind: 'window',
+      from: '2026-12-10',
+      to: '2026-12-14',
+      source: 'logs',
+      cycles: 3,
+      passed: false,
+    };
     expect(isPrePeriodDay('2026-12-05', [], pred)).toBe(true);
   });
   it('needs at least 100 kcal and 3 cycles', () => {
@@ -180,8 +207,12 @@ describe('her strength on period days (9.5)', () => {
         const o = Math.round((Date.parse(d) - Date.parse(p.start)) / 86_400_000);
         return o >= 0 && o < 3;
       });
-      const noise = ((i * 7) % 5 - 2) * 0.004;
-      out.push({ date: d, liftId: 'squat', e1rm: 80 * (1 + 0.002 * i) * (1 + noise) * (onPeriod ? 1 - dip : 1) });
+      const noise = (((i * 7) % 5) - 2) * 0.004;
+      out.push({
+        date: d,
+        liftId: 'squat',
+        e1rm: 80 * (1 + 0.002 * i) * (1 + noise) * (onPeriod ? 1 - dip : 1),
+      });
     }
     return out;
   }
@@ -202,16 +233,28 @@ describe('her strength on period days (9.5)', () => {
 });
 
 describe('the heads-up (9.6)', () => {
-  const pred: Prediction = { kind: 'window', from: '2026-12-14', to: '2026-12-17', source: 'logs', cycles: 3, passed: false };
+  const pred: Prediction = {
+    kind: 'window',
+    from: '2026-12-14',
+    to: '2026-12-17',
+    source: 'logs',
+    cycles: 3,
+    passed: false,
+  };
   const legs = { id: 'legs', name: 'Legs' };
-  const plannedOn = (d: string) => (d === '2026-12-14' ? legs : d === '2026-12-15' ? { id: 'up', name: 'Upper' } : null);
+  const plannedOn = (d: string) =>
+    d === '2026-12-14' ? legs : d === '2026-12-15' ? { id: 'up', name: 'Upper' } : null;
   it('shows 2 days and 1 day before her usual hard day when a session falls on it', () => {
-    expect(headsUp({ prediction: pred, hardDay: 0, today: '2026-12-12', plannedOn })).toMatchObject({
-      date: '2026-12-14',
-      routineDayName: 'Legs',
-      moveTo: '2026-12-16',
-    });
-    expect(headsUp({ prediction: pred, hardDay: 0, today: '2026-12-13', plannedOn })).not.toBeNull();
+    expect(headsUp({ prediction: pred, hardDay: 0, today: '2026-12-12', plannedOn })).toMatchObject(
+      {
+        date: '2026-12-14',
+        routineDayName: 'Legs',
+        moveTo: '2026-12-16',
+      },
+    );
+    expect(
+      headsUp({ prediction: pred, hardDay: 0, today: '2026-12-13', plannedOn }),
+    ).not.toBeNull();
   });
   it('stays quiet on other days, with no hard day, or with nothing planned', () => {
     expect(headsUp({ prediction: pred, hardDay: 0, today: '2026-12-11', plannedOn })).toBeNull();
@@ -219,7 +262,12 @@ describe('the heads-up (9.6)', () => {
     expect(headsUp({ prediction: pred, hardDay: null, today: '2026-12-12', plannedOn })).toBeNull();
     expect(headsUp({ prediction: pred, hardDay: 2, today: '2026-12-14', plannedOn })).toBeNull();
     expect(
-      headsUp({ prediction: { kind: 'none', reason: 'method' }, hardDay: 0, today: '2026-12-12', plannedOn }),
+      headsUp({
+        prediction: { kind: 'none', reason: 'method' },
+        hardDay: 0,
+        today: '2026-12-12',
+        plannedOn,
+      }),
     ).toBeNull();
   });
 });

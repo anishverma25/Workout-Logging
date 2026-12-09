@@ -329,7 +329,11 @@ function Builder({
         back={{ to: '/food', label: 'Food' }}
         titleAside={
           <div className="flex flex-col items-stretch gap-1.5" data-recipe-own-buttons>
-            <OwnButton icon={<Package />} onClick={() => setOwnList('foods')} data-recipe-your-foods>
+            <OwnButton
+              icon={<Package />}
+              onClick={() => setOwnList('foods')}
+              data-recipe-your-foods
+            >
               Your foods
             </OwnButton>
             <OwnButton

@@ -6,12 +6,7 @@ import { exerciseIdFor, SYSTEM_EXERCISE_KEYS } from '../library/exercises';
 import { applyCheckIn, checkInUndo, undoCheckIn } from './cycleSession';
 import { createRoutineFromTemplate } from './routines';
 import { ensureSystemExercises } from './training';
-import {
-  addExercisesToWorkout,
-  completeSet,
-  startWorkoutFromDay,
-  updateSet,
-} from './workouts';
+import { addExercisesToWorkout, completeSet, startWorkoutFromDay, updateSet } from './workouts';
 
 let db: WorkoutDatabase;
 let n = 0;
@@ -121,7 +116,10 @@ describe('the workout check-in', () => {
     // Her day keeps the check-in, privately.
     const records = sessionRecords(daysByDate(await db.cycleEntries.toArray()));
     expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({ workoutId: w.id, options: ['shorter', 'lighter', 'gentler'] });
+    expect(records[0]).toMatchObject({
+      workoutId: w.id,
+      options: ['shorter', 'lighter', 'gentler'],
+    });
 
     expect(await undoCheckIn(db, w.id)).toBe(true);
     expect(await snapshot(w.id)).toEqual(before);
@@ -147,8 +145,9 @@ describe('the workout check-in', () => {
       planned: plannedWorkingSets(exercises, changes),
     });
     const swapped = changes.swaps.find((s) => s.fromExerciseId === exerciseIdFor('deadlift'))!;
-    const sets = (await db.sets.where('workoutExerciseId').equals(swapped.workoutExerciseId).toArray())
-      .filter((s) => s.deletedAt === null);
+    const sets = (
+      await db.sets.where('workoutExerciseId').equals(swapped.workoutExerciseId).toArray()
+    ).filter((s) => s.deletedAt === null);
     await updateSet(db, sets[0]!.id, { weightKg: 80, reps: 10 });
     await completeSet(db, sets[0]!.id, null, T0);
     await undoCheckIn(db, w.id);

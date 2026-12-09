@@ -74,7 +74,10 @@ export function SymptomPicker({
               )}
             >
               {on ? null : (
-                <span aria-hidden className={cn('size-2 shrink-0 rounded-full', TONE[l.value].dot)} />
+                <span
+                  aria-hidden
+                  className={cn('size-2 shrink-0 rounded-full', TONE[l.value].dot)}
+                />
               )}
               {l.label}
             </button>

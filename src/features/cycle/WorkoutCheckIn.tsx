@@ -29,7 +29,12 @@ import {
   type SessionChanges,
   type SessionOption,
 } from '@/domain/cycle/options';
-import { pastChoice, pastChoiceLine, sessionRecords, type SessionRecord } from '@/domain/cycle/profile';
+import {
+  pastChoice,
+  pastChoiceLine,
+  sessionRecords,
+  type SessionRecord,
+} from '@/domain/cycle/profile';
 import type { CycleDayData, CycleSymptom } from '@/domain/models/schemas';
 import type { WorkoutView } from '@/data/repositories/workoutView';
 import { equipmentFits } from '@/domain/workout/equipment';
@@ -228,8 +233,7 @@ function CheckInForm({
   };
   const urgent = isUrgent(checkIn);
   const past = useMemo(
-    () =>
-      done.data ? pastChoice(records, symptoms, (id) => done.data!.get(id) ?? null) : null,
+    () => (done.data ? pastChoice(records, symptoms, (id) => done.data!.get(id) ?? null) : null),
     [done.data, records, symptoms],
   );
   const offers = offersFor(checkIn, past?.option ?? null);
@@ -249,7 +253,12 @@ function CheckInForm({
       const id = exerciseIdFor(key);
       const e = id ? LIBRARY.get(id) : undefined;
       if (!id || !e) return null;
-      return { key, exerciseId: id, name: e.name, fits: equipmentFits(e.equipment, equipment, key) };
+      return {
+        key,
+        exerciseId: id,
+        name: e.name,
+        fits: equipmentFits(e.equipment, equipment, key),
+      };
     });
     return { ...all, swaps: all.swaps.filter((s) => !skipSwaps.includes(s.workoutExerciseId)) };
   }, [picked, exercises, symptoms, equipment, skipSwaps]);
@@ -350,7 +359,9 @@ function CheckInForm({
             onClick={() => setHeavy((v) => !v)}
             className={cn(
               'pressable chrome type-subhead inline-flex min-h-11 items-center gap-2 self-start rounded-full px-4 font-semibold transition-colors',
-              heavy ? 'bg-symptom-strong-dim text-symptom-strong ring-1 ring-inset ring-symptom-strong/55' : 'bg-surface-2 text-text-1',
+              heavy
+                ? 'bg-symptom-strong-dim text-symptom-strong ring-1 ring-inset ring-symptom-strong/55'
+                : 'bg-surface-2 text-text-1',
             )}
             data-cycle-heavy
           >
@@ -400,7 +411,9 @@ function CheckInForm({
       ) : null}
       <p className="type-meta -mt-1 text-text-3">
         These are our own comfort rules, not a treatment.{' '}
-        {symptoms.length ? `For: ${symptoms.map((s) => SYMPTOM_LABEL[s].toLowerCase()).join(', ')}.` : ''}
+        {symptoms.length
+          ? `For: ${symptoms.map((s) => SYMPTOM_LABEL[s].toLowerCase()).join(', ')}.`
+          : ''}
       </p>
       <div role="group" aria-label="Options for today" className="flex flex-col gap-2">
         {offers.map((o) => (
@@ -440,7 +453,9 @@ function CheckInForm({
                     aria-pressed={on}
                     onClick={() =>
                       setSkipSwaps((xs) =>
-                        on ? [...xs, s.workoutExerciseId] : xs.filter((x) => x !== s.workoutExerciseId),
+                        on
+                          ? [...xs, s.workoutExerciseId]
+                          : xs.filter((x) => x !== s.workoutExerciseId),
                       )
                     }
                     className="pressable type-subhead flex w-full items-center gap-2 text-left text-text-1"

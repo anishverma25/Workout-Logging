@@ -80,7 +80,9 @@ function decide(weeks: WeekFacts[], periodNear: boolean) {
 function periodNearFor(starts: string[], nextWeekStart: string) {
   const weekStart = addDaysKey(nextWeekStart, -7);
   return starts.some(
-    (s) => s >= addDaysKey(weekStart, -WATER_AFTER_DAYS) && s < addDaysKey(nextWeekStart, WATER_BEFORE_DAYS),
+    (s) =>
+      s >= addDaysKey(weekStart, -WATER_AFTER_DAYS) &&
+      s < addDaysKey(nextWeekStart, WATER_BEFORE_DAYS),
   );
 }
 
@@ -95,7 +97,11 @@ function reviews(seed: number, opts: { protect: boolean; periodNear: boolean }) 
     const window = weightWindow(periods, seen);
     const used = opts.protect ? protectWeights(seen, (w) => w.date, periods, window).kept : seen;
     const near = opts.periodNear && periodNearFor(starts, until);
-    out.push({ week: n, change: decide(weeksFrom(used, n), near), established: window.established });
+    out.push({
+      week: n,
+      change: decide(weeksFrom(used, n), near),
+      established: window.established,
+    });
   }
   return out;
 }
@@ -121,7 +127,9 @@ describe('a 1 kg pre-period bump over 24 weeks', () => {
 
   it('once her window is known, the trend alone makes no change at all', () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      const after = reviews(seed, { protect: true, periodNear: false }).filter((x) => x.established);
+      const after = reviews(seed, { protect: true, periodNear: false }).filter(
+        (x) => x.established,
+      );
       expect(after.length, `seed ${seed}`).toBeGreaterThan(4);
       // A review whose two-week comparison still reaches back before the window was known can
       // move; every review after that is clean.
@@ -177,7 +185,9 @@ describe('the under-fueling stop and the note in the Brain', () => {
   });
 
   it('holds at maintenance with a private hold when the target is already there', () => {
-    const weeks = Array.from({ length: 6 }, (_, w) => week(w, { meanKcal: 2300, meanWeightKg: 64 }));
+    const weeks = Array.from({ length: 6 }, (_, w) =>
+      week(w, { meanKcal: 2300, meanWeightKg: 64 }),
+    );
     const d = decideWeek({
       nextWeekStart: mondayKey(6),
       weeks,
@@ -206,7 +216,9 @@ describe('the under-fueling stop and the note in the Brain', () => {
 });
 
 describe('an easier week from her own check-ins (Pro)', () => {
-  const steady = Array.from({ length: 6 }, (_, w) => week(w, { meanKcal: 1800, meanWeightKg: 64 - 0.48 * w }));
+  const steady = Array.from({ length: 6 }, (_, w) =>
+    week(w, { meanKcal: 1800, meanWeightKg: 64 - 0.48 * w }),
+  );
   const base = (strongDays: number): DecideInput => ({
     nextWeekStart: mondayKey(6),
     weeks: steady,
@@ -219,7 +231,13 @@ describe('an easier week from her own check-ins (Pro)', () => {
       targetKg: null,
       ownProtein: false,
     },
-    plan: { kcal: 1800, proteinG: 120, muscleSets: { chest: 12, quads: 12 }, exerciseIds: [], sessionMinutes: 60 },
+    plan: {
+      kcal: 1800,
+      proteinG: 120,
+      muscleSets: { chest: 12, quads: 12 },
+      exerciseIds: [],
+      sessionMinutes: 60,
+    },
     events: [],
     pains: [],
     stalls: [],

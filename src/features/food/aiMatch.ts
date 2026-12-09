@@ -16,7 +16,7 @@ import type { FoodContext } from './useFoodContext';
 export function libraryMatch(item: FoodItem, ctx: FoodContext): Food | null {
   const name = normalize(item.name);
   for (const f of ctx.foods) {
-    if (f.source === 'usda' || f.source === 'indb') continue;
+    if (f.source === 'usda' || f.source === 'indb' || f.retired) continue;
     if (normalize(f.name) === name || f.aliases.some((a) => normalize(a) === name))
       return fitsDiet(f, ctx.diet) || item.diet === f.diet ? f : null;
   }

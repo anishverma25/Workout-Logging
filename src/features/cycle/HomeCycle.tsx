@@ -72,7 +72,9 @@ export function HomeCycleLine() {
       );
     };
     const hard =
-      heads.hardDay >= 0 ? `Your ${dayLabel(heads.hardDay)} is usually hard` : 'The day before your period is usually hard';
+      heads.hardDay >= 0
+        ? `Your ${dayLabel(heads.hardDay)} is usually hard`
+        : 'The day before your period is usually hard';
     return (
       <PlanLine
         text={`${hard}, and ${weekday(heads.date)} is ${heads.routineDayName}.`}
@@ -150,7 +152,11 @@ function PlanLine({
   headsUp?: boolean;
 }) {
   return (
-    <div className="rounded-card bg-surface px-3 py-3" data-home-cycle data-home-heads-up={headsUp || undefined}>
+    <div
+      className="rounded-card bg-surface px-3 py-3"
+      data-home-cycle
+      data-home-heads-up={headsUp || undefined}
+    >
       <div className="flex items-start gap-3">
         <span
           aria-hidden

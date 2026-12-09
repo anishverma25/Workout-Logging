@@ -7,11 +7,22 @@ let n = 0;
 const at = '2026-01-01T10:00:00.000Z';
 const id = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 const day = (date: string, data: CycleDayData): CycleEntry => ({
-  id: id(), date, data, createdAt: at, updatedAt: at, deletedAt: null, origin: 'user',
+  id: id(),
+  date,
+  data,
+  createdAt: at,
+  updatedAt: at,
+  deletedAt: null,
+  origin: 'user',
 });
 const ctx: HealthContext = {
-  id: id(), effectiveFrom: '2026-01-01', data: { context: 'copper_coil' },
-  createdAt: at, updatedAt: at, deletedAt: null, origin: 'user',
+  id: id(),
+  effectiveFrom: '2026-01-01',
+  data: { context: 'copper_coil' },
+  createdAt: at,
+  updatedAt: at,
+  deletedAt: null,
+  origin: 'user',
 };
 
 describe('doctor summary', () => {
@@ -25,11 +36,20 @@ describe('doctor summary', () => {
         overall: 'strong',
         symptoms: ['cramps'],
       }),
-      day(addDaysKey(s, 1), { pads: { light: 0, half: 0, full: 2 }, overall: 'mild', symptoms: ['cramps', 'tiredness'] }),
+      day(addDaysKey(s, 1), {
+        pads: { light: 0, half: 0, full: 2 },
+        overall: 'mild',
+        symptoms: ['cramps', 'tiredness'],
+      }),
       day(addDaysKey(s, 5), { periodEnd: true }),
     ]);
     const today = '2026-03-20';
-    const s = doctorSummary({ entries, contexts: [ctx], periods: periodsFrom(entries, today), today });
+    const s = doctorSummary({
+      entries,
+      contexts: [ctx],
+      periods: periodsFrom(entries, today),
+      today,
+    });
     const text = summaryText(s);
     expect(text).toContain('Self-reported');
     expect(text).toContain('Copper coil');

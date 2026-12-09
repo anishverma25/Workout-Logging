@@ -10,6 +10,7 @@ export function useAppetiteAllowance(date: string): { extra: number; discreet: b
   if (!profile || !profile.appetite.established || profile.rules.underfueling.on)
     return { extra: 0, discreet: false };
   const { cycle } = profile;
-  if (!isPrePeriodDay(date, cycle.periods, cycle.prediction)) return { extra: 0, discreet: cycle.discreet };
+  if (!isPrePeriodDay(date, cycle.periods, cycle.prediction))
+    return { extra: 0, discreet: cycle.discreet };
   return { extra: profile.appetite.extraKcal, discreet: cycle.discreet };
 }

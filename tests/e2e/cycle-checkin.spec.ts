@@ -44,13 +44,19 @@ async function setUpRegular(page: Page, { discreet = false } = {}) {
 
 async function startWorkout(page: Page) {
   await page.goto('/workout');
-  await page.getByRole('button', { name: /^Start / }).first().click();
+  await page
+    .getByRole('button', { name: /^Start / })
+    .first()
+    .click();
   await expect(page.locator('[data-exercise-card]').first()).toBeVisible();
 }
 
 /** The header's "0 of 21 sets". */
 async function totalSets(page: Page) {
-  const text = await page.locator('header').getByText(/of \d+ sets/).innerText();
+  const text = await page
+    .locator('header')
+    .getByText(/of \d+ sets/)
+    .innerText();
   return Number(/of (\d+) sets/.exec(text)![1]);
 }
 const NAMES = '[data-exercise-card] h2:not(.sr-only)';

@@ -154,7 +154,9 @@ test('four logged cycles: her own pattern, protection and the doctor summary', a
   await expect(pattern).toContainText(/You usually read about \d\.\d kg above your trend/);
   await pattern.scrollIntoViewIfNeeded();
   await shot(page, 'women-pattern', pattern);
-  await pattern.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120));
+  await pattern.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120),
+  );
   await shot(page, 'rel-pattern');
 
   // The heavy periods are worth checking (scores over 100 on more than one period).
@@ -170,7 +172,10 @@ test('four logged cycles: her own pattern, protection and the doctor summary', a
 
   // Her past choices show once she has used the sheet twice; here her map orders the chips.
   await page.goto('/workout');
-  await page.getByRole('button', { name: /^Start / }).first().click();
+  await page
+    .getByRole('button', { name: /^Start / })
+    .first()
+    .click();
   await page.locator('[data-cycle-checkin-open]').click();
   const sheet = page.getByRole('dialog', { name: 'Your period today' });
   await sheet.getByRole('radio', { name: 'Strong' }).click();

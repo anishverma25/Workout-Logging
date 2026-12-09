@@ -825,15 +825,15 @@ export const SCIENCE: TopicGroup[] = [
         ],
         why: [
           <>
-            Phase of the cycle has little or no effect on strength or muscle gain (an umbrella review
-            of five systematic reviews, Colenso-Semple and colleagues, 2023), so the app never
-            plans by a calendar phase. Symptoms are common in women who exercise (Bruinvels and
-            colleagues, 2021), so changes come only from what you tell the check-in.
+            Phase of the cycle has little or no effect on strength or muscle gain (an umbrella
+            review of five systematic reviews, Colenso-Semple and colleagues, 2023), so the app
+            never plans by a calendar phase. Symptoms are common in women who exercise (Bruinvels
+            and colleagues, 2021), so changes come only from what you tell the check-in.
           </>,
           <>
             Exercise reduced period pain by about 25 mm on a 100 mm scale in a Cochrane review
-            (Armour and colleagues, 2019; 9 trials, 632 women in that comparison, low certainty),
-            so on a strong cramp day light movement is offered, not rest only.
+            (Armour and colleagues, 2019; 9 trials, 632 women in that comparison, low certainty), so
+            on a strong cramp day light movement is offered, not rest only.
           </>,
           <>
             The options are our own comfort rules, not a treatment. Shorter drops the last set of
@@ -869,10 +869,10 @@ export const SCIENCE: TopicGroup[] = [
         ],
         why: [
           <>
-            A meta-analysis (Tucker and colleagues, 2025; 15 datasets, 330 women) found intake
-            about 168 kcal a day higher in the days before a period on average, with large
-            differences between studies. A small trial (Moore and colleagues, 2023) found no clear
-            weight difference on average. So the app never assumes an amount: it measures yours.
+            A meta-analysis (Tucker and colleagues, 2025; 15 datasets, 330 women) found intake about
+            168 kcal a day higher in the days before a period on average, with large differences
+            between studies. A small trial (Moore and colleagues, 2023) found no clear weight
+            difference on average. So the app never assumes an amount: it measures yours.
           </>,
           <>
             Once your window is known, weigh-ins inside it are left out of the trend that feeds the

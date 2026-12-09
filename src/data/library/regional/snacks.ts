@@ -282,7 +282,7 @@ snack.add('Peanut masala', 'a', 'peanuts 100, onion 40, tomato 40, lemon 5', 175
   u: DRY,
   n: 0.5,
   d: 0.7,
-  a: 'masala peanut; peanut chaat',
+  a: 'peanut chaat',
 });
 snack.add('Boiled peanuts', 'a', 'peanuts 100, water 60', 'm40', {
   u: ['g'],

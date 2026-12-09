@@ -9,12 +9,7 @@ import { addDaysKey, daysBetween, PBAC_HEAVY, type FlowTotals, type Period } fro
  */
 
 export type FlagId =
-  | 'heavy'
-  | 'long_period'
-  | 'missed'
-  | 'strong_cramps'
-  | 'short_cycles'
-  | 'underfueling';
+  'heavy' | 'long_period' | 'missed' | 'strong_cramps' | 'short_cycles' | 'underfueling';
 
 export interface Flag {
   id: FlagId;
@@ -156,7 +151,9 @@ export function worthChecking(input: FlagInput): Flag[] {
       });
   }
 
-  const lengths = input.periods.slice(1).map((p, i) => daysBetween(input.periods[i]!.start, p.start));
+  const lengths = input.periods
+    .slice(1)
+    .map((p, i) => daysBetween(input.periods[i]!.start, p.start));
   const lastTwo = lengths.slice(-2);
   if (lastTwo.length === 2 && lastTwo.every((n) => n < SHORT_CYCLE_DAYS))
     out.push({
@@ -199,11 +196,14 @@ export function underfueling(input: FlagInput): Underfueling {
   if (input.recentKcal.length >= 10) {
     const low = input.recentKcal.filter((k) => k < LOW_INTAKE_KCAL).length;
     if (low * 2 > input.recentKcal.length)
-      signals.push(`You logged under ${LOW_INTAKE_KCAL.toLocaleString('en-IN')} kcal on most days.`);
+      signals.push(
+        `You logged under ${LOW_INTAKE_KCAL.toLocaleString('en-IN')} kcal on most days.`,
+      );
   }
   let tired = 0;
   for (let i = 0; i < 14; i++)
-    if ((input.days.get(addDaysKey(input.today, -i))?.symptoms ?? []).includes('tiredness')) tired++;
+    if ((input.days.get(addDaysKey(input.today, -i))?.symptoms ?? []).includes('tiredness'))
+      tired++;
   if (tired >= 4) signals.push('You logged tiredness often in the last 2 weeks.');
   return { on: true, signals };
 }

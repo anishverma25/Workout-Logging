@@ -54,7 +54,8 @@ export function headsUpToday(answers: HeadsUpAnswer[], today: string): HeadsUpTo
       return { kind: 'moved_here', name: a.routineDayName, routineDayId: a.routineDayId };
     if (a.choice === 'move' && a.date === today && a.moveTo)
       return { kind: 'moved_away', name: a.routineDayName, to: a.moveTo };
-    if (a.choice === 'lighter' && a.date === today) return { kind: 'lighter', name: a.routineDayName };
+    if (a.choice === 'lighter' && a.date === today)
+      return { kind: 'lighter', name: a.routineDayName };
   }
   return null;
 }

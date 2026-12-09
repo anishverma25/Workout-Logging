@@ -805,3 +805,21 @@ Read README.md for setup, architecture and calculation rules.
     a `.rounded-card`. Playwright reads `RELEASE_ID` from the app for the seen announcement.
   - Release `2026-12-cycle` (cycle page only for women who can use it, `useReleaseSteps`),
     `CACHE_EPOCH` `ui-25`.
+- December 10 batch (migration `20261210000048_ai_limits_by_plan.sql`, Dexie unchanged):
+  - Women 1B (`docs/cycle-health.md`): workout check-in with Shorter, Lighter, Gentler and Undo
+    (`changesFor`, `cycleSession.ts`, `easyDay`), her pattern, warning cards and doctor summary,
+    Home heads-up, weigh-ins around a period left out of the trend (`protectTrend`), appetite
+    allowance, Brain inputs behind flag `cycle_brain` (`cycleForBrain`; never in the AI brief),
+    topics `cycle-training` and `cycle-weight`. Release `2026-12-women`, `CACHE_EPOCH` `ui-26`.
+  - AI limits by plan (`docs/ai-coach.md` "Limits by plan"): `app_settings.ai_limits` for trial
+    and paid, `ai_claim(user, kind, tier)`, `get_my_ai_limits`, kinds `snap` and `search`, a
+    30-day `food_search_cache`; screens show what is left and trial members are told Pro gives
+    higher limits. Run 0048, deploy `coach`, then merge.
+  - Design: Community header tighter, recipe page title first with Your foods and Edit a recipe
+    beside it (`PageHeader` `titleAside`), Add food splits Create your own and Your own foods.
+  - Food additions and audit (`docs/food-additions.md`, `scripts/food-additions/`): 1,446 foods
+    from the owner's file in `data/library/additions` (checked: values, 4/4/9, servings, diet,
+    repeats), names merged into existing foods (`aliases.json`), misleading aliases removed,
+    repeats and impossible values `retired` (kept by id, out of search and AI matching) and
+    different recipes renamed in `corrections.ts`, Indian names for staples (`EXTRA_ALIASES`).
+    Never delete a food id: logs, usual meals and recipes look foods up by id.

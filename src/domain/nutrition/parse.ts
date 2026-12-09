@@ -113,7 +113,7 @@ function matchRun(words: string[], foods: Food[], diet: DietType | null | undefi
   const query = words.join(' ');
   let best: { food: Food; score: number } | null = null;
   for (const food of foods) {
-    if (!fitsDiet(food, diet)) continue;
+    if (food.retired || !fitsDiet(food, diet)) continue;
     const score = foodScore(food, query);
     if (score > 0 && (!best || score > best.score)) best = { food, score };
   }

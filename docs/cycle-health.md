@@ -1,4 +1,4 @@
-# Cycle and health (December 2026, pass 1A)
+# Cycle and health (December 2026, passes 1A and 1B)
 
 Part 1A of the Project plan "Macrotrophy for women". Women log their period privately, the app
 learns their own pattern, and a period never makes the app cut calories by mistake.
@@ -46,6 +46,35 @@ logging the same day write one row.
   energy plan, Brain, typed targets below maintenance are refused).
 - Around a period (a start in the last 3 days or a predicted window within 7), the Brain holds
   calories instead of cutting (`cycleSafety` in `src/domain/cycle/safety.ts`).
+
+## Pass 1B (December 2026, no migration, Dexie unchanged)
+
+- Workout check-in (`features/cycle/WorkoutCheckIn.tsx` in the logger, `SymptomPicker`): on a
+  logged period day she can say how it feels (Mild or Strong, symptoms) and pick Shorter, Lighter
+  or Gentler. `changesFor` (`domain/cycle/options.ts`) says exactly what changes: open working
+  sets off (never an exercise's last, never the first two lifts), reps in reserve up by one,
+  unstarted lifts swapped for a supported version that fits her equipment. Done sets never
+  change; Undo puts every value back (`data/repositories/cycleSession.ts`). The session is
+  marked `easyDay`, so stalls never count it.
+- Her pattern (`PatternSection`, `WarningCards`, `DoctorSummary`, `domain/cycle/summary.ts`):
+  symptom chips ranked by her own days (`chipOrder`), warning cards (urgent heavy bleeding with
+  dizziness, "worth checking" notes with her own numbers and who can help, under-fueling with her
+  maintenance; quiet, never a diagnosis), and a summary for a doctor she can copy.
+- Home: a plan line and a heads-up before a day she usually finds hard, with Move, Lighter or
+  Keep (`domain/cycle/headsUp.ts`; kept on her cycle day, never a plan item). The app changes
+  nothing by itself.
+- Weight: weigh-ins around a logged period, and the days before a predicted one once her
+  pattern is known, are left out of the trend (`domain/cycle/protect.ts`, `useCycleTrend`), with
+  a note on Body (`BodyCycleNote`).
+- Food: on a period day the day analysis allows a little more (`appetiteExtraKcal`).
+- Brain (flag `cycle_brain`): `cycleForBrain` passes only what the engine needs: no cut while
+  pregnant or underfueling (target raised to maintenance), an easier week after three or more
+  strong days, and how many weigh-ins were left out. None of it reaches the AI brief
+  (`planBrief` skips health changes and holds).
+- Science topics `cycle-training` (Armour 2019, Cochrane CD004142) and `cycle-weight` (Tucker
+  2025, Nutrition Reviews).
+- Release `2026-12-women` ("Introducing Macrotrophy for Women", five cards, shown at the top of
+  What's new), `CACHE_EPOCH` `ui-26`.
 
 ## Privacy
 

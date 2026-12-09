@@ -67,7 +67,9 @@ export function symptomMap(
   const starts = cyclesWithSymptoms(days, periods).slice(-6);
   if (starts.length < MAP_CYCLES) {
     // Before her own pattern: the hard day she told us in setup, if any.
-    const told = (ctx?.hardDays ?? []).map((h) => HARD_DAY_OFFSET[h] ?? null).filter((o) => o !== null);
+    const told = (ctx?.hardDays ?? [])
+      .map((h) => HARD_DAY_OFFSET[h] ?? null)
+      .filter((o) => o !== null);
     return { established: false, cycles: starts.length, patterns: [], hardDay: told[0] ?? null };
   }
   const half = Math.ceil(starts.length / 2);
@@ -89,7 +91,8 @@ export function symptomMap(
         best = Math.max(best, n);
       }
     }
-    if (hitDays.length) patterns.push({ symptom, days: hitDays, hits: best, cycles: starts.length });
+    if (hitDays.length)
+      patterns.push({ symptom, days: hitDays, hits: best, cycles: starts.length });
   }
   patterns.sort((a, b) => b.hits - a.hits || a.days[0]! - b.days[0]!);
   // Her hardest day: the most strong days, seen in at least half her cycles.
@@ -146,7 +149,11 @@ export const patternLine = (p: SymptomPattern) =>
   `${SYMPTOM_WORD[p.symptom]}: usually ${p.days.every((d) => d >= 0) ? 'on ' : ''}${daysWords(p.days)} (${p.hits} of ${p.cycles} cycles).`;
 
 /** Her usual symptoms first: the order of the chips in the check-in. */
-export function chipOrder(map: SymptomMap, ctx: HealthContextData | null, all: readonly CycleSymptom[]) {
+export function chipOrder(
+  map: SymptomMap,
+  ctx: HealthContextData | null,
+  all: readonly CycleSymptom[],
+) {
   // Her most regular symptoms first: the most cycles, then the most days.
   const ranked = [...map.patterns].sort((a, b) => b.hits - a.hits || b.days.length - a.days.length);
   const first = [
@@ -225,9 +232,7 @@ export function pastChoice(
 export function pastChoiceLine(p: PastChoice): string {
   const what = SYMPTOM_WORD[p.symptom].toLowerCase();
   const sets =
-    p.done >= p.planned
-      ? `finished all ${p.planned} sets`
-      : `did ${p.done} of ${p.planned} sets`;
+    p.done >= p.planned ? `finished all ${p.planned} sets` : `did ${p.done} of ${p.planned} sets`;
   return `Last time with ${what} you chose ${OPTION_LABEL[p.option]} and ${sets}.`;
 }
 
@@ -302,7 +307,8 @@ export function weightWindow(periods: Period[], weights: WeighIn[]): WeightWindo
   const above = last4.filter((c) => meanOf(c.map((g) => g.gap)) > 0).length;
   // Average gap per day across cycles, then the run of days that read above the trend.
   const byDay = new Map<number, number[]>();
-  for (const c of cycles) for (const g of c) byDay.set(g.offset, [...(byDay.get(g.offset) ?? []), g.gap]);
+  for (const c of cycles)
+    for (const g of c) byDay.set(g.offset, [...(byDay.get(g.offset) ?? []), g.gap]);
   type Run = { from: number; to: number; sum: number; n: number };
   let best = null as Run | null;
   let run = null as Run | null;
@@ -317,8 +323,7 @@ export function weightWindow(periods: Period[], weights: WeighIn[]): WeightWindo
     } else if (avg !== null) run = null;
   }
   const gapKg = best ? best.sum / best.n : 0;
-  const established =
-    !!best && above >= 3 && gapKg >= WEIGHT_MIN_GAP_KG && best.n >= 2;
+  const established = !!best && above >= 3 && gapKg >= WEIGHT_MIN_GAP_KG && best.n >= 2;
   return {
     established,
     from: best?.from ?? 0,
@@ -336,7 +341,9 @@ export function windowWords(w: Pick<WeightWindow, 'from' | 'to'>): string {
   const during = w.to >= 0 ? w.to - Math.max(w.from, 0) + 1 : 0;
   if (during === 0) return `the ${before} ${before === 1 ? 'day' : 'days'} before your period`;
   if (before === 0)
-    return during === 1 ? 'the first day of your period' : `the first ${during} days of your period`;
+    return during === 1
+      ? 'the first day of your period'
+      : `the first ${during} days of your period`;
   return `the ${before} ${before === 1 ? 'day' : 'days'} before and the first ${during === 1 ? 'day' : `${during} days`} of your period`;
 }
 
@@ -490,7 +497,9 @@ export function periodStrength(periods: Period[], lifts: LiftSession[]): PeriodS
   // Only lifts seen on both kinds of day.
   const both = new Set(
     [...new Set(resid.map((r) => r.liftId))].filter(
-      (id) => resid.some((r) => r.liftId === id && r.period) && resid.some((r) => r.liftId === id && !r.period),
+      (id) =>
+        resid.some((r) => r.liftId === id && r.period) &&
+        resid.some((r) => r.liftId === id && !r.period),
     ),
   );
   const use = resid.filter((r) => both.has(r.liftId));
@@ -501,7 +510,8 @@ export function periodStrength(periods: Period[], lifts: LiftSession[]): PeriodS
   const o = use.filter((r) => !r.period).map((r) => r.r);
   const diff = mean(p) - mean(o);
   const mo = mean(o);
-  const spread = o.length > 1 ? Math.sqrt(o.reduce((a, x) => a + (x - mo) ** 2, 0) / (o.length - 1)) : 0;
+  const spread =
+    o.length > 1 ? Math.sqrt(o.reduce((a, x) => a + (x - mo) ** 2, 0) / (o.length - 1)) : 0;
   const established = periodDays.size >= STRENGTH_SESSIONS && otherDays.size >= STRENGTH_SESSIONS;
   return {
     established,

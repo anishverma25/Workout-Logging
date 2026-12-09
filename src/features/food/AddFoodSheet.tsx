@@ -68,7 +68,7 @@ import { haptic } from '@/lib/haptics';
 import { AiFoodLog } from './AiFoodLog';
 import { PhotoFoodLog } from './PhotoFoodLog';
 import { LabelLog } from './LabelLog';
-import { defaultPortion } from './foodText';
+import { defaultPortion, pieceNamesFood } from './foodText';
 import { FoodProfile } from './FoodProfile';
 import { NutrientLine } from './PortionEditor';
 import { MEAL_LABEL, type FoodContext } from './useFoodContext';
@@ -315,9 +315,7 @@ function AddFoodBody({
                 className="pressable chrome type-meta inline-flex h-9 items-center gap-1 rounded-l-full bg-surface-2 pr-2 pl-3 font-semibold text-text-1"
               >
                 {portionText(p.amount, p.unit, p.size, p.food)}{' '}
-                {p.unit === 'piece' && p.food.pieceName && p.food.pieceName[0] !== 'serving'
-                  ? ''
-                  : p.food.name.toLowerCase()}
+                {pieceNamesFood(p.food, p.unit) ? '' : p.food.name.toLowerCase()}
               </button>
               <button
                 type="button"

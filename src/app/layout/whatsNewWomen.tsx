@@ -7,7 +7,11 @@ export function WomenHeroArt() {
   const days = 28;
   const r = 104;
   return (
-    <div className="relative mx-auto w-full max-w-[20rem]" role="img" aria-label="A cycle drawn as a ring of days, with the days around a period highlighted">
+    <div
+      className="relative mx-auto w-full max-w-[20rem]"
+      role="img"
+      aria-label="A cycle drawn as a ring of days, with the days around a period highlighted"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-10 bottom-2 h-20 rounded-full bg-symptom-strong/20 blur-3xl"
@@ -27,7 +31,9 @@ export function WomenHeroArt() {
               cx={x}
               cy={y}
               r={period ? 9 : before ? 7.5 : 4.5}
-              fill={period ? 'var(--symptom-strong)' : before ? 'var(--symptom-mild)' : 'var(--text-3)'}
+              fill={
+                period ? 'var(--symptom-strong)' : before ? 'var(--symptom-mild)' : 'var(--text-3)'
+              }
               opacity={period || before ? 1 : 0.45}
             />
           );
@@ -51,7 +57,10 @@ export function WomenHeroArt() {
           your cycle
         </text>
       </svg>
-      <div className="relative mt-3 flex justify-center gap-4 type-footnote text-text-2" aria-hidden>
+      <div
+        className="relative mt-3 flex justify-center gap-4 type-footnote text-text-2"
+        aria-hidden
+      >
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-symptom-strong" />
           Period days

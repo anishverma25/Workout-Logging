@@ -442,7 +442,6 @@ curry.add('Sabji pav', 'w', 'potato 150, peas 50, tomato 80, butter 15, oil 10, 
   s: 2,
   u: ['serving', 'g'],
   m: 'a',
-  a: 'usal pav; bhaji pav',
 });
 dry.add('Tondli fry', 'w', 'tindora 400, oil 25, coconut 20', 380, {
   s: 4,

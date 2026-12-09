@@ -122,6 +122,8 @@ describe('a day of food, analysed', () => {
     expect(fair.energy.allowedExtra).toBe(200);
     // Beyond her usual extra it is still over.
     const lots = [...more, log('dinner', { kcal: 300, p: 5, c: 40, f: 10, fib: 1 })];
-    expect(analyseDay({ ...base, logs: lots, appetiteExtraKcal: 200 })!.energy.verdict).toBe('high');
+    expect(analyseDay({ ...base, logs: lots, appetiteExtraKcal: 200 })!.energy.verdict).toBe(
+      'high',
+    );
   });
 });

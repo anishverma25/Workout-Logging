@@ -1,6 +1,13 @@
 import type { CycleEntry, CycleSymptom, HealthContext } from '@/domain/models/schemas';
 import { methodRule } from './context';
-import { cycleLengths, daysBetween, daysByDate, flowTotals, PBAC_HEAVY, type Period } from './cycles';
+import {
+  cycleLengths,
+  daysBetween,
+  daysByDate,
+  flowTotals,
+  PBAC_HEAVY,
+  type Period,
+} from './cycles';
 
 /**
  * The doctor summary (plan section 8.7): one page she saves or shares herself, written for a
@@ -112,7 +119,10 @@ export function doctorSummary(input: {
       title: `Symptoms around the last ${Math.min(3, recent.length)} periods`,
       lines: [...counts.entries()]
         .sort((a, b) => b[1].days - a[1].days)
-        .map(([s, c]) => `${cap(SYMPTOM_NAME[s])}: ${c.days} ${c.days === 1 ? 'day' : 'days'}${c.strong ? `, ${c.strong} rated strong` : ''}`),
+        .map(
+          ([s, c]) =>
+            `${cap(SYMPTOM_NAME[s])}: ${c.days} ${c.days === 1 ? 'day' : 'days'}${c.strong ? `, ${c.strong} rated strong` : ''}`,
+        ),
     });
 
   if (periods.length) {

@@ -13,8 +13,7 @@ export function useCycleTrend(weights: BodyWeightEntry[] | undefined, today: str
   const flags = useAppFlags();
   return useMemo(() => {
     const all = weights ?? [];
-    if (!health.data)
-      return { weights: all, noDeficit: false, left: [] as BodyWeightEntry[] };
+    if (!health.data) return { weights: all, noDeficit: false, left: [] as BodyWeightEntry[] };
     const c = cycleForBrain({
       entries: health.data.entries,
       contexts: health.data.contexts,

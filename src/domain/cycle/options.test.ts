@@ -55,11 +55,17 @@ describe('the options she is offered (8.2)', () => {
   it('heavy flow with dizziness or breathlessness offers nothing: it is urgent', () => {
     expect(isUrgent({ symptoms: ['dizziness'], heavyFlow: true })).toBe(true);
     expect(isUrgent({ symptoms: ['dizziness'], heavyFlow: false })).toBe(false);
-    expect(offersFor({ level: 'strong', symptoms: ['breathlessness'], heavyFlow: true })).toEqual([]);
+    expect(offersFor({ level: 'strong', symptoms: ['breathlessness'], heavyFlow: true })).toEqual(
+      [],
+    );
   });
 
   it('every option says why, without promising a treatment', () => {
-    for (const o of offersFor({ level: 'strong', symptoms: ['cramps', 'tiredness', 'headache', 'bloating'], heavyFlow: true }))
+    for (const o of offersFor({
+      level: 'strong',
+      symptoms: ['cramps', 'tiredness', 'headache', 'bloating'],
+      heavyFlow: true,
+    }))
       expect(o.why).not.toMatch(/cure|treat|heal|hormon/i);
   });
 });
@@ -121,9 +127,19 @@ const workout: PlanExercise[] = [
 ];
 
 const lib: Record<string, SwapTarget> = {
-  'chest-supported-row': { key: 'chest-supported-row', exerciseId: 'ex-csr', name: 'Chest-supported row', fits: true },
+  'chest-supported-row': {
+    key: 'chest-supported-row',
+    exerciseId: 'ex-csr',
+    name: 'Chest-supported row',
+    fits: true,
+  },
   'leg-press': { key: 'leg-press', exerciseId: 'ex-lp', name: 'Leg press', fits: true },
-  'seated-cable-row': { key: 'seated-cable-row', exerciseId: 'ex-scr', name: 'Seated cable row', fits: false },
+  'seated-cable-row': {
+    key: 'seated-cable-row',
+    exerciseId: 'ex-scr',
+    name: 'Seated cable row',
+    fits: false,
+  },
 };
 const targets = (k: string) => lib[k] ?? null;
 
@@ -169,7 +185,16 @@ describe('exactly what each option changes', () => {
   });
 
   it('never swaps to an exercise already in the workout', () => {
-    const withCsr = [...workout, { ...workout[2]!, workoutExerciseId: 'we5', exerciseId: 'ex-csr', key: 'chest-supported-row', order: 4 }];
+    const withCsr = [
+      ...workout,
+      {
+        ...workout[2]!,
+        workoutExerciseId: 'we5',
+        exerciseId: 'ex-csr',
+        key: 'chest-supported-row',
+        order: 4,
+      },
+    ];
     expect(changesFor(['gentler'], withCsr, ['back_pain'], targets).swaps).toEqual([]);
   });
 

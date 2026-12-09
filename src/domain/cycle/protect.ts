@@ -38,7 +38,8 @@ export function protectTrend<T extends { measuredAt: string; weightKg: number }>
   );
   if (!window.established) return { ...none, window };
   const next = predictNext(periods, ctx, today);
-  const predicted = next.kind === 'window' && next.source === 'logs' && !next.passed ? next.from : null;
+  const predicted =
+    next.kind === 'window' && next.source === 'logs' && !next.passed ? next.from : null;
 
   const kept: T[] = [];
   const left: T[] = [];
