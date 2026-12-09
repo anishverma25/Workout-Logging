@@ -60,6 +60,8 @@ import {
 } from './copy';
 import { MiniStat, Under18Notice } from './parts';
 import { useCycle, type CycleState } from './useCycle';
+import { useCycleProfile } from './useCycleProfile';
+import { DoctorSummary, PatternSection, WarningCards } from './PatternSection';
 
 type Product = (typeof PERIOD_PRODUCTS)[number];
 
@@ -160,6 +162,7 @@ function SetUp({ cycle }: { cycle: CycleState }) {
   );
   const rule = methodRule(ctx.context);
   const word = bleedWord(ctx.context);
+  const profile = useCycleProfile();
   const [dayOpen, setDayOpen] = useState<string | null>(null);
   const [presetStart, setPresetStart] = useState(false);
   const [method, setMethod] = useState(false);
@@ -211,6 +214,8 @@ function SetUp({ cycle }: { cycle: CycleState }) {
       />
 
       {ctx.context === 'pregnant' ? <PregnancyTargets /> : null}
+
+      {profile ? <WarningCards profile={profile} /> : null}
 
       {rule.note ? (
         <p className="type-meta rounded-card bg-surface px-4 py-3.5 text-text-2" data-method-note>
@@ -296,6 +301,9 @@ function SetUp({ cycle }: { cycle: CycleState }) {
           </ListGroup>
         </Section>
       ) : null}
+
+      {profile && logs ? <PatternSection profile={profile} /> : null}
+      {profile && logs ? <DoctorSummary profile={profile} /> : null}
 
       <Section title="Settings">
         <ListGroup>

@@ -17,6 +17,7 @@ import { applyCheckIn, checkInUndo, undoCheckIn } from '@/data/repositories/cycl
 import { logCycleDay } from '@/data/repositories/health';
 import { daysByDate } from '@/domain/cycle/cycles';
 import { heavyFlowDay, URGENT_TEXT } from '@/domain/cycle/flags';
+import { headsUpAnswers, headsUpToday } from '@/domain/cycle/headsUp';
 import {
   changeCount,
   changesFor,
@@ -86,7 +87,13 @@ export function WorkoutCheckIn({
   // Like the readiness row: offered before the first set, kept once she has answered.
   if (hidden || (doneSets > 0 && !answered)) return null;
 
-  const question = cycle.discreet ? 'Symptoms today?' : 'Period symptoms today?';
+  const plannedLighter =
+    headsUpToday(headsUpAnswers(daysByDate(cycle.entries)), today)?.kind === 'lighter';
+  const question = plannedLighter
+    ? 'You planned this lighter. Choose how?'
+    : cycle.discreet
+      ? 'Symptoms today?'
+      : 'Period symptoms today?';
   const chosen = record?.options.filter((o) => o !== 'keep') ?? [];
   const status = !answered
     ? question

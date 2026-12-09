@@ -62,6 +62,7 @@ describe('a day of food, analysed', () => {
       ofTarget: 1,
       verdict: 'in_range',
       vsMaintenance: -200,
+      allowedExtra: 0,
     });
     const low = analyseDay({ ...base, logs: day.slice(0, 2) })!;
     expect(low.energy.verdict).toBe('low');
@@ -110,5 +111,17 @@ describe('a day of food, analysed', () => {
   it('today is labelled as still being logged', () => {
     expect(analyseDay({ ...base, logs: day, today: '2026-10-20' })!.partial).toBe(true);
     expect(analyseDay({ ...base, logs: day })!.partial).toBe(false);
+  });
+
+  it('her usual pre-period extra is not counted as over the target, numbers stay real', () => {
+    const more = [...day, log('snacks', { kcal: 400, p: 5, c: 50, f: 18, fib: 2 })];
+    expect(analyseDay({ ...base, logs: more })!.energy.verdict).toBe('high');
+    const fair = analyseDay({ ...base, logs: more, appetiteExtraKcal: 200 })!;
+    expect(fair.kcal).toBe(2800);
+    expect(fair.energy.verdict).toBe('in_range');
+    expect(fair.energy.allowedExtra).toBe(200);
+    // Beyond her usual extra it is still over.
+    const lots = [...more, log('dinner', { kcal: 300, p: 5, c: 40, f: 10, fib: 1 })];
+    expect(analyseDay({ ...base, logs: lots, appetiteExtraKcal: 200 })!.energy.verdict).toBe('high');
   });
 });

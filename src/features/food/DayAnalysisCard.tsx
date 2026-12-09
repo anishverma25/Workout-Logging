@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { toDateKey } from '@/lib/dates';
 import { EvidenceLink } from '../science/EvidenceLink';
 import { MEAL_LABEL, type FoodContext } from './useFoodContext';
+import { useAppetiteAllowance } from '../cycle/useAppetiteAllowance';
 
 /**
  * Pro: the day's food analysed against published ranges (`domain/nutrition/dayAnalysis.ts`,
@@ -20,6 +21,7 @@ import { MEAL_LABEL, type FoodContext } from './useFoodContext';
 export function DayAnalysisCard({ ctx, date, now }: { ctx: FoodContext; date: string; now: Date }) {
   const pro = useFeature('food_insights');
   const today = toDateKey(now);
+  const appetite = useAppetiteAllowance(date);
   const analysis = useMemo(() => {
     const goal = ctx.profile?.goal ?? null;
     const maintenance = ctx.snapshot
@@ -34,8 +36,9 @@ export function DayAnalysisCard({ ctx, date, now }: { ctx: FoodContext; date: st
       weightKg: ctx.snapshot?.weightKg ?? null,
       maintenanceKcal: maintenance?.kcal ?? null,
       trainingDay: ctx.trainingDates.has(date),
+      appetiteExtraKcal: appetite.extra,
     });
-  }, [ctx, date, today, now]);
+  }, [ctx, date, today, now, appetite.extra]);
 
   if (!analysis) return null;
 
@@ -93,6 +96,13 @@ export function DayAnalysisCard({ ctx, date, now }: { ctx: FoodContext; date: st
               {energy.vsMaintenance.toLocaleString('en-IN')} kcal
             </strong>{' '}
             against your maintenance
+          </p>
+        ) : null}
+        {energy.allowedExtra > 0 ? (
+          <p className="type-meta mt-2 text-text-2" data-appetite-allowance>
+            {appetite.discreet
+              ? `On these days you usually eat about ${energy.allowedExtra} kcal more, so that much isn’t counted as over. Your weekly average is what moves your weight.`
+              : `Before your period you usually eat about ${energy.allowedExtra} kcal more, so that much isn’t counted as over. Your weekly average is what moves your weight.`}
           </p>
         ) : null}
       </Block>

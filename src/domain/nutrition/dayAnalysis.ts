@@ -45,6 +45,11 @@ export interface DayAnalysis {
     verdict: Verdict | null;
     /** Intake minus real maintenance, when maintenance is known. */
     vsMaintenance: number | null;
+    /**
+     * Her usual extra before her period that was not counted as over the target (women 1B,
+     * plan 9.4), or 0. The numbers shown stay the real ones.
+     */
+    allowedExtra: number;
   };
   /** Share of energy (%) from each macronutrient, judged against the AMDR. */
   split: { protein: Check; carbs: Check; fat: Check } | null;
@@ -72,6 +77,8 @@ export function analyseDay(input: {
   weightKg: number | null;
   maintenanceKcal: number | null;
   trainingDay: boolean;
+  /** A pre-period day with her own established appetite window: her usual extra, kcal. */
+  appetiteExtraKcal?: number;
 }): DayAnalysis | null {
   const logs = input.logs.filter((l) => l.date === input.date && !l.deletedAt);
   if (logs.length === 0) return null;
@@ -86,12 +93,20 @@ export function analyseDay(input: {
 
   const target = input.targets.kcal;
   const ofTarget = target ? kcal / target : null;
+  const extra = Math.max(0, input.appetiteExtraKcal ?? 0);
+  const plain =
+    ofTarget === null ? null : verdictOf(ofTarget, [1 - ENERGY_TOLERANCE, 1 + ENERGY_TOLERANCE]);
+  // Up to her own usual pre-period extra is not counted as over (never as a reason to eat less).
+  const fair =
+    plain === 'high' && target && extra > 0 && kcal <= target * (1 + ENERGY_TOLERANCE) + extra
+      ? 'in_range'
+      : plain;
   const energy = {
     target,
     ofTarget: ofTarget === null ? null : Math.round(ofTarget * 100) / 100,
-    verdict:
-      ofTarget === null ? null : verdictOf(ofTarget, [1 - ENERGY_TOLERANCE, 1 + ENERGY_TOLERANCE]),
+    verdict: fair,
     vsMaintenance: input.maintenanceKcal ? kcal - Math.round(input.maintenanceKcal) : null,
+    allowedExtra: fair !== plain ? extra : 0,
   };
 
   // Shares of the energy the macronutrients supply (4, 4 and 9 kcal per g).

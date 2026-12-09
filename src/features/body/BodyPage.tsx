@@ -28,6 +28,7 @@ import { buildSessions } from '@/domain/analytics/sessions';
 import { loggedDaysPerWeek } from '@/domain/analytics/week';
 import { ageFromBirthDate, toDateKey } from '@/lib/dates';
 import { useCycleTrend } from '../cycle/useCycleTrend';
+import { BodyCycleNote } from '../cycle/BodyCycleNote';
 
 type Range = '30d' | '90d' | 'all';
 const RANGE_DAYS: Record<Exclude<Range, 'all'>, number> = { '30d': 30, '90d': 90 };
@@ -88,6 +89,7 @@ export function BodyPage() {
   return (
     <>
       <PageHeader back={{ to: '/more', label: 'More' }} title="Body metrics" />
+      <BodyCycleNote />
       {training.status === 'loading' ? <Skeleton height="24rem" radius="panel" /> : null}
       {training.status === 'error' ? <ErrorState error={training.error} /> : null}
 
