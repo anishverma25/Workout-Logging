@@ -849,7 +849,7 @@ export function decideWeek(input: DecideInput): Decision {
       kind: 'deload',
       share: EASIER_WEEK_SHARE,
       cause: 'health',
-      topic: 'cycle-health',
+      topic: 'cycle-training',
       until: addDaysKey(input.nextWeekStart, 7),
       title: { en: 'An easier week', hi: 'Ek aasaan hafta' },
       reason: {
