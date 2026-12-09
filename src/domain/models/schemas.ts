@@ -166,6 +166,12 @@ export const Workout = z.object({
   sessionRpe: z.number().min(1).max(10).nullish(),
   /** Active calories the person typed from a watch or tracker; null uses our estimate. */
   kcalBurned: z.number().int().min(0).max(10000).nullish(),
+  /**
+   * An easier session on a hard day (women 1B): she chose Shorter, Lighter or Gentler swaps in
+   * the check-in. Private; Progress counts it as a full session, stalls treat it like a lighter
+   * week. Late column `workouts.easy_day` (migration 0047).
+   */
+  easyDay: z.boolean().nullish(),
 });
 export type Workout = z.infer<typeof Workout>;
 export type Readiness = NonNullable<Workout['readiness']>;

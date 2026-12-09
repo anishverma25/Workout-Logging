@@ -111,7 +111,46 @@ export interface PlanExercise {
   name: string;
   order: number;
   rir: number | null;
+  /** It has a target to put the reps in reserve on (free-added exercises have none). */
+  hasTarget?: boolean;
   sets: { id: string; order: number; done: boolean; working: boolean }[];
+}
+
+/** The workout as the option maths needs it, from the logger's own rows. */
+export function planExercises(
+  exercises: {
+    id: string;
+    exerciseId: string;
+    exerciseName: string;
+    order: number;
+    target: { rir: number | null } | null;
+  }[],
+  sets: {
+    id: string;
+    workoutExerciseId: string;
+    order: number;
+    completedAt: string | null;
+    setType: string;
+  }[],
+  keyOf: (exerciseId: string) => string | null,
+): PlanExercise[] {
+  return exercises.map((we) => ({
+    workoutExerciseId: we.id,
+    exerciseId: we.exerciseId,
+    key: keyOf(we.exerciseId),
+    name: we.exerciseName,
+    order: we.order,
+    rir: we.target?.rir ?? null,
+    hasTarget: we.target !== null,
+    sets: sets
+      .filter((s) => s.workoutExerciseId === we.id)
+      .map((s) => ({
+        id: s.id,
+        order: s.order,
+        done: s.completedAt !== null,
+        working: s.setType !== 'warmup',
+      })),
+  }));
 }
 
 /** A library exercise a swap can go to. */
@@ -195,7 +234,7 @@ export function changesFor(
 
   if (options.includes('lighter')) {
     for (const ex of sorted) {
-      if (!ex.sets.some((s) => s.working && !s.done)) continue;
+      if (ex.hasTarget === false || !ex.sets.some((s) => s.working && !s.done)) continue;
       const from = ex.rir;
       const to = Math.min(MAX_RIR, (from ?? DEFAULT_RIR) + 1);
       if (from !== null && to <= from) continue;

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Dumbbell, Footprints, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
@@ -38,7 +38,10 @@ export function ActivityPage() {
   const ctx = useFoodContext(now);
   const activity = useActivityData();
   const { date, today, go, label } = useDayParam(now);
-  const [cardio, setCardio] = useState(false);
+  // `?add=walk` (from the workout check-in's Light movement) opens a walk straight away.
+  const [params, setParams] = useSearchParams();
+  const walk = params.get('add') === 'walk';
+  const [cardio, setCardio] = useState(walk);
   const [stepsOpen, setStepsOpen] = useState(false);
   const toast = useToast();
 
@@ -252,7 +255,24 @@ export function ActivityPage() {
         </div>
       ) : null}
 
-      <CardioSheet open={cardio} onClose={() => setCardio(false)} date={date} weightKg={weightKg} />
+      <CardioSheet
+        open={cardio}
+        onClose={() => {
+          setCardio(false);
+          if (walk)
+            setParams(
+              (p) => {
+                const next = new URLSearchParams(p);
+                next.delete('add');
+                return next;
+              },
+              { replace: true },
+            );
+        }}
+        date={date}
+        weightKg={weightKg}
+        start={walk ? 'walk_outdoor' : undefined}
+      />
       <StepsSheet
         open={stepsOpen}
         onClose={() => setStepsOpen(false)}

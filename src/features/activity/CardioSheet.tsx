@@ -22,15 +22,18 @@ export function CardioSheet({
   onClose,
   date,
   weightKg,
+  start = 'treadmill_walk',
 }: {
   open: boolean;
   onClose: () => void;
   date: string;
   weightKg: number | null;
+  /** The activity it opens on (a walk from the workout check-in starts outdoors). */
+  start?: CardioActivity;
 }) {
   return (
     <BottomSheet open={open} onClose={onClose} title="Add cardio" tall>
-      {open ? <Body date={date} weightKg={weightKg} onDone={onClose} /> : null}
+      {open ? <Body date={date} weightKg={weightKg} start={start} onDone={onClose} /> : null}
     </BottomSheet>
   );
 }
@@ -38,14 +41,16 @@ export function CardioSheet({
 function Body({
   date,
   weightKg,
+  start,
   onDone,
 }: {
   date: string;
   weightKg: number | null;
+  start: CardioActivity;
   onDone: () => void;
 }) {
   const toast = useToast();
-  const [activity, setActivity] = useState<CardioActivity>('treadmill_walk');
+  const [activity, setActivity] = useState<CardioActivity>(start);
   const [minutes, setMinutes] = useState<number | null>(30);
   const [speed, setSpeed] = useState<number | null>(null);
   const [incline, setIncline] = useState<number | null>(null);

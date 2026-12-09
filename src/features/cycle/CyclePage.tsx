@@ -48,6 +48,7 @@ import { useNow } from '@/lib/useNow';
 import { CalendarCard } from './CalendarCard';
 import { ChoiceRow } from './CycleSetupPage';
 import { DaySheet } from './DaySheet';
+import { symptomOrder } from './symptomOrder';
 import {
   bleedWord,
   CONTEXT_OPTIONS,
@@ -153,6 +154,10 @@ function TurnedOff() {
 
 function SetUp({ cycle }: { cycle: CycleState }) {
   const ctx = cycle.context!;
+  const chips = useMemo(
+    () => symptomOrder(cycle.entries, cycle.periods, ctx),
+    [cycle.entries, cycle.periods, ctx],
+  );
   const rule = methodRule(ctx.context);
   const word = bleedWord(ctx.context);
   const [dayOpen, setDayOpen] = useState<string | null>(null);
@@ -351,6 +356,8 @@ function SetUp({ cycle }: { cycle: CycleState }) {
         context={ctx.context}
         products={(ctx.products ?? []) as Product[]}
         today={cycle.today}
+        symptomOrder={chips.order}
+        usualSymptoms={chips.usual}
       />
       <MethodSheet
         open={method}

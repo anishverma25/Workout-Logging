@@ -1,11 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import {
-  BottomSheet,
-  PrimaryButton,
-  SecondaryButton,
-  SegmentedControl,
-  TextButton,
-} from '@/components/kit';
+import { BottomSheet, PrimaryButton, SecondaryButton, TextButton } from '@/components/kit';
 import { Minus, Plus } from 'lucide-react';
 import { TextArea } from '@/components/ui/Fields';
 import { haptic } from '@/lib/haptics';
@@ -15,6 +9,7 @@ import { deleteCycleDay, logCycleDay } from '@/data/repositories/health';
 import { mayBeSpotting, type Period } from '@/domain/cycle/cycles';
 import {
   CYCLE_SYMPTOMS,
+  type CycleSymptom,
   FLOW_LEVELS,
   FLOW_SIGNS,
   type CycleContext,
@@ -23,7 +18,8 @@ import {
   type PERIOD_PRODUCTS,
 } from '@/domain/models/schemas';
 import { ChoiceRow } from './CycleSetupPage';
-import { bleedWord, FLOW_LABEL, shortDay, SIGN_LABEL, SYMPTOM_LABEL } from './copy';
+import { bleedWord, FLOW_LABEL, shortDay, SIGN_LABEL } from './copy';
+import { SymptomPicker } from './SymptomPicker';
 
 type Product = (typeof PERIOD_PRODUCTS)[number];
 type Soak = { light: number; half: number; full: number };
@@ -44,8 +40,13 @@ export function DaySheet({
   products,
   today,
   presetStart = false,
+  symptomOrder = CYCLE_SYMPTOMS,
+  usualSymptoms = 0,
 }: {
   presetStart?: boolean;
+  /** Chips with her usual ones first. */
+  symptomOrder?: readonly CycleSymptom[];
+  usualSymptoms?: number;
   open: boolean;
   onClose: () => void;
   date: string;
@@ -71,6 +72,8 @@ export function DaySheet({
           periods={periods}
           context={context}
           products={products}
+          symptomOrder={symptomOrder}
+          usualSymptoms={usualSymptoms}
           onDone={onClose}
         />
       ) : null}
@@ -85,8 +88,12 @@ function DayForm({
   periods,
   context,
   products,
+  symptomOrder,
+  usualSymptoms,
   onDone,
 }: {
+  symptomOrder: readonly CycleSymptom[];
+  usualSymptoms: number;
   date: string;
   entry: CycleEntry | null;
   periods: Period[];
@@ -110,7 +117,7 @@ function DayForm({
   const [changes, setChanges] = useState(d.changes ?? 0);
   const [signs, setSigns] = useState<string[]>(d.flowSigns ?? []);
   const [overall, setOverall] = useState<'none' | 'mild' | 'strong' | ''>(d.overall ?? '');
-  const [symptoms, setSymptoms] = useState<string[]>(d.symptoms ?? []);
+  const [symptoms, setSymptoms] = useState<CycleSymptom[]>(d.symptoms ?? []);
   const [note, setNote] = useState(d.note ?? '');
   const [askSpotting, setAskSpotting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -143,7 +150,8 @@ function DayForm({
         changes: uses.has('cloth') || uses.has('underwear') ? changes : undefined,
         flowSigns: signs as CycleDayData['flowSigns'],
         overall: overall || null,
-        symptoms: symptoms as CycleDayData['symptoms'],
+        // Symptoms count only on a Mild or Strong day.
+        symptoms: overall === 'mild' || overall === 'strong' ? symptoms : [],
         note: note.trim(),
       });
       toast('Saved');
@@ -257,28 +265,16 @@ function DayForm({
       ) : null}
 
       <Block title="How you feel">
-        <SegmentedControl
-          label="Symptoms today"
-          block
-          tall
-          value={overall || ('' as never)}
-          onChange={(v) => setOverall(v)}
-          options={[
-            { value: 'none', label: 'None' },
-            { value: 'mild', label: 'Mild' },
-            { value: 'strong', label: 'Strong' },
-          ]}
+        <SymptomPicker
+          level={overall || null}
+          onLevel={(l) => setOverall(l)}
+          symptoms={symptoms}
+          onToggle={(v) =>
+            setSymptoms((xs) => (xs.includes(v) ? xs.filter((x) => x !== v) : [...xs, v]))
+          }
+          order={symptomOrder}
+          usualCount={usualSymptoms}
         />
-        {overall === 'mild' || overall === 'strong' ? (
-          <div className="mt-3">
-            <ChoiceRow
-              label="Symptoms"
-              options={CYCLE_SYMPTOMS.map((v) => ({ value: v as string, label: SYMPTOM_LABEL[v] }))}
-              value={symptoms}
-              onToggle={toggle(setSymptoms)}
-            />
-          </div>
-        ) : null}
         {symptoms.includes('dizziness') || symptoms.includes('breathlessness') ? (
           <p
             className="type-meta mt-3 rounded-card bg-warning-dim px-3.5 py-3 text-text-1"

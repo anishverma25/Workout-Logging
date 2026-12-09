@@ -35,6 +35,23 @@ describe('stalled lifts', () => {
     ).toEqual([]);
   });
 
+  it('never counts an easier session on a hard day as stall evidence', () => {
+    const specs = lift('barbell-bench-press', [
+      [-42, sets(80, 8)],
+      [-35, sets(85, 6)],
+      [-28, sets(85, 5)],
+      [-21, sets(85, 5)],
+      [-14, sets(85, 5)],
+      [-7, sets(85, 5)],
+    ]);
+    const data = buildData(specs);
+    expect(detectStalls(buildSessions(data), NOW, null, SYSTEM_EXERCISES)).toHaveLength(1);
+    // The last three were easier days: too few ordinary sessions since the best to call it.
+    const recent = [...data.workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    for (const w of recent.slice(-3)) w.easyDay = true;
+    expect(detectStalls(buildSessions(data), NOW, null, SYSTEM_EXERCISES)).toEqual([]);
+  });
+
   it('does not count a light pump set as progress', () => {
     const r = stalls(
       lift('barbell-bench-press', [

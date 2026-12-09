@@ -54,6 +54,7 @@ import { VoiceSets } from './VoiceSets';
 import { restActions } from './restActions';
 import { RestTimerBar, RestTimerSheet } from './RestTimer';
 import { EffortPicker, ReadinessCard } from './Readiness';
+import { WorkoutCheckIn } from '../cycle/WorkoutCheckIn';
 
 interface Props {
   view: WorkoutView;
@@ -311,6 +312,12 @@ export function ActiveWorkout({ view, prefs }: Props) {
           )}
         </div>
       ) : null}
+      {/* Women who track their cycle: how she feels today, and options for a hard day. */}
+      <WorkoutCheckIn
+        view={view}
+        doneSets={doneSets}
+        first={!(doneSets === 0 && !readinessHidden)}
+      />
       <BottomSheet
         open={editingReadiness}
         onClose={() => setEditingReadiness(false)}

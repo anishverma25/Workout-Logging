@@ -72,6 +72,12 @@
   --color-down-dim: var(--down-dim);
   --color-down-text: var(--down-text);
   --color-warning-dim: var(--warning-dim);
+  --color-symptom-mild: var(--symptom-mild);
+  --color-symptom-mild-dim: var(--symptom-mild-dim);
+  --color-on-symptom-mild: var(--on-symptom-mild);
+  --color-symptom-strong: var(--symptom-strong);
+  --color-symptom-strong-dim: var(--symptom-strong-dim);
+  --color-on-symptom-strong: var(--on-symptom-strong);
 
   --breakpoint-tab: 37.5rem;
 
