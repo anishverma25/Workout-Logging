@@ -77,7 +77,7 @@ test('Later closes it for good, and What is new shows it first', async ({ page }
   await page.goto('/more');
   await page.getByRole('link', { name: 'What is new' }).first().click();
   const all = page.locator('[data-whats-new-page]');
-  await expect(all.getByRole('heading', { level: 2 }).first()).toHaveText(WOMEN[0]);
+  await expect(all.getByRole('heading', { level: 2 }).first()).toHaveText(WOMEN[0]!);
   for (const title of [...WOMEN, ...EARLIER])
     await expect(all.getByRole('heading', { name: title })).toBeVisible();
 });
@@ -93,7 +93,7 @@ test('a man is never shown the walkthrough, and What is new still leads with it'
   await expect(page.getByRole('dialog', { name: 'New in Macrotrophy' })).toHaveCount(0);
   await page.goto('/whats-new');
   const all = page.locator('[data-whats-new-page]');
-  await expect(all.getByRole('heading', { name: WOMEN[0] })).toBeVisible();
+  await expect(all.getByRole('heading', { name: WOMEN[0]! })).toBeVisible();
   for (const title of EARLIER) await expect(all.getByRole('heading', { name: title })).toBeVisible();
   // The earlier cycle and health part is for women only.
   await expect(all.getByRole('heading', { name: 'Cycle and health', exact: true })).toHaveCount(0);

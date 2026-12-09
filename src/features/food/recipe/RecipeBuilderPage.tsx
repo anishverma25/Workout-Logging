@@ -2,10 +2,21 @@ import { useEntitlement, useFeature } from '@/app/entitlement';
 import { ProLock } from '@/features/pro/ProLock';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Copy, MoreHorizontal, Plus, Scale, Trash2, Users } from 'lucide-react';
+import {
+  CookingPot,
+  Copy,
+  MoreHorizontal,
+  Package,
+  Plus,
+  Scale,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
+import { OwnFoodsSheet } from './OwnFoodsSheets';
 import {
   ActionMenu,
+  CapsuleButton,
   ConfirmSheet,
   EmptyState,
   NumberField,
@@ -160,6 +171,7 @@ function Builder({
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [ownList, setOwnList] = useState<'foods' | 'recipes' | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const leaving = useRef(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -316,6 +328,26 @@ function Builder({
       <PageHeader
         title={recipeId ? 'Edit recipe' : 'New recipe'}
         back={{ to: '/food', label: 'Food' }}
+        lead={
+          <div className="flex flex-wrap gap-2" data-recipe-own-buttons>
+            <CapsuleButton
+              tone="lime"
+              icon={<Package />}
+              onClick={() => setOwnList('foods')}
+              data-recipe-your-foods
+            >
+              Your foods
+            </CapsuleButton>
+            <CapsuleButton
+              tone="lime"
+              icon={<CookingPot />}
+              onClick={() => setOwnList('recipes')}
+              data-recipe-edit-existing
+            >
+              Edit a recipe
+            </CapsuleButton>
+          </div>
+        }
         actions={
           recipeId ? (
             <button
@@ -331,6 +363,13 @@ function Builder({
             </button>
           ) : undefined
         }
+      />
+      <OwnFoodsSheet
+        open={ownList !== null}
+        onClose={() => setOwnList(null)}
+        own={own}
+        recipesOnly={ownList === 'recipes'}
+        currentId={recipeId}
       />
       <ActionMenu
         open={menu}

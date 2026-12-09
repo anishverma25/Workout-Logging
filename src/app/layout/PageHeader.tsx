@@ -23,6 +23,8 @@ interface PageHeaderProps {
   back?: { to: string; label: string };
   /** The Macrotrophy AI button; on by default on the five main tabs (UI v3, A1). */
   coach?: boolean;
+  /** Less space under the title, for pages whose own controls start right away (Community). */
+  tight?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export function PageHeader({
   compactTitle,
   back,
   coach,
+  tight = false,
 }: PageHeaderProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
@@ -77,7 +80,7 @@ export function PageHeader({
           </p>
         </div>
       ) : null}
-      <header className="chrome pt-4 pb-5 lg:pt-6">
+      <header className={cn('chrome pt-4 lg:pt-6', tight ? 'pb-3' : 'pb-5')}>
         <div className="flex h-11 items-center justify-between gap-3">
           {back ? (
             <Link

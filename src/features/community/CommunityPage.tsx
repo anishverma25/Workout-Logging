@@ -74,7 +74,7 @@ export function CommunityPage() {
       <PageHeader
         back={fromHome ? { to: '/', label: 'Home' } : { to: '/more', label: 'More' }}
         title="Community"
-        subtitle="Ask, answer and share with lifters across India."
+        tight
         actions={
           <>
             <Link
@@ -104,7 +104,7 @@ export function CommunityPage() {
           </>
         }
       />
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-28" data-community-page>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pb-28" data-community-page>
         <HubSwitch current="community" />
 
         {paused ? (
@@ -126,10 +126,10 @@ export function CommunityPage() {
               onChange={setQuery}
             />
 
-            <div ref={pin} aria-hidden className="-mb-4 h-px" />
+            <div ref={pin} aria-hidden className="-mb-3 h-px" />
             <div
               className={cn(
-                'sticky z-20 -mx-4 flex flex-col gap-3 px-4 pt-2 pb-3 transition-[background-color,box-shadow] duration-200 lg:mx-0 lg:px-0',
+                'sticky z-20 -mx-4 flex flex-col gap-2.5 px-4 pt-1 pb-2.5 transition-[background-color,box-shadow] duration-200 lg:mx-0 lg:px-0',
                 stuck && 'material-bar shadow-[0_0.5px_0_var(--divider)]',
               )}
               style={{ top: 'calc(env(safe-area-inset-top, 0px) + 2.75rem)' }}

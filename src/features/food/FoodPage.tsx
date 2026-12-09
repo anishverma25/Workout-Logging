@@ -68,7 +68,7 @@ export function FoodPage() {
   const now = useNow();
   const ctx = useFoodContext(now);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { date, today, go, label: dayLabel } = useDayParam(now);
   // A meal's own + logs to that meal only; the main Add food button lets the person choose.
   const [adding, setAdding] = useState<{ meal: Meal; locked: boolean } | null>(
@@ -78,6 +78,23 @@ export function FoodPage() {
   const [custom, setCustom] = useState<{ name: string; editing: CustomFood | null } | null>(null);
   const [settings, setSettings] = useState(false);
   const [targetsOpen, setTargetsOpen] = useState(false);
+  // `?editFood=id` (from Your foods in the recipe builder) opens that food's own sheet; closing
+  // it drops the parameter.
+  const editFoodId = params.get('editFood');
+  const linked = editFoodId ? (ctx.customFoods.find((c) => c.id === editFoodId) ?? null) : null;
+  const shownCustom = custom ?? (linked ? { name: linked.name, editing: linked } : null);
+  const closeCustom = () => {
+    setCustom(null);
+    if (editFoodId)
+      setParams(
+        (p) => {
+          const next = new URLSearchParams(p);
+          next.delete('editFood');
+          return next;
+        },
+        { replace: true },
+      );
+  };
 
   return (
     <>
@@ -234,10 +251,10 @@ export function FoodPage() {
       />
       <EditFoodSheet log={editing} ctx={ctx} onClose={() => setEditing(null)} />
       <CustomFoodSheet
-        open={custom !== null}
-        onClose={() => setCustom(null)}
-        initialName={custom?.name}
-        editing={custom?.editing}
+        open={shownCustom !== null}
+        onClose={closeCustom}
+        initialName={shownCustom?.name}
+        editing={shownCustom?.editing}
       />
       <TargetsSheet
         open={targetsOpen}
