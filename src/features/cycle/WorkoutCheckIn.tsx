@@ -391,6 +391,10 @@ function CheckInForm({
           {pastChoiceLine(past)}
         </p>
       ) : null}
+      <p className="type-meta -mt-1 text-text-3">
+        These are our own comfort rules, not a treatment.{' '}
+        {symptoms.length ? `For: ${symptoms.map((s) => SYMPTOM_LABEL[s].toLowerCase()).join(', ')}.` : ''}
+      </p>
       <div role="group" aria-label="Options for today" className="flex flex-col gap-2">
         {offers.map((o) => (
           <OptionCard
@@ -459,12 +463,8 @@ function CheckInForm({
         </p>
       ) : null}
 
-      <p className="type-meta text-text-3">
-        These are our own comfort rules, not a treatment.{' '}
-        {symptoms.length ? `For: ${symptoms.map((s) => SYMPTOM_LABEL[s].toLowerCase()).join(', ')}.` : ''}
-      </p>
       {/* Always in reach while the options scroll. */}
-      <div className="sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t-[0.5px] border-divider bg-surface px-5 pt-3 pb-4">
+      <div className="sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t-[0.5px] border-divider bg-surface px-5 pt-3 pb-5 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-surface before:to-transparent before:content-['']">
         <SecondaryButton disabled={busy} onClick={() => setStep('feel')} className="shrink-0 px-5">
           Back
         </SecondaryButton>
