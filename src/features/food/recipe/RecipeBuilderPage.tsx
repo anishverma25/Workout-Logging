@@ -13,10 +13,9 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
-import { OwnFoodsSheet } from './OwnFoodsSheets';
+import { OwnButton, OwnFoodsSheet } from './OwnFoodsSheets';
 import {
   ActionMenu,
-  CapsuleButton,
   ConfirmSheet,
   EmptyState,
   NumberField,
@@ -328,24 +327,18 @@ function Builder({
       <PageHeader
         title={recipeId ? 'Edit recipe' : 'New recipe'}
         back={{ to: '/food', label: 'Food' }}
-        lead={
-          <div className="flex flex-wrap gap-2" data-recipe-own-buttons>
-            <CapsuleButton
-              tone="lime"
-              icon={<Package />}
-              onClick={() => setOwnList('foods')}
-              data-recipe-your-foods
-            >
+        titleAside={
+          <div className="flex flex-col items-stretch gap-1.5" data-recipe-own-buttons>
+            <OwnButton icon={<Package />} onClick={() => setOwnList('foods')} data-recipe-your-foods>
               Your foods
-            </CapsuleButton>
-            <CapsuleButton
-              tone="lime"
+            </OwnButton>
+            <OwnButton
               icon={<CookingPot />}
               onClick={() => setOwnList('recipes')}
               data-recipe-edit-existing
             >
               Edit a recipe
-            </CapsuleButton>
+            </OwnButton>
           </div>
         }
         actions={

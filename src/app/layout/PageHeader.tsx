@@ -25,6 +25,8 @@ interface PageHeaderProps {
   coach?: boolean;
   /** Less space under the title, for pages whose own controls start right away (Community). */
   tight?: boolean;
+  /** Small controls on the right of the large title (the recipe builder's own-food buttons). */
+  titleAside?: ReactNode;
 }
 
 /**
@@ -43,6 +45,7 @@ export function PageHeader({
   back,
   coach,
   tight = false,
+  titleAside,
 }: PageHeaderProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
@@ -103,9 +106,16 @@ export function PageHeader({
           </div>
         </div>
         {lead ? <div className="mt-2">{lead}</div> : null}
-        <h1 className={cn('type-display break-words text-text-1', lead ? 'mt-3' : 'mt-0.5')}>
-          {title}
-        </h1>
+        {titleAside ? (
+          <div className={cn('flex items-center gap-3', lead ? 'mt-3' : 'mt-0.5')}>
+            <h1 className="type-display min-w-0 flex-1 break-words text-text-1">{title}</h1>
+            <div className="shrink-0">{titleAside}</div>
+          </div>
+        ) : (
+          <h1 className={cn('type-display break-words text-text-1', lead ? 'mt-3' : 'mt-0.5')}>
+            {title}
+          </h1>
+        )}
         {subtitle ? (
           <p className="type-meta mt-1 max-w-[60ch] text-text-2 [text-wrap:balance]">{subtitle}</p>
         ) : null}

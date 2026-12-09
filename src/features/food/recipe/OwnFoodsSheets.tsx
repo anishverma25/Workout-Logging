@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from 'react';
 import { ChevronRight, CookingPot, Package } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { BottomSheet, EmptyState } from '@/components/kit';
@@ -105,5 +106,23 @@ function List({
         );
       })}
     </ul>
+  );
+}
+
+/** A compact champagne pill beside the large title. */
+export function OwnButton({
+  icon,
+  children,
+  ...rest
+}: { icon: ReactNode; children: ReactNode } & ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className="pressable chrome type-footnote inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-lime px-3.5 font-semibold whitespace-nowrap text-on-lime [&>svg]:size-4 [&>svg]:shrink-0"
+    >
+      {icon}
+      {children}
+    </button>
   );
 }
