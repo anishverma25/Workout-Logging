@@ -19,7 +19,8 @@ const claim = (user: string, kind: string) =>
 describe('AI limits', () => {
   it('each kind has its own daily cap, and a release gives one back', async () => {
     const user = await server.createUser('ai-caps@example.com');
-    const caps = { chat: 60, food: 80, photo: 15 } as const;
+    // Since 0048 the two-argument claim means the paid limits from app_settings.ai_limits.
+    const caps = { chat: 60, food: 25, photo: 10 } as const;
     for (const [kind, cap] of Object.entries(caps)) {
       let left = 0;
       for (let i = 0; i < cap; i++) left = await claim(user, kind);

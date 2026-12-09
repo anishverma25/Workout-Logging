@@ -1,3 +1,4 @@
+import { AiLimitsCompare } from './AiLimitNote';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import {
   BrainCircuit,
@@ -186,6 +187,8 @@ export function TrialWelcomePage() {
             </tbody>
           </table>
         </div>
+
+        <AiLimitsCompare className="mt-6" />
 
         <section
           className="mt-10 flex flex-col gap-3"

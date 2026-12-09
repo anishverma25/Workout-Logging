@@ -72,7 +72,8 @@ export interface GenerateOptions {
 }
 
 /** The features that call the AI; each can use its own Claude model. */
-export type AiPurpose = 'chat' | 'food' | 'photo' | 'label' | 'menu';
+/** `photo_lite`: plate photos after the day's most accurate ones (a lighter Claude model). */
+export type AiPurpose = 'chat' | 'food' | 'photo' | 'photo_lite' | 'label' | 'menu';
 
 export interface CoachProvider {
   name: string;
@@ -95,33 +96,154 @@ export interface CoachDeps {
   quota?: AiQuota;
   /** Signs answers so the phone cannot send back words the AI never said (A5). */
   signingKey?: string;
+  /** `app_settings.ai_limits`, for the numbers in limit messages; the defaults without it. */
+  limits?: () => Promise<unknown>;
+  /**
+   * Checked numbers for a typed food that needed a web search, kept 30 days under the exact
+   * words (never who asked), so the same product is not searched again (migration 0048).
+   */
+  cache?: FoodCache;
+}
+
+export interface FoodCache {
+  get: (key: string) => Promise<{ items: unknown; checkedAt: string } | null>;
+  /** Items in the AI's own shape (snake case), so a hit goes through `checkFoodItem` again. */
+  put: (key: string, items: Record<string, unknown>[]) => Promise<void>;
+}
+
+/** A checked item back in the AI's shape for the cache: numbers and names only. */
+export function cacheShape(i: FoodItem): Record<string, unknown> {
+  return {
+    name: i.name,
+    portion: i.portion,
+    grams: i.grams,
+    kcal: i.kcal,
+    protein_g: i.proteinG,
+    carbs_g: i.carbsG,
+    fat_g: i.fatG,
+    fibre_g: i.fibreG,
+    diet: i.diet,
+    basis: 'web',
+    ref: i.ref,
+  };
 }
 
 /** What a request counts against: chat and Explain, typed food, or a photo (plates, labels, menus). */
 export type AiKind = 'chat' | 'food' | 'photo';
+/**
+ * Everything counted per day: the three kinds, plus plate photos on the most accurate model
+ * (`snap`) and typed food that searched the web (`search`). Past those two, a request is still
+ * answered, by the lighter model or without a search (migration 0048).
+ */
+export type AiCount = AiKind | 'snap' | 'search';
+/** Who gets which daily limits: decided on the server from the subscription row (`aiTier`). */
+export type AiTier = 'paid' | 'trial';
 
 export interface AiQuota {
-  claim: (kind: AiKind) => Promise<number>;
-  release: (kind: AiKind) => Promise<void>;
+  claim: (kind: AiCount, tier: AiTier) => Promise<number>;
+  release: (kind: AiCount) => Promise<void>;
 }
 
-/** Uses a day per account and kind (migration 0028 keeps the same numbers). */
-export const AI_PER_DAY: Record<AiKind, number> = { chat: 60, food: 80, photo: 15 };
+export type AiLimits = Record<AiTier, Record<AiCount, number>>;
+
+/**
+ * The default limits a day (migration 0048 writes the same into `app_settings.ai_limits`, which
+ * the server reads; the owner changes them there). A unit test keeps the two in step.
+ */
+export const AI_LIMITS: AiLimits = {
+  trial: { chat: 20, food: 8, search: 2, photo: 4, snap: 1 },
+  paid: { chat: 60, food: 25, search: 5, photo: 10, snap: 3 },
+};
+
+/** Paid limits, for code that has no tier (kept for older callers). */
+export const AI_PER_DAY: Record<AiKind, number> = {
+  chat: AI_LIMITS.paid.chat,
+  food: AI_LIMITS.paid.food,
+  photo: AI_LIMITS.paid.photo,
+};
+
+/** The limits the server is using, from `app_settings.ai_limits`, or the defaults. */
+export function readLimits(raw: unknown): AiLimits {
+  const out: AiLimits = { trial: { ...AI_LIMITS.trial }, paid: { ...AI_LIMITS.paid } };
+  if (!raw || typeof raw !== 'object') return out;
+  for (const tier of ['trial', 'paid'] as const) {
+    const t = (raw as Record<string, unknown>)[tier];
+    if (!t || typeof t !== 'object') continue;
+    for (const kind of Object.keys(out[tier]) as AiCount[]) {
+      const v = (t as Record<string, unknown>)[kind];
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0) out[tier][kind] = v;
+    }
+  }
+  return out;
+}
 
 /** Today's limit for this kind is reached, or the whole app's AI budget for today is. */
-function limitReached(kind: AiKind, left: number, photoText: string): CoachResponse {
-  if (left === -2)
-    return fail(429, 'Macrotrophy AI is busy right now. Try again in a while.', 'busy_today');
-  if (kind === 'photo') return fail(429, photoText, 'photo_limit');
-  return fail(
-    429,
-    'You have used today’s AI answers. They reset at midnight.',
-    kind === 'chat' ? 'chat_limit' : 'food_limit',
-  );
+/**
+ * The message at a limit. Trial members are told, with the real numbers, what Pro members get,
+ * and the app shows a button to the Pro page (`upgrade`). Paid members are told it resets.
+ */
+export function limitMessage(
+  kind: AiKind,
+  tier: AiTier,
+  limits: AiLimits,
+  instead: string,
+): { error: string; code: string; upgrade?: true } {
+  const code = kind === 'photo' ? 'photo_limit' : kind === 'chat' ? 'chat_limit' : 'food_limit';
+  const t = limits.trial;
+  const p = limits.paid;
+  const tail = instead ? ` ${instead}` : '';
+  if (tier === 'trial') {
+    const error =
+      kind === 'photo'
+        ? `You’ve used today’s ${t.photo} photos on your trial. Pro members get ${p.photo} a day, with ${p.snap} on our most accurate model.${tail}`
+        : kind === 'food'
+          ? `You’ve used today’s ${t.food} Ask AI answers on your trial. Pro members get ${p.food} a day.${tail}`
+          : `You’ve used today’s ${t.chat} AI answers on your trial. Pro members get ${p.chat} a day.`;
+    return { error, code, upgrade: true };
+  }
+  const error =
+    kind === 'photo'
+      ? `That’s today’s ${p.photo} photos. More tomorrow.${tail}`
+      : 'You have used today’s AI answers. They reset at midnight.';
+  return { error, code };
 }
 
-const release = (deps: CoachDeps, kind: AiKind) =>
+async function limitReached(
+  deps: CoachDeps,
+  kind: AiKind,
+  left: number,
+  tier: AiTier,
+  instead: string,
+): Promise<CoachResponse> {
+  if (left === -2)
+    return fail(429, 'Macrotrophy AI is busy right now. Try again in a while.', 'busy_today');
+  const limits = readLimits(await deps.limits?.().catch(() => null));
+  return { status: 429, body: limitMessage(kind, tier, limits, instead) };
+}
+
+const release = (deps: CoachDeps, kind: AiCount) =>
   deps.quota?.release(kind).catch(() => undefined) ?? Promise.resolve();
+
+/**
+ * The tier for AI limits, on the server's clock: 'paid' for early access or any Pro end date in
+ * the future (payments, gifts, the Community reward, coaching, or paid while still on the trial),
+ * 'trial' for a running trial only, else null (no AI). The same rule as `get_my_ai_limits`.
+ */
+export function aiTier(raw: unknown): AiTier | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Record<string, unknown>;
+  const now = time(s.server_now) ?? Date.now();
+  const revoked = s.status === 'revoked';
+  if (!revoked) {
+    if (s.early_access === true) return 'paid';
+    const proEnds = time(s.pro_expires_at);
+    if (proEnds !== null && now < proEnds) return 'paid';
+    const coachingEnds = time(s.coaching_expires_at);
+    if (coachingEnds !== null && now < coachingEnds) return 'paid';
+  }
+  const trialEnds = time(s.trial_expires_at);
+  return trialEnds !== null && now < trialEnds ? 'trial' : null;
+}
 
 export interface CoachResponse {
   status: number;
@@ -772,16 +894,17 @@ export async function handleCoach(deps: CoachDeps, body: unknown): Promise<Coach
   // Some questions are answered by the app itself, at once, without any AI, for everyone.
   const safety = questionSafety(parsed.question);
   if (safety) return { status: 200, body: { answer: safetyReply(safety), safety } };
-  if (!proFromSubscription(await deps.subscription()))
-    return fail(403, 'The AI coach is part of Pro.', 'not_pro');
+  const sub = await deps.subscription();
+  if (!proFromSubscription(sub)) return fail(403, 'The AI coach is part of Pro.', 'not_pro');
+  const tier = aiTier(sub) ?? 'paid';
   // Earlier answers count only if this server gave them: anything else the phone sends as the
   // AI's words is dropped (A5).
   const req = { ...parsed, history: await trustedHistory(parsed.history, deps.signingKey) };
   if (deps.providers.length === 0)
     return fail(503, 'The AI coach is not set up yet.', 'not_configured');
   // One use per question, whichever providers answer it.
-  const left = deps.quota ? await deps.quota.claim('chat') : AI_PER_DAY.chat;
-  if (left < 0) return limitReached('chat', left, '');
+  const left = deps.quota ? await deps.quota.claim('chat', tier) : AI_PER_DAY.chat;
+  if (left < 0) return limitReached(deps, 'chat', left, tier, '');
 
   const messages = buildMessages(req);
   const reference = [req.brief, req.question, ...req.history.map((t) => t.text)].join('\n');
@@ -998,7 +1121,10 @@ const hasImage = (messages: ProviderMessage[]) => messages.some((m) => m.image);
 const names = (providers: CoachProvider[]) => providers.map((p) => p.name);
 
 /** Which Claude model answers each feature (owner's choice, November 2026). */
-export type ClaudeModels = Record<AiPurpose, string>;
+/** A model per feature; `photo_lite` falls back to the chat model (Haiku) when not set. */
+export type ClaudeModels = Record<Exclude<AiPurpose, 'photo_lite'>, string> & {
+  photo_lite?: string;
+};
 
 /** Claude's answer time limit; the hedge asks the next provider well before it. */
 export const CLAUDE_TIMEOUT_MS = 25_000;
@@ -1047,7 +1173,7 @@ export function claudeProvider(
     name: 'claude',
     generate: (system, messages, options) => {
       const purpose = options?.purpose ?? (hasImage(messages) ? 'photo' : 'chat');
-      const model = models[purpose];
+      const model = purpose === 'photo_lite' ? (models.photo_lite ?? models.chat) : models[purpose];
       const content = claudeMessages(messages);
       return withSearch(options, async (grounded) => {
         const send = (withTemperature: boolean) =>
@@ -1066,7 +1192,7 @@ export function claudeProvider(
               ...(withTemperature ? { temperature: 0.2 } : {}),
               // Claude's web search, for packaged, branded and restaurant foods.
               ...(grounded
-                ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }] }
+                ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 1 }] }
                 : {}),
             }),
             signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS),
@@ -1114,6 +1240,7 @@ export const DEFAULT_MODELS = {
     label: 'claude-haiku-5-5',
     menu: 'claude-haiku-5-5',
     photo: 'claude-sonnet-5-5',
+    photo_lite: 'claude-haiku-5-5',
   } satisfies ClaudeModels,
   gemini: 'gemini-3.5-flash-lite',
   groq: 'openai/gpt-oss-120b',
@@ -1157,11 +1284,191 @@ export interface FoodItem {
   ref: string;
 }
 
+/** Whether the person typed their own calories or macros (they win; nothing to search). */
+export function typedNumbers(text: string): boolean {
+  return parseStated(text).some(
+    (f) =>
+      f.kcal !== undefined ||
+      f.proteinG !== undefined ||
+      f.carbsG !== undefined ||
+      f.fatG !== undefined ||
+      f.fibreG !== undefined,
+  );
+}
+
+/** How long a searched product's checked numbers are reused (migration 0048). */
+export const CACHE_DAYS = 30;
+
+/** The exact words as a cache key: lower case, plain spaces, no punctuation; null if too short or long. */
+export function cacheKey(text: string): string | null {
+  const k = text
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}%.]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return k.length >= 3 && k.length <= 120 ? k : null;
+}
+
+/**
+ * Brands, chains and packs the app is asked about most (owner list, December 2026). A match
+ * means the numbers are on a label or a menu, so a web search can find them.
+ */
+const BRANDS = [
+  'amul',
+  'mother dairy',
+  'nandini',
+  'aavin',
+  'verka',
+  'milky mist',
+  'epigamia',
+  'akshayakalpa',
+  'haldiram',
+  'bikaji',
+  'bikanervala',
+  'balaji',
+  'britannia',
+  'parle',
+  'sunfeast',
+  'nestle',
+  'maggi',
+  'yippee',
+  'kellogg',
+  'quaker',
+  'saffola',
+  'mtr',
+  'itc',
+  'aashirvaad',
+  'tata',
+  'yoga bar',
+  'yogabar',
+  'ritebite',
+  'rite bite',
+  'max protein',
+  'muscleblaze',
+  'muscle blaze',
+  'myprotein',
+  'optimum nutrition',
+  'on gold',
+  'gold standard',
+  'avvatar',
+  'as-it-is',
+  'nakpro',
+  'the whole truth',
+  'whole truth',
+  'super you',
+  'true elements',
+  'open secret',
+  'too yumm',
+  'cadbury',
+  'dairy milk',
+  'kitkat',
+  'kit kat',
+  'munch',
+  'snickers',
+  'lays',
+  "lay's",
+  'kurkure',
+  'bingo',
+  'pringles',
+  'oreo',
+  'hide & seek',
+  'good day',
+  'dark fantasy',
+  'coca-cola',
+  'coca cola',
+  'coke',
+  'pepsi',
+  'thums up',
+  'sprite',
+  'red bull',
+  'monster',
+  'sting',
+  'gatorade',
+  'paper boat',
+  'raw pressery',
+  'real juice',
+  'tropicana',
+  'frooti',
+  'maaza',
+  'horlicks',
+  'bournvita',
+  'boost',
+  'complan',
+  'protinex',
+  'ensure',
+  'starbucks',
+  'mcdonald',
+  "mcdonald's",
+  'mcd',
+  'kfc',
+  'domino',
+  "domino's",
+  'pizza hut',
+  'burger king',
+  'subway',
+  'taco bell',
+  'chaayos',
+  'chai point',
+  'cafe coffee day',
+  'ccd',
+  'third wave',
+  'blue tokai',
+  'wow momo',
+  'wow! momo',
+  'behrouz',
+  'faasos',
+  'box8',
+  'theobroma',
+  'barbeque nation',
+  'haldirams',
+  'saravana bhavan',
+  'a2b',
+  'adyar ananda bhavan',
+  'mainland china',
+  'dunkin',
+  'krispy kreme',
+  'baskin',
+  'naturals',
+  'kwality walls',
+  "kwality wall's",
+  'magnum',
+  'cornetto',
+  'havmor',
+  'vadilal',
+  'zomato',
+  'swiggy',
+  'blinkit',
+  'zepto',
+];
+const PACK =
+  /\b(pack|packet|packets|bar|bars|can|cans|bottle|bottles|scoop|scoops|sachet|sachets|tin|carton|tetra|pouch|cup noodles?|protein shake|whey|gainer|creatine|bcaa|electrolyte)\b/i;
+/** "from Haldiram's", "at Starbucks": a named place, written with a capital. */
+const PLACE = /\b(from|at)\s+[A-Z][\w'’&-]*/;
+
+/**
+ * Whether typed food needs a web search (plan section 5): only for a specific product (a brand,
+ * a chain, a pack or a named place). Never for home and everyday food, for amounts alone, or when
+ * the person typed their own numbers.
+ */
+export function needsSearch(text: string): boolean {
+  if (typedNumbers(text)) return false;
+  const t = ` ${text.toLowerCase().replace(/[’]/g, "'")} `;
+  if (
+    BRANDS.some((b) =>
+      new RegExp(`(^|[^a-z])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(t),
+    )
+  )
+    return true;
+  if (PACK.test(text)) return true;
+  return PLACE.test(text);
+}
+
 export const FOOD_PROMPT = `You are Macrotrophy AI inside Macrotrophy, a food logging app used in India. The person tells you what they ate. Split it into separate foods and give each one's weight and nutrients for the portion they ate.
 
 Rules:
 1. Reply with JSON only: an array of objects with these keys: "name" (short food name in English, for example "Aloo paratha"), "portion" (the amount the way they said it, for example "2 parathas" or "1 katori"), "grams" (weight of that portion in grams, as eaten), "kcal", "protein_g", "carbs_g", "fat_g", "fibre_g" (all for that portion), "diet" ("veg", "egg" or "nonveg"), "basis" ("web" if you found the product, menu or label values, otherwise "estimate"), "ref" (where the values come from, a few words, for example "Amul label" or "typical home recipe").
-2. For packaged foods, brands, supplements and restaurant or delivery items, search the web for the label or the brand's published nutrition and use it. For home food, use a typical Indian home recipe and Indian household portions: a katori is about 150 g of dal or sabzi, a roti about 40 g, a paratha 80 to 100 g, a glass 250 ml, a cup of chai 120 ml.
+2. For packaged foods, brands, supplements and restaurant or delivery items, use the label or the brand's published nutrition. If you can search, search at most once, and only for a specific product whose numbers you do not know. For home food, use a typical Indian home recipe and Indian household portions: a katori is about 150 g of dal or sabzi, a roti about 40 g, a paratha 80 to 100 g, a glass 250 ml, a cup of chai 120 ml.
 3. When no amount is given, use one normal portion.
 4. Energy must agree with the macronutrients: about 4 kcal per g of protein and carbs and 9 per g of fat.
 5. Never invent a food they did not mention. If something is not a food, leave it out. If nothing is a food, reply [].
@@ -1437,12 +1744,36 @@ export async function handleFoodLog(deps: CoachDeps, body: unknown): Promise<Coa
   if (!text || text.length > FOOD_LIMITS.text)
     return fail(400, 'That request could not be read.', 'bad_request');
   const diet = typeof b.diet === 'string' ? b.diet.slice(0, 10) : '';
-  if (!proFromSubscription(await deps.subscription()))
-    return fail(403, 'AI food logging is part of Pro.', 'not_pro');
+  const sub = await deps.subscription();
+  if (!proFromSubscription(sub)) return fail(403, 'AI food logging is part of Pro.', 'not_pro');
+  const tier = aiTier(sub) ?? 'paid';
   if (deps.providers.length === 0)
     return fail(503, 'AI food logging is not set up yet.', 'not_configured');
-  const left = deps.quota ? await deps.quota.claim('food') : AI_PER_DAY.food;
-  if (left < 0) return limitReached('food', left, '');
+  const left = deps.quota ? await deps.quota.claim('food', tier) : AI_PER_DAY.food;
+  if (left < 0) return limitReached(deps, 'food', left, tier, 'Search the food list instead.');
+
+  // Web search only for a specific product, and within today's search allowance; a product
+  // someone already searched for comes from the 30-day cache with no AI call (plan section 5).
+  const key = cacheKey(text);
+  const wantsSearch = needsSearch(text);
+  if (wantsSearch && deps.cache && key) {
+    const hit = await deps.cache.get(key).catch(() => null);
+    if (hit && Date.now() - Date.parse(hit.checkedAt) < CACHE_DAYS * 86_400_000) {
+      const items = Array.isArray(hit.items)
+        ? hit.items.map(checkFoodItem).filter((item): item is FoodItem => item !== null)
+        : [];
+      if (items.length) {
+        const stated0 = parseStated(text);
+        return { status: 200, body: { items: applyStated(items, stated0) } };
+      }
+    }
+  }
+  let search = false;
+  if (wantsSearch) {
+    const searchLeft = deps.quota ? await deps.quota.claim('search', tier).catch(() => -1) : 1;
+    search = searchLeft >= 0;
+  }
+  let anySearched = false;
 
   const messages: ProviderMessage[] = [
     {
@@ -1461,7 +1792,7 @@ export async function handleFoodLog(deps: CoachDeps, body: unknown): Promise<Coa
       try {
         answer = await provider.generate(FOOD_PROMPT, messages, {
           purpose: 'food',
-          search: true,
+          search,
           onSearch: (s) => {
             searched = s;
           },
@@ -1494,11 +1825,26 @@ export async function handleFoodLog(deps: CoachDeps, body: unknown): Promise<Coa
         return { ok: false };
       }
       console.warn(`food: answered by ${provider.name}${searched ? ' with a web search' : ''}`);
+      if (searched) anySearched = true;
       return { ok: true, value: items };
     },
     patience(names(deps.providers), HEDGE_MS.food, CLAUDE_HEDGE_MS.food),
   );
-  if (result) return { status: 200, body: { items: result } };
+  // A search allowance that was not used (no search ran) is given back.
+  if (search && !anySearched) await release(deps, 'search');
+  if (result) {
+    // Only answers a real search found are kept for others, and only as numbers: never who asked
+    // and never the person's own typed numbers.
+    if (
+      anySearched &&
+      deps.cache &&
+      key &&
+      !typedNumbers(text) &&
+      result.every((i) => i.basis === 'web')
+    )
+      await deps.cache.put(key, result.map(cacheShape)).catch(() => undefined);
+    return { status: 200, body: { items: result } };
+  }
   await release(deps, 'food');
   return fail(503, 'Macrotrophy AI is busy right now. Try again in a minute.', 'busy');
 }
@@ -1542,20 +1888,13 @@ export async function handleFoodPhoto(deps: CoachDeps, body: unknown): Promise<C
     return fail(503, 'Photo food logging is not set up yet.', 'not_configured');
   // The Pro check and today's allowance are read together; a claim made for someone without
   // Pro is given back.
-  const [sub, left] = await Promise.all([
-    deps.subscription(),
-    deps.quota ? deps.quota.claim('photo') : Promise.resolve(PHOTOS_PER_DAY),
-  ]);
-  if (!proFromSubscription(sub)) {
-    if (left >= 0) await release(deps, 'photo');
-    return fail(403, 'Photo food logging is part of Pro.', 'not_pro');
-  }
-  if (left < 0)
-    return limitReached(
-      'photo',
-      left,
-      `You have used today's ${PHOTOS_PER_DAY} photos. Type or say the meal instead, or try again tomorrow.`,
-    );
+  const sub = await deps.subscription();
+  if (!proFromSubscription(sub)) return fail(403, 'Photo food logging is part of Pro.', 'not_pro');
+  const tier = aiTier(sub) ?? 'paid';
+  const left = deps.quota ? await deps.quota.claim('photo', tier) : PHOTOS_PER_DAY;
+  if (left < 0) return limitReached(deps, 'photo', left, tier, 'Type or say the meal instead.');
+  // The first plate photos of the day go to the most accurate model, the rest to the lighter one.
+  const accurate = deps.quota ? (await deps.quota.claim('snap', tier).catch(() => -1)) >= 0 : true;
 
   const text = [
     diet ? `The person eats ${diet} food.` : '',
@@ -1572,7 +1911,9 @@ export async function handleFoodPhoto(deps: CoachDeps, body: unknown): Promise<C
       const provider = deps.providers[i]!;
       let answer: string;
       try {
-        answer = await provider.generate(FOOD_PHOTO_PROMPT, messages, { purpose: 'photo' });
+        answer = await provider.generate(FOOD_PHOTO_PROMPT, messages, {
+          purpose: accurate ? 'photo' : 'photo_lite',
+        });
       } catch (err) {
         console.error(`photo: ${provider.name} failed`, err instanceof Error ? err.message : err);
         return { ok: false };
@@ -1603,6 +1944,7 @@ export async function handleFoodPhoto(deps: CoachDeps, body: unknown): Promise<C
   if (result) return { status: 200, body: { items: result, left: Math.max(0, left) } };
   // Nothing usable came back, so the photo does not count against today's allowance.
   await release(deps, 'photo');
+  if (accurate && deps.quota) await release(deps, 'snap');
   return fail(503, 'Macrotrophy AI is busy right now. Try again in a minute.', 'busy');
 }
 
@@ -1722,17 +2064,14 @@ export async function handleFoodLabel(deps: CoachDeps, body: unknown): Promise<C
   const mime = b.mime === 'image/png' || b.mime === 'image/webp' ? b.mime : 'image/jpeg';
   if (!image || image.length > LABEL_LIMITS.base64 || !/^[A-Za-z0-9+/=]+$/.test(image))
     return fail(400, 'That photo could not be read.', 'bad_request');
-  if (!proFromSubscription(await deps.subscription()))
-    return fail(403, 'Reading labels is part of Pro.', 'not_pro');
+  const sub = await deps.subscription();
+  if (!proFromSubscription(sub)) return fail(403, 'Reading labels is part of Pro.', 'not_pro');
+  const tier = aiTier(sub) ?? 'paid';
   if (deps.providers.length === 0)
     return fail(503, 'Reading labels is not set up yet.', 'not_configured');
-  const left = deps.quota ? await deps.quota.claim('photo') : PHOTOS_PER_DAY;
+  const left = deps.quota ? await deps.quota.claim('photo', tier) : PHOTOS_PER_DAY;
   if (left < 0)
-    return limitReached(
-      'photo',
-      left,
-      `You have used today's ${PHOTOS_PER_DAY} photos. Type the numbers from the label instead.`,
-    );
+    return limitReached(deps, 'photo', left, tier, 'Type the numbers from the label instead.');
   const messages: ProviderMessage[] = [
     { role: 'user', text: 'Read this nutrition label.', image: { mime, data: image } },
   ];
@@ -1834,17 +2173,13 @@ export async function handleFoodMenu(deps: CoachDeps, body: unknown): Promise<Co
   const mime = b.mime === 'image/png' || b.mime === 'image/webp' ? b.mime : 'image/jpeg';
   if (!image || image.length > LABEL_LIMITS.base64 || !/^[A-Za-z0-9+/=]+$/.test(image))
     return fail(400, 'That photo could not be read.', 'bad_request');
-  if (!proFromSubscription(await deps.subscription()))
-    return fail(403, 'Reading menus is part of Pro.', 'not_pro');
+  const sub = await deps.subscription();
+  if (!proFromSubscription(sub)) return fail(403, 'Reading menus is part of Pro.', 'not_pro');
+  const tier = aiTier(sub) ?? 'paid';
   if (deps.providers.length === 0)
     return fail(503, 'Reading menus is not set up yet.', 'not_configured');
-  const left = deps.quota ? await deps.quota.claim('photo') : PHOTOS_PER_DAY;
-  if (left < 0)
-    return limitReached(
-      'photo',
-      left,
-      `You have used today's ${PHOTOS_PER_DAY} photos. Search for the dish instead.`,
-    );
+  const left = deps.quota ? await deps.quota.claim('photo', tier) : PHOTOS_PER_DAY;
+  if (left < 0) return limitReached(deps, 'photo', left, tier, 'Search for the dish instead.');
   const messages: ProviderMessage[] = [
     { role: 'user', text: 'List the dishes on this menu.', image: { mime, data: image } },
   ];

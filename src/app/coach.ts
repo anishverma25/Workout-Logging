@@ -23,6 +23,8 @@ export class CoachError extends Error {
   constructor(
     message: string,
     readonly code: string,
+    /** A trial member at a limit: the screen offers the Pro page (higher limits, December 2026). */
+    readonly upgrade = false,
   ) {
     super(message);
   }
@@ -152,15 +154,19 @@ async function call(body: {
   if (error) {
     let message = 'Macrotrophy AI could not be reached. Check your connection and try again.';
     let code = 'network';
+    let upgrade = false;
     try {
       const ctx = (error as { context?: Response }).context;
-      const json = ctx ? ((await ctx.json()) as { error?: string; code?: string }) : null;
+      const json = ctx
+        ? ((await ctx.json()) as { error?: string; code?: string; upgrade?: boolean })
+        : null;
       if (json?.error) message = json.error;
       if (json?.code) code = json.code;
+      upgrade = json?.upgrade === true;
     } catch {
       // Keep the general message.
     }
-    throw new CoachError(message, code);
+    throw new CoachError(message, code, upgrade);
   }
   const answer = (data as { answer?: unknown } | null)?.answer;
   const sig = (data as { sig?: unknown } | null)?.sig;

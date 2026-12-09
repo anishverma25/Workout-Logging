@@ -19,6 +19,7 @@ import { useEntitlement, type EntitlementView } from '@/app/entitlement';
 import { formatRupees, perMonth, usePlans, type BillingPlan } from '@/app/billing';
 import { LegalLinks } from '@/features/legal/LegalPage';
 import { ProMemberSection, ProNextSteps } from './ProMember';
+import { AiLimitsCompare } from './AiLimitNote';
 import { PlansSection } from './Plans';
 import { ButtonLink } from '@/components/ui/Button';
 import {
@@ -526,6 +527,7 @@ function Compare() {
         </table>
       </Card>
       <p className="type-meta mt-3 text-text-2">Your workout history always stays free.</p>
+      <AiLimitsCompare className="mt-6" />
     </section>
   );
 }

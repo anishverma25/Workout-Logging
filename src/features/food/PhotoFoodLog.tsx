@@ -2,20 +2,16 @@ import { readDraft, writeDraft } from './aiDrafts';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, RotateCcw, Sparkles } from 'lucide-react';
 import { PrimaryButton, SecondaryButton } from '@/components/kit';
+import { refreshAiLimits } from '@/app/aiLimits';
 import { useCoachStore } from '@/app/coach';
-import {
-  askFoodPhoto,
-  FoodAiError,
-  PHOTO_LIMITS,
-  PHOTOS_PER_DAY,
-  type FoodItem,
-} from '@/app/foodAi';
+import { askFoodPhoto, FoodAiError, PHOTO_LIMITS, type FoodItem } from '@/app/foodAi';
 import { STARTER_FOODS } from '@/data/library/foods';
 import type { FoodPortion } from '@/data/repositories/food';
 import type { Meal } from '@/domain/nutrition/types';
 import { cn } from '@/lib/cn';
 import { preparePhoto, type PreparedPhoto } from '@/lib/photo';
 import { AiByline, CoachConsent, Thinking } from '../coach/CoachParts';
+import { AiLeftLine, AiUpgradeLink } from '../pro/AiLimitNote';
 import { AiItemRow } from './AiItemRow';
 import { knownNames, portionForItem } from './aiMatch';
 import type { FoodContext } from './useFoodContext';
@@ -33,7 +29,7 @@ type State =
   | { kind: 'ready' }
   | { kind: 'asking' }
   | { kind: 'done'; rows: { portion: FoodPortion; item: FoodItem }[]; left: number | null }
-  | { kind: 'error'; message: string; limit: boolean };
+  | { kind: 'error'; message: string; limit: boolean; upgrade?: boolean };
 
 export function PhotoFoodLog({
   ctx,
@@ -94,6 +90,7 @@ export function PhotoFoodLog({
         rows: items.map((item) => ({ item, portion: portionForItem(item, ctx) })),
         left,
       });
+      refreshAiLimits();
     } catch (e) {
       setState({
         kind: 'error',
@@ -102,6 +99,7 @@ export function PhotoFoodLog({
             ? e.message
             : 'Macrotrophy AI could not be reached. Check your connection and try again.',
         limit: e instanceof FoodAiError && e.code === 'photo_limit',
+        upgrade: e instanceof FoodAiError && e.upgrade,
       });
     }
   }
@@ -274,7 +272,10 @@ export function PhotoFoodLog({
 
       {state.kind === 'error' ? (
         <div className="flex flex-col gap-2" aria-live="polite" data-ai-result>
-          <p className="type-meta rounded-nested bg-surface-2 p-4 text-text-2">{state.message}</p>
+          <div className="rounded-nested bg-surface-2 p-4" data-ai-limit-note>
+            <p className="type-meta text-text-2">{state.message}</p>
+            {state.upgrade ? <AiUpgradeLink /> : null}
+          </div>
           {state.limit ? null : photo ? (
             <PrimaryButton block onClick={() => void analyse()}>
               Try again
@@ -290,8 +291,9 @@ export function PhotoFoodLog({
 
       <p className="type-caption text-text-3">
         The photo goes to a third-party AI service to work out the food. Macrotrophy does not keep
-        it, but that service may keep what is sent. Up to {PHOTOS_PER_DAY} photos a day.
+        it, but that service may keep what is sent.
       </p>
+      <AiLeftLine kind="photo" />
     </div>
   );
 }

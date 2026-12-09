@@ -365,12 +365,15 @@ describe('AI food logging on the server', () => {
     expect(r.body.code).toBe('not_pro');
   });
 
-  it('asks with web search and returns checked items', async () => {
+  it('returns checked items, searching the web only for a product', async () => {
     const { deps: d, calls } = deps([JSON.stringify([good, { ...good, kcal: 9999 }])]);
     const r = await handleCoach(d, { kind: 'food', text: '2 aloo paratha', diet: 'veg' });
     expect(r.status).toBe(200);
     expect((r.body.items as unknown[]).length).toBe(1);
-    expect(calls[0]).toMatchObject({ system: FOOD_PROMPT, search: true });
+    expect(calls[0]).toMatchObject({ system: FOOD_PROMPT, search: false });
+    const pack = deps([JSON.stringify([good])]);
+    await handleCoach(pack.deps, { kind: 'food', text: '1 Haldiram aloo bhujia packet' });
+    expect(pack.calls[0]).toMatchObject({ search: true });
   });
 
   it('moves to the next provider when one fails or gives nothing usable', async () => {

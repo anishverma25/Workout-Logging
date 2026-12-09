@@ -37,6 +37,8 @@ if (env('ANTHROPIC_API_KEY')) {
       chat: env('ANTHROPIC_CHAT_MODEL') || DEFAULT_MODELS.claude.chat,
       food: env('ANTHROPIC_FOOD_MODEL') || DEFAULT_MODELS.claude.food,
       photo: env('ANTHROPIC_PHOTO_MODEL') || DEFAULT_MODELS.claude.photo,
+      // Plate photos after the day's most accurate ones (migration 0048).
+      photo_lite: env('ANTHROPIC_PHOTO_LITE_MODEL') || DEFAULT_MODELS.claude.photo_lite,
       label,
       // Menus are read like labels: printed words only.
       menu: env('ANTHROPIC_MENU_MODEL') || label,
@@ -129,16 +131,48 @@ Deno.serve(async (req) => {
         // Answers are signed with a key only the server knows (A5).
         signingKey: env('COACH_SIGNING_KEY') || env('SUPABASE_SERVICE_ROLE_KEY'),
         quota: {
-          async claim(kind) {
+          async claim(kind, tier) {
             const { data: left, error: claimError } = await admin.rpc('ai_claim', {
               p_user: data.user.id,
               p_kind: kind,
+              p_tier: tier,
             });
-            if (claimError) throw new Error(claimError.message);
-            return typeof left === 'number' ? left : -1;
+            if (!claimError) return typeof left === 'number' ? left : -1;
+            // Before migration 0048 runs there is only the two-argument claim, for the three
+            // main kinds; the extra counts (snap, search) are simply not limited then.
+            if (kind === 'snap' || kind === 'search') return 0;
+            const old = await admin.rpc('ai_claim', { p_user: data.user.id, p_kind: kind });
+            if (old.error) throw new Error(old.error.message);
+            return typeof old.data === 'number' ? old.data : -1;
           },
           async release(kind) {
             await admin.rpc('ai_release', { p_user: data.user.id, p_kind: kind });
+          },
+        },
+        // The limits the owner set (app_settings.ai_limits), for the numbers in limit messages.
+        limits: async () => {
+          const { data: row } = await admin
+            .from('app_settings')
+            .select('ai_limits')
+            .eq('id', true)
+            .maybeSingle();
+          return (row as { ai_limits?: unknown } | null)?.ai_limits ?? null;
+        },
+        // Checked numbers for packs and chains a search found (never who asked).
+        cache: {
+          async get(key) {
+            const { data: row } = await admin
+              .from('food_search_cache')
+              .select('items, checked_at')
+              .eq('product_key', key)
+              .maybeSingle();
+            const r = row as { items: unknown; checked_at: string } | null;
+            return r ? { items: r.items, checkedAt: r.checked_at } : null;
+          },
+          async put(key, items) {
+            await admin
+              .from('food_search_cache')
+              .upsert({ product_key: key, items, checked_at: new Date().toISOString() });
           },
         },
       },

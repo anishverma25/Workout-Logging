@@ -9,9 +9,11 @@ const FOOD_PATIENCE_MS = 4000;
 const FOOD_LISTEN_MAX_MS = 60_000;
 import { PrimaryButton, SecondaryButton } from '@/components/kit';
 import { useCoachStore } from '@/app/coach';
+import { refreshAiLimits } from '@/app/aiLimits';
 import { askFoodLog, FOOD_LIMITS, FoodAiError } from '@/app/foodAi';
 import type { FoodPortion } from '@/data/repositories/food';
 import { parseMeal } from '@/domain/nutrition/parse';
+import { AiLeftLine, AiUpgradeLink } from '../pro/AiLimitNote';
 import { AiByline, CoachConsent, Thinking } from '../coach/CoachParts';
 import { AiItemRow } from './AiItemRow';
 import { portionForItem } from './aiMatch';
@@ -29,7 +31,13 @@ type State =
   | { kind: 'idle' }
   | { kind: 'asking' }
   | { kind: 'done'; portions: FoodPortion[] }
-  | { kind: 'fallback'; message: string; portions: FoodPortion[]; unknown: string[] };
+  | {
+      kind: 'fallback';
+      message: string;
+      portions: FoodPortion[];
+      unknown: string[];
+      upgrade?: boolean;
+    };
 
 export function AiFoodLog({
   ctx,
@@ -102,6 +110,7 @@ export function AiFoodLog({
     try {
       const items = await askFoodLog(words, ctx.diet);
       setState({ kind: 'done', portions: items.map((i) => portionForItem(i, ctx)) });
+      refreshAiLimits();
     } catch (e) {
       // No connection or the AI is busy: the library still knows most everyday foods.
       // Only the curated library: the long tail matches stray words too easily.
@@ -109,10 +118,13 @@ export function AiFoodLog({
       const parsed = parseMeal(words, curated, ctx.diet);
       setState({
         kind: 'fallback',
+        // Pro and today's limit speak for themselves; a trial member at the limit sees Pro's.
         message:
-          e instanceof FoodAiError && e.code === 'not_pro'
-            ? e.message
+          e instanceof FoodAiError &&
+          (e.code === 'not_pro' || e.code === 'food_limit' || e.code === 'busy_today')
+            ? `${e.message} These come from the food library.`
             : 'Macrotrophy AI could not be reached, so these come from the food library.',
+        upgrade: e instanceof FoodAiError && e.upgrade,
         portions: parsed.items.map((i) => {
           const base = defaultPortion(i.food);
           const unit = i.unit ?? base.unit;
@@ -187,7 +199,10 @@ export function AiFoodLog({
       ) : portions.length || state.kind !== 'idle' ? (
         <div className="type-meta text-text-2" aria-live="polite" data-ai-result>
           {state.kind === 'fallback' ? (
-            <p className="mb-2">{state.message}</p>
+            <div className="mb-2" data-ai-limit-note>
+              <p>{state.message}</p>
+              {state.upgrade ? <AiUpgradeLink /> : null}
+            </div>
           ) : portions.length ? (
             <div className="ai-surface mb-3 rounded-panel p-4">
               <AiByline className="mb-2" />
@@ -252,6 +267,7 @@ export function AiFoodLog({
         What you type is sent to a third-party AI service to work out the numbers. Check the
         portions on your plate before logging.
       </p>
+      <AiLeftLine kind="food" />
     </div>
   );
 }

@@ -735,13 +735,23 @@ async function handleCoachRoute(req: IncomingMessage, res: ServerResponse) {
         }),
       signingKey: 'fake-coach-signing-key',
       quota: {
-        claim: async (kind) => {
-          const left = await billingDeps.rpc('ai_claim', { p_user: claims.sub, p_kind: kind });
+        claim: async (kind, tier) => {
+          const left = await billingDeps.rpc('ai_claim', {
+            p_user: claims.sub,
+            p_kind: kind,
+            p_tier: tier,
+          });
           return typeof left === 'number' ? left : -1;
         },
         release: async (kind) => {
           await billingDeps.rpc('ai_release', { p_user: claims.sub, p_kind: kind });
         },
+      },
+      limits: async () => {
+        const q = await pg.query<{ l: unknown }>(
+          'select ai_limits as l from public.app_settings where id',
+        );
+        return q.rows[0]?.l ?? null;
       },
     },
     body,
