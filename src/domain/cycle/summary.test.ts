@@ -37,7 +37,7 @@ describe('doctor summary', () => {
     // 2 half (5 each) + 5 full (20 each) on day 1 and 2 full on day 2: 10 + 100 + 40 = 150.
     expect(text).toContain('bleeding chart score 150 (100 or more)');
     expect(text).toContain('soaking through every hour');
-    expect(text).toContain('cramps: 6 days, 3 rated strong');
+    expect(text).toContain('Cramps: 6 days, 3 rated strong');
     expect(text).not.toMatch(/—/);
   });
 

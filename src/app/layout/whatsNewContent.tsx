@@ -12,7 +12,12 @@ import {
   MentionShot,
   QuickAddShot,
   SearchShot,
+  WomenCheckInShot,
+  WomenOptionsShot,
+  WomenPatternShot,
+  WomenSummaryShot,
 } from './whatsNewShots';
+import { WomenHeroArt } from './whatsNewWomen';
 import { COMMUNITY_REWARD_DAYS, COMMUNITY_REWARD_KARMA } from '@/domain/entitlement/limits';
 
 /**
@@ -32,6 +37,8 @@ export interface ReleaseStep {
   where: { label: string; to: string };
   /** Only for women who can use cycle and health (18 or over, or age not given). */
   forCycle?: true;
+  /** The release's opening card: its title is set larger. */
+  hero?: true;
 }
 
 /** The Macrotrophy Brain (early November 2026). */
@@ -463,13 +470,13 @@ export const COMMUNITY_STEPS: ReleaseStep[] = [
  * tagging people in Community. What members see once after the update. The cycle page shows only
  * to women who can use it (`forCycle`), so nobody else is told about a feature they cannot open.
  */
-export const RELEASE_TITLE = 'Cycle and health';
+export const DEC_CYCLE_TITLE = 'Cycle and health';
 
-export const RELEASE_STEPS: ReleaseStep[] = [
+export const DEC_CYCLE_STEPS: ReleaseStep[] = [
   {
     id: 'cycle',
     kicker: 'New for women',
-    title: RELEASE_TITLE,
+    title: DEC_CYCLE_TITLE,
     lead: 'Log your period privately. The app learns your own pattern, and a period no longer cuts your calories by mistake.',
     art: <CycleShot />,
     points: [
@@ -546,5 +553,132 @@ export const RELEASE_STEPS: ReleaseStep[] = [
     ],
     plan: 'Free for everyone',
     where: { label: 'Open Community', to: '/community' },
+  },
+];
+
+/**
+ * December 2026, pass 1B: Macrotrophy for Women. The announcement after the update is only this,
+ * and only for women who can use it (`forCycle`); the "What is new" page shows it first to
+ * everyone, then the earlier December parts.
+ */
+export const RELEASE_TITLE = 'Introducing Macrotrophy for Women';
+
+export const RELEASE_STEPS: ReleaseStep[] = [
+  {
+    id: 'women',
+    kicker: 'New',
+    title: RELEASE_TITLE,
+    lead: 'Training, food and your plan, built around your own cycle. It learns from your logs, never from an average, and stays private to you.',
+    art: <WomenHeroArt />,
+    points: [
+      {
+        strong: 'Your body, read right.',
+        text: 'Water weight and a hungrier week before your period no longer count against you.',
+      },
+      {
+        strong: 'Help on hard days.',
+        text: 'A quick check-in in the workout, with options that fit how you feel.',
+      },
+      {
+        strong: 'Private by design.',
+        text: 'Never shared with Macrotrophy AI, Community, groups or story cards. Discreet mode hides it.',
+      },
+    ],
+    plan: 'Free for everyone. Your strength on period days and the easier week are Pro',
+    where: { label: 'Open Cycle and health', to: '/cycle' },
+    forCycle: true,
+    hero: true,
+  },
+  {
+    id: 'women-checkin',
+    kicker: 'In the workout',
+    title: 'A check-in for hard days',
+    lead: 'Tap Period symptoms today at the top of a workout. Pick None, Mild or Strong and tick what you feel.',
+    art: <WomenCheckInShot />,
+    points: [
+      {
+        strong: 'Only when you ask.',
+        text: 'Nothing changes because of a date. The check-in is yours to answer or skip.',
+      },
+      {
+        strong: 'Your usual ones first.',
+        text: 'The symptoms you get most often sit at the front, so it takes seconds.',
+      },
+      {
+        strong: 'Urgent signs come first.',
+        text: 'Heavy bleeding with dizziness or breathlessness stops every suggestion and tells you to get care.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Open Cycle and health', to: '/cycle' },
+    forCycle: true,
+  },
+  {
+    id: 'women-options',
+    kicker: 'In the workout',
+    title: 'Options that fit how you feel',
+    lead: 'Cramps bring gentler swaps and a walk instead. Tiredness brings a shorter session. Keep my plan is always there.',
+    art: <WomenOptionsShot />,
+    points: [
+      {
+        strong: 'Only sets you have not done.',
+        text: 'You see exactly what changes before you apply it, and can untick any swap.',
+      },
+      {
+        strong: 'Undo puts it all back.',
+        text: 'Every set, rep target and exercise returns exactly as it was.',
+      },
+      {
+        strong: 'It learns what works for you.',
+        text: 'Next time, your last choice for the same symptom comes first, with how that session went.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Open Cycle and health', to: '/cycle' },
+    forCycle: true,
+  },
+  {
+    id: 'women-pattern',
+    kicker: 'Your pattern',
+    title: 'The app learns your cycle',
+    lead: 'After a few cycles, your own pattern shows on the cycle page: when symptoms usually come, and what the scale does before your period.',
+    art: <WomenPatternShot />,
+    points: [
+      {
+        strong: 'Water is not fat.',
+        text: 'Weigh-ins in your own pre-period window are left out of your trend, so your plan never cuts calories for water. Your chart still shows them.',
+      },
+      {
+        strong: 'Hungrier is normal.',
+        text: 'If you usually eat more before your period, that much is not counted as over your target.',
+      },
+      {
+        strong: 'A heads-up before hard days.',
+        text: 'Two days before your usual hard day, move that session, make it lighter, or keep it.',
+      },
+    ],
+    plan: 'Free for everyone. With Pro: your strength on period days, and an easier week after strong days',
+    where: { label: 'See your pattern', to: '/cycle' },
+    forCycle: true,
+  },
+  {
+    id: 'women-health',
+    kicker: 'Your health',
+    title: 'A summary for your doctor',
+    lead: 'Cycle lengths, bleeding chart scores and symptom days on one page, to share or save for a gynaecologist.',
+    art: <WomenSummaryShot />,
+    points: [
+      {
+        strong: 'Quiet notes when worth checking.',
+        text: 'Heavy periods, long ones, missed ones or very short cycles, each with your own numbers.',
+      },
+      {
+        strong: 'Safe when periods stop.',
+        text: 'If they stop while you are cutting, your plan holds at maintenance and points you to a doctor.',
+      },
+    ],
+    plan: 'Free for everyone',
+    where: { label: 'Open Cycle and health', to: '/cycle' },
+    forCycle: true,
   },
 ];

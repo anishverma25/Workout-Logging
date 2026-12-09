@@ -54,11 +54,14 @@ export function PatternSection({ profile }: { profile: CycleProfile }) {
           {map.established ? (
             map.patterns.length ? (
               <ul className="flex flex-col gap-1.5">
-                {map.patterns.slice(0, 4).map((p) => (
-                  <li key={p.symptom} className="type-subhead text-text-1">
-                    {patternLine(p)}
-                  </li>
-                ))}
+                {[...map.patterns]
+                  .sort((a, b) => b.hits - a.hits || b.days.length - a.days.length)
+                  .slice(0, 4)
+                  .map((p) => (
+                    <li key={p.symptom} className="type-subhead text-text-1">
+                      {patternLine(p)}
+                    </li>
+                  ))}
               </ul>
             ) : (
               <p className="type-subhead text-text-1">
@@ -103,7 +106,9 @@ export function PatternSection({ profile }: { profile: CycleProfile }) {
                   <TextButton
                     small
                     onClick={() =>
-                      void updateHealthSettings(db, { appetiteOff: false } as Partial<HealthContextData>)
+                      void updateHealthSettings(db, {
+                        appetiteOff: false,
+                      } as Partial<HealthContextData>)
                     }
                   >
                     Show
@@ -121,7 +126,9 @@ export function PatternSection({ profile }: { profile: CycleProfile }) {
                     <TextButton
                       small
                       onClick={() =>
-                        void updateHealthSettings(db, { appetiteOff: true } as Partial<HealthContextData>)
+                        void updateHealthSettings(db, {
+                          appetiteOff: true,
+                        } as Partial<HealthContextData>)
                       }
                     >
                       Hide this
@@ -253,7 +260,11 @@ export function WarningCards({ profile }: { profile: CycleProfile }) {
   const { rules } = profile;
   if (rules.urgent)
     return (
-      <div className="flex gap-3 rounded-card bg-warning-dim px-4 py-3.5" role="alert" data-cycle-urgent>
+      <div
+        className="flex gap-3 rounded-card bg-warning-dim px-4 py-3.5"
+        role="alert"
+        data-cycle-urgent
+      >
         <AlertCircle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
         <p className="type-body text-text-1">
           Heavy bleeding with dizziness or breathlessness needs care today. If it’s severe, call

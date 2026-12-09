@@ -28,6 +28,8 @@ const SIGN_NAME: Record<string, string> = {
   large_clots: 'clots bigger than a coin',
 };
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 const fmt = (key: string) =>
   new Date(`${key}T12:00:00`).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -110,7 +112,7 @@ export function doctorSummary(input: {
       title: `Symptoms around the last ${Math.min(3, recent.length)} periods`,
       lines: [...counts.entries()]
         .sort((a, b) => b[1].days - a[1].days)
-        .map(([s, c]) => `${SYMPTOM_NAME[s]}: ${c.days} ${c.days === 1 ? 'day' : 'days'}${c.strong ? `, ${c.strong} rated strong` : ''}`),
+        .map(([s, c]) => `${cap(SYMPTOM_NAME[s])}: ${c.days} ${c.days === 1 ? 'day' : 'days'}${c.strong ? `, ${c.strong} rated strong` : ''}`),
     });
 
   if (periods.length) {

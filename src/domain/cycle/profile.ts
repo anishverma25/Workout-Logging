@@ -147,8 +147,10 @@ export const patternLine = (p: SymptomPattern) =>
 
 /** Her usual symptoms first: the order of the chips in the check-in. */
 export function chipOrder(map: SymptomMap, ctx: HealthContextData | null, all: readonly CycleSymptom[]) {
+  // Her most regular symptoms first: the most cycles, then the most days.
+  const ranked = [...map.patterns].sort((a, b) => b.hits - a.hits || b.days.length - a.days.length);
   const first = [
-    ...map.patterns.map((p) => p.symptom),
+    ...ranked.map((p) => p.symptom),
     ...((ctx?.usualSymptoms ?? []) as CycleSymptom[]),
   ];
   const seen = new Set<CycleSymptom>();
