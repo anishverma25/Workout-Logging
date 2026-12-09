@@ -1029,7 +1029,7 @@ function AiQuick({
         <button
           type="button"
           onClick={onCreate}
-          className="pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 py-2 text-center font-semibold text-text-1"
+          className="pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full whitespace-nowrap max-[379px]:gap-1 max-[379px]:text-[15px] bg-surface-2 px-3 py-2 max-[379px]:px-2 text-center font-semibold text-text-1"
           data-create-own-food
         >
           <Plus className="size-4 shrink-0 text-lime" aria-hidden />
@@ -1040,7 +1040,7 @@ function AiQuick({
           onClick={onOwn}
           aria-pressed={ownOpen}
           className={cn(
-            'pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center font-semibold',
+            'pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full whitespace-nowrap max-[379px]:gap-1 max-[379px]:text-[15px] px-3 py-2 max-[379px]:px-2 text-center font-semibold',
             ownOpen ? 'bg-lime text-on-lime' : 'bg-surface-2 text-text-1',
           )}
           data-own-foods
