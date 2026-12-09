@@ -181,7 +181,9 @@ export const TABLE_SPECS: TableSpec[] = [
       'readiness',
       'sessionRpe',
       'kcalBurned',
+      'easyDay',
     ],
+    optional: ['easyDay'],
     schema: Workout,
   },
   {

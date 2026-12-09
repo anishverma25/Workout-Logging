@@ -654,7 +654,7 @@ sweet.add('Chocolate cake', 'a', 'sponge-cake 60, dark-chocolate 15, cream 20, s
   ...ONE,
   p: PCS(1, 'slice', 'slices'),
   id: 'chocolate-cake-slice',
-  a: 'chocolate pastry; chocolate truffle slice',
+  a: 'chocolate truffle slice',
 });
 sweet.add(
   'Choco lava cake',

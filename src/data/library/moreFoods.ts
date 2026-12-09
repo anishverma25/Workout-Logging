@@ -5,6 +5,8 @@ import type { Top300Row } from './top300';
 import { FOODS } from './foods';
 import { spoonMeasure } from './measures';
 import type { BrandedRow } from './branded/types';
+import type { AdditionRow } from './additions/index';
+import { corrected } from './corrections';
 
 /**
  * The long tail of the food library, loaded only when someone opens the food logger:
@@ -160,32 +162,61 @@ export function loadMoreFoods(): Promise<Food[]> {
     import('./chains/index'),
     import('./top300.json'),
     import('./top300'),
-  ]).then(([usda, indb, regional, brandedRows, branded, chainRows, chains, t300, top300]) => {
-    const brandedFoods = (brandedRows.default as unknown as BrandedRow[]).map(branded.fromBranded);
-    // The top 300 foods' natural servings, for foods the library does not have yet.
-    const indbFoods = (indb.default as unknown as IndbRow[]).map(fromIndb);
-    const usdaFoods = (usda.default as unknown as UsdaRow[]).map(fromUsda);
-    const top = top300.newTop300(t300.default as unknown as Top300Row[], [
-      ...FOODS,
-      ...regional.REGIONAL_FOODS,
-      ...brandedFoods,
-      ...indbFoods,
-      ...usdaFoods,
-    ]);
-    loaded = [
-      ...top,
-      // Chain menus from each chain's own document (November 2026).
-      ...(chainRows.default as unknown as ChainRow[]).map(chains.fromChain),
-      // Calculated regional recipes and labels first: they rank with the curated library.
-      ...regional.REGIONAL_FOODS,
-      // Branded packs (November 2026), copied from their labels.
-      ...brandedFoods,
-      ...indbFoods,
-      ...usdaFoods,
-    ];
-    listeners.forEach((l) => l());
-    return loaded;
-  });
+    import('./additions/rows.json'),
+    import('./additions/index'),
+    import('./additions/aliases.json'),
+  ]).then(
+    ([
+      usda,
+      indb,
+      regional,
+      brandedRows,
+      branded,
+      chainRows,
+      chains,
+      t300,
+      top300,
+      addRows,
+      additions,
+      addAliases,
+    ]) => {
+      const brandedFoods = (brandedRows.default as unknown as BrandedRow[]).map(
+        branded.fromBranded,
+      );
+      // The top 300 foods' natural servings, for foods the library does not have yet.
+      const indbFoods = (indb.default as unknown as IndbRow[]).map(fromIndb);
+      const usdaFoods = (usda.default as unknown as UsdaRow[]).map(fromUsda);
+      const top = top300.newTop300(t300.default as unknown as Top300Row[], [
+        ...FOODS,
+        ...regional.REGIONAL_FOODS,
+        ...brandedFoods,
+        ...indbFoods,
+        ...usdaFoods,
+      ]);
+      const merged = addAliases.default as unknown as Record<string, string[]>;
+      const audit = (f: Food) => {
+        const c = corrected(f);
+        const more = merged[f.id];
+        return more ? { ...c, aliases: [...c.aliases, ...more] } : c;
+      };
+      loaded = [
+        ...top,
+        // Chain menus from each chain's own document (November 2026).
+        ...(chainRows.default as unknown as ChainRow[]).map(chains.fromChain),
+        // Calculated regional recipes and labels first: they rank with the curated library.
+        ...regional.REGIONAL_FOODS,
+        // Branded packs (November 2026), copied from their labels.
+        ...brandedFoods,
+        // December 2026 additions (docs/food-additions.md), after the library's own foods and
+        // before the reference tables.
+        ...(addRows.default as unknown as AdditionRow[]).map(additions.fromAddition),
+        ...indbFoods,
+        ...usdaFoods,
+      ].map(audit);
+      listeners.forEach((l) => l());
+      return loaded;
+    },
+  );
   return loading;
 }
 

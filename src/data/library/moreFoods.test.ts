@@ -80,7 +80,12 @@ describe('the long tail of the food library', () => {
     expect(searchFoods(all, 'roti', null)[0]!.id).toBe('roti');
     // Foods only the long tail has are still found.
     expect(searchFoods(all, 'avocado', null).length).toBeGreaterThan(0);
-    expect(searchFoods(all, 'chicken', 'veg')).toHaveLength(0);
+    // Only a vegetarian spice paste made for cooking chicken (December 2026 additions).
+    expect(
+      searchFoods(all, 'chicken', 'veg').every(
+        (f) => f.diet === 'veg' && /cooking paste/i.test(f.name),
+      ),
+    ).toBe(true);
   });
 
   it('every Indian Nutrient Databank dish adds up', async () => {

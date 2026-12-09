@@ -48,6 +48,7 @@ import { useNow } from '@/lib/useNow';
 import { CalendarCard } from './CalendarCard';
 import { ChoiceRow } from './CycleSetupPage';
 import { DaySheet } from './DaySheet';
+import { symptomOrder } from './symptomOrder';
 import {
   bleedWord,
   CONTEXT_OPTIONS,
@@ -59,6 +60,8 @@ import {
 } from './copy';
 import { MiniStat, Under18Notice } from './parts';
 import { useCycle, type CycleState } from './useCycle';
+import { useCycleProfile } from './useCycleProfile';
+import { DoctorSummary, PatternSection, WarningCards } from './PatternSection';
 
 type Product = (typeof PERIOD_PRODUCTS)[number];
 
@@ -153,8 +156,13 @@ function TurnedOff() {
 
 function SetUp({ cycle }: { cycle: CycleState }) {
   const ctx = cycle.context!;
+  const chips = useMemo(
+    () => symptomOrder(cycle.entries, cycle.periods, ctx),
+    [cycle.entries, cycle.periods, ctx],
+  );
   const rule = methodRule(ctx.context);
   const word = bleedWord(ctx.context);
+  const profile = useCycleProfile();
   const [dayOpen, setDayOpen] = useState<string | null>(null);
   const [presetStart, setPresetStart] = useState(false);
   const [method, setMethod] = useState(false);
@@ -206,6 +214,8 @@ function SetUp({ cycle }: { cycle: CycleState }) {
       />
 
       {ctx.context === 'pregnant' ? <PregnancyTargets /> : null}
+
+      {profile ? <WarningCards profile={profile} /> : null}
 
       {rule.note ? (
         <p className="type-meta rounded-card bg-surface px-4 py-3.5 text-text-2" data-method-note>
@@ -292,6 +302,9 @@ function SetUp({ cycle }: { cycle: CycleState }) {
         </Section>
       ) : null}
 
+      {profile && logs ? <PatternSection profile={profile} /> : null}
+      {profile && logs ? <DoctorSummary profile={profile} /> : null}
+
       <Section title="Settings">
         <ListGroup>
           <ListRow
@@ -351,6 +364,8 @@ function SetUp({ cycle }: { cycle: CycleState }) {
         context={ctx.context}
         products={(ctx.products ?? []) as Product[]}
         today={cycle.today}
+        symptomOrder={chips.order}
+        usualSymptoms={chips.usual}
       />
       <MethodSheet
         open={method}

@@ -66,6 +66,25 @@ export const CITATIONS: Record<string, Citation> = {
     url: 'https://www.msdmanuals.com/professional/multimedia/table/comparison-of-intrauterine-devices',
     openAccess: true,
   },
+  armour2019: {
+    id: 'armour2019',
+    authors: 'Armour M, Ee CC, Naidoo D, Ayati Z, Chalmers KJ, Steel KA, de Manincor MJ, Delshad E',
+    year: 2019,
+    title: 'Exercise for dysmenorrhoea',
+    journal: 'Cochrane Database of Systematic Reviews, CD004142',
+    url: 'https://www.cochrane.org/CD004142/MENSTR_exercise-for-dysmenorrhoea',
+    openAccess: true,
+  },
+  tucker2025: {
+    id: 'tucker2025',
+    authors: 'Tucker JAL, McCarthy SF, Bornath DPD, Khoja JS, Hazell TJ',
+    year: 2025,
+    title:
+      'The effect of the menstrual cycle on energy intake: a systematic review and meta-analysis',
+    journal: 'Nutrition Reviews 83(3):e866',
+    url: 'https://academic.oup.com/nutritionreviews/article/83/3/e866/7713894',
+    openAccess: true,
+  },
   moore2023: {
     id: 'moore2023',
     authors: 'Moore and colleagues',
@@ -622,6 +641,11 @@ export const METRIC_EVIDENCE: Record<
       'moore2023',
     ],
   },
+  cycleTraining: {
+    kind: 'evidence',
+    citations: ['colensoSemple2023', 'bruinvels2021', 'armour2019'],
+  },
+  cycleWeight: { kind: 'evidence', citations: ['tucker2025', 'moore2023'] },
   groupScore: { kind: 'definition', citations: ['acsm2026', 'zourdos2016', 'morton2018'] },
   weeklyReport: {
     kind: 'evidence',

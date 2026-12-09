@@ -84,8 +84,9 @@ logs keep the numbers they were saved with.
   1,280 px JPEG (`lib/photo.ts`, EXIF rotation kept), and sends it once with an optional note
   and up to 160 food names the app knows (`knownNames` in `aiMatch.ts`).
 - Server (`_shared/coach.ts`, `handleFoodPhoto`): Pro from the subscription row, then today's
-  allowance through `claim_ai_use('photo')` (migration `20261022000012_ai_photo_quota.sql`,
-  15 a day per account, India day, given back by `release_ai_use` when every provider fails).
+  allowance (since December 2026 `ai_claim(user, 'photo', tier)`: 4 a day in the trial, 10 for
+  paid members, India day, given back when every provider fails; limits in `app_settings`, see
+  `docs/ai-coach.md` "Limits by plan").
   `FOOD_PHOTO_PROMPT` asks for each food, amounts judged from things of known size (plate,
   katori, roti, glass), visible oil, label reading, and a confidence per item. Gemini gets the
   image inline; Groq uses its vision model (`GROQ_VISION_MODEL`, default `qwen/qwen3.8-27b`).

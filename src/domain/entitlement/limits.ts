@@ -21,8 +21,11 @@ export const PRO_GROUPS = 10;
 /** Duels a person can start each week. */
 export const FREE_DUELS = 1;
 export const PRO_DUELS = 3;
-/** Food photos Macrotrophy AI reads a day (Pro). */
-export const AI_PHOTOS_PER_DAY = 15;
+/**
+ * Food photos Macrotrophy AI reads a day on paid Pro (migration 0048, `app_settings.ai_limits`;
+ * the trial gets fewer). Tested against the migration's defaults.
+ */
+export const AI_PHOTOS_PER_DAY = 10;
 /**
  * Community reward (migration 0040): the defaults of `forum_reward_rules`. The karma page shows
  * the server's own numbers; these are only for short lines elsewhere (tested against the SQL).

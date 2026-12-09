@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import {
+  BookUser,
   Camera,
   ChevronLeft,
   Crown,
@@ -67,7 +68,7 @@ import { haptic } from '@/lib/haptics';
 import { AiFoodLog } from './AiFoodLog';
 import { PhotoFoodLog } from './PhotoFoodLog';
 import { LabelLog } from './LabelLog';
-import { defaultPortion } from './foodText';
+import { defaultPortion, pieceNamesFood } from './foodText';
 import { FoodProfile } from './FoodProfile';
 import { NutrientLine } from './PortionEditor';
 import { MEAL_LABEL, type FoodContext } from './useFoodContext';
@@ -314,9 +315,7 @@ function AddFoodBody({
                 className="pressable chrome type-meta inline-flex h-9 items-center gap-1 rounded-l-full bg-surface-2 pr-2 pl-3 font-semibold text-text-1"
               >
                 {portionText(p.amount, p.unit, p.size, p.food)}{' '}
-                {p.unit === 'piece' && p.food.pieceName && p.food.pieceName[0] !== 'serving'
-                  ? ''
-                  : p.food.name.toLowerCase()}
+                {pieceNamesFood(p.food, p.unit) ? '' : p.food.name.toLowerCase()}
               </button>
               <button
                 type="button"
@@ -810,6 +809,15 @@ function Quick({
   onCreate: () => void;
 }) {
   const { ctx } = rows;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const ownFoods = useMemo(
+    () =>
+      ctx.customFoods
+        .map((c) => ctx.foodById.get(c.id))
+        .filter((f): f is Food => Boolean(f))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [ctx.customFoods, ctx.foodById],
+  );
   // Logging a whole meal again in one tap is Pro; single foods stay one tap for everyone.
   const usualPro = useFeature('usual_meals');
   const templates = useMemo(() => mealTemplates(ctx.logs, meal, date), [ctx.logs, meal, date]);
@@ -827,11 +835,36 @@ function Quick({
 
   return (
     <div className="flex flex-col gap-5">
-      <AiQuick pro={pro} onType={onType} onPhoto={onPhoto} onLabel={onLabel} onCreate={onCreate} />
-      {recent.length ? (
+      <AiQuick
+        pro={pro}
+        onType={onType}
+        onPhoto={onPhoto}
+        onLabel={onLabel}
+        onCreate={onCreate}
+        onOwn={() => setOwnOpen((v) => !v)}
+        ownOpen={ownOpen}
+      />
+      {ownOpen ? (
+        ownFoods.length ? (
+          <FoodList
+            id="own-foods"
+            title="Your own foods and recipes"
+            foods={ownFoods}
+            rows={rows}
+          />
+        ) : (
+          <p
+            className="type-meta rounded-nested bg-surface-2 p-4 text-center text-text-2"
+            data-own-empty
+          >
+            Foods and recipes you create show here, ready to log in one tap.
+          </p>
+        )
+      ) : null}
+      {ownOpen ? null : recent.length ? (
         <FoodList id="recent-foods" title="Recently eaten" foods={recent} rows={rows} />
       ) : null}
-      {usual.length ? (
+      {!ownOpen && usual.length ? (
         <FoodList
           id="usual-foods"
           title={`Usually at ${MEAL_LABEL[meal].toLowerCase()}`}
@@ -840,7 +873,7 @@ function Quick({
         />
       ) : null}
 
-      {templates.length ? (
+      {!ownOpen && templates.length ? (
         <section aria-label="Log again">
           <ul className="flex flex-col gap-2">
             {templates.map((t) => {
@@ -893,7 +926,7 @@ function Quick({
         </section>
       ) : null}
 
-      {starters.length ? (
+      {!ownOpen && starters.length ? (
         <FoodList
           id="starter-foods"
           title={`Popular at ${MEAL_LABEL[meal].toLowerCase()}`}
@@ -942,12 +975,17 @@ function AiQuick({
   onPhoto,
   onLabel,
   onCreate,
+  onOwn,
+  ownOpen,
 }: {
   pro: boolean;
   onType: () => void;
   onPhoto: () => void;
   onLabel: () => void;
   onCreate: () => void;
+  /** Shows only her own foods and recipes, to log one straight away. */
+  onOwn: () => void;
+  ownOpen: boolean;
 }) {
   const chip =
     'pressable chrome type-meta inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-2 font-semibold text-text-1';
@@ -986,16 +1024,31 @@ function AiQuick({
           <span className="truncate">Label</span>
         </button>
       </div>
-      {/* Owner request (December 2026): making your own food sits at the top, not after the lists. */}
-      <button
-        type="button"
-        onClick={onCreate}
-        className="pressable chrome type-subhead mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-surface-2 px-4 font-semibold text-text-1"
-        data-create-own-food
-      >
-        <Plus className="size-4 shrink-0 text-lime" aria-hidden />
-        Create your own food or recipe
-      </button>
+      {/* Owner request (December 2026): your own foods at the top, made or logged in one tap. */}
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={onCreate}
+          className="pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full whitespace-nowrap max-[379px]:gap-1 max-[379px]:text-[15px] bg-surface-2 px-3 py-2 max-[379px]:px-2 text-center font-semibold text-text-1"
+          data-create-own-food
+        >
+          <Plus className="size-4 shrink-0 text-lime" aria-hidden />
+          Create your own
+        </button>
+        <button
+          type="button"
+          onClick={onOwn}
+          aria-pressed={ownOpen}
+          className={cn(
+            'pressable chrome type-subhead inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full whitespace-nowrap max-[379px]:gap-1 max-[379px]:text-[15px] px-3 py-2 max-[379px]:px-2 text-center font-semibold',
+            ownOpen ? 'bg-lime text-on-lime' : 'bg-surface-2 text-text-1',
+          )}
+          data-own-foods
+        >
+          <BookUser className={cn('size-4 shrink-0', ownOpen ? '' : 'text-lime')} aria-hidden />
+          Your own foods
+        </button>
+      </div>
     </section>
   );
 }

@@ -184,6 +184,14 @@
   /* Red text on --down-dim: the system red is 4.2:1 there, this lighter red is 5:1. */
   --down-text: #ff6961;
   --warning-dim: rgb(255 179 64 / 0.16);
+  /* How strong her symptoms are (women 1B): Mild warm amber, Strong rose. Chips she picks take
+     the level's colour; the solid button carries its own dark ink. */
+  --symptom-mild: #ffbe6b;
+  --symptom-mild-dim: rgb(255 190 107 / 0.16);
+  --on-symptom-mild: #2a1600;
+  --symptom-strong: #ff7d9b;
+  --symptom-strong-dim: rgb(255 125 155 / 0.17);
+  --on-symptom-strong: #2b0610;
 
   /* Type */
   /* UI v3 (G2): Apple devices get SF Pro (-apple-system), everything else keeps self-hosted

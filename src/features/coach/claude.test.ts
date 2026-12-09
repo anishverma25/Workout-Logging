@@ -85,6 +85,7 @@ describe('Claude provider', () => {
       label: 'claude-haiku-5-5',
       menu: 'claude-haiku-5-5',
       photo: 'claude-sonnet-5-5',
+      photo_lite: 'claude-haiku-5-5',
     });
   });
 
@@ -131,7 +132,7 @@ describe('Claude provider', () => {
     );
     expect(text).toBe('[{"name":"Cold coffee","grams":350}]');
     expect(sent(fetchFn).tools).toEqual([
-      { type: 'web_search_20250305', name: 'web_search', max_uses: 3 },
+      { type: 'web_search_20250305', name: 'web_search', max_uses: 1 },
     ]);
     expect(onSearch).toHaveBeenCalledWith(true);
   });
@@ -228,8 +229,14 @@ describe('Claude first, the others behind it', () => {
     const seen: GenerateOptions[] = [];
     await handleCoach(deps([provider('claude', 'Your 80 kg x 6 holds.', seen)]), chat);
     await handleFoodLog(deps([provider('claude', '[]', seen)]), { kind: 'food', text: 'dal' });
-    expect(seen.map((o) => o.purpose)).toEqual(['chat', 'food']);
-    expect(seen[1]!.search).toBe(true);
+    await handleFoodLog(deps([provider('claude', '[]', seen)]), {
+      kind: 'food',
+      text: '1 Amul protein lassi',
+    });
+    expect(seen.map((o) => o.purpose)).toEqual(['chat', 'food', 'food']);
+    // Home food never searches the web; a branded pack does (December 2026 limits).
+    expect(seen[1]!.search).toBe(false);
+    expect(seen[2]!.search).toBe(true);
   });
 
   it('gives Claude longer before asking the next one, others the usual wait', () => {

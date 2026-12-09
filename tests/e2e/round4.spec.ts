@@ -233,7 +233,7 @@ test('long food names are shown whole', async ({ page }) => {
   await page.goto('/food');
   await page.locator('[data-add-food]').click();
   const sheet = page.getByRole('dialog');
-  await sheet.getByRole('button', { name: 'Create your own food or recipe' }).click();
+  await sheet.getByRole('button', { name: 'Create your own', exact: true }).click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'From a label' }).click();
   await form.getByLabel('Name').fill(name);

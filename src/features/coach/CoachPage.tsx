@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import { warmAi } from '@/app/aiWarm';
 import { ask, CoachError, HISTORY_DAYS, useCoachStore } from '@/app/coach';
+import { AiUpgradeLink } from '../pro/AiLimitNote';
 import { useFeature } from '@/app/entitlement';
 import { PageHeader } from '@/app/layout/PageHeader';
 import { Card, ErrorState, IconButton, Skeleton } from '@/components/kit';
@@ -132,7 +133,11 @@ function Chat() {
   const input = useBriefInput();
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<{ question: string; message: string } | null>(null);
+  const [error, setError] = useState<{
+    question: string;
+    message: string;
+    upgrade?: boolean;
+  } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const messages = store.messages.filter((m) => !m.topic);
   // A new mix on every visit and after every answer, leaving out what was already asked.
@@ -174,6 +179,7 @@ function Chat() {
       setError({
         question: q,
         message: err instanceof CoachError ? err.message : 'Something went wrong. Try again.',
+        upgrade: err instanceof CoachError && err.upgrade,
       });
     } finally {
       setPending(null);
@@ -232,6 +238,7 @@ function Chat() {
                 message={error.message}
                 onRetry={() => void send(error.question)}
               />
+              {error.upgrade ? <AiUpgradeLink /> : null}
             </li>
           </>
         ) : null}

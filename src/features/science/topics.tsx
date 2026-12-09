@@ -25,6 +25,19 @@ import {
   SHRINK_K,
 } from '@/domain/brain/limits';
 import type { ReactNode } from 'react';
+import { EASIER_WEEK_DAYS, EASIER_WEEK_SHARE } from '@/domain/brain/limits';
+import { MAIN_LIFTS } from '@/domain/cycle/options';
+import {
+  APPETITE_CYCLES,
+  APPETITE_MIN_KCAL,
+  MAP_CYCLES,
+  PAST_CHOICE_USES,
+  STRENGTH_SESSIONS,
+  WEIGHT_CYCLES,
+  WEIGHT_MIN_GAP_KG,
+  WINDOW_AFTER,
+  WINDOW_BEFORE,
+} from '@/domain/cycle/profile';
 import { E1RM_MAX_REPS } from '@/domain/analytics/e1rm';
 import {
   BELOW_BEST_THRESHOLD,
@@ -796,6 +809,83 @@ export const SCIENCE: TopicGroup[] = [
         forYou:
           'Log your period start and end, and what you use. Train as you feel: a shorter or lighter session on a hard day is fine, and light movement can ease cramps for some people.',
         limits: `The window is from your own past cycles or your answer, never one exact date, and never for birth control. Spotting does not start a cycle; a start within ${SPOTTING_GAP_DAYS} days of the last asks first, and a period with no end logged is closed after ${GUESS_END_DAYS} days as a guess. The score is self-reported, for your doctor, not a diagnosis. Tracking is for 18 and over for now.`,
+      },
+      {
+        id: 'cycle-training',
+        title: 'Training on hard days',
+        evidence: 'cycleTraining',
+        shows:
+          'The check-in in the workout: how you feel today, and options matched to what you ticked. Your own pattern and the choices that worked for you.',
+        formulas: [
+          {
+            tex: String.raw`\text{easier week} = ${Math.round(EASIER_WEEK_SHARE * 100)}\% \text{ of your sets, one week}`,
+            spoken: `An easier week keeps about ${Math.round(EASIER_WEEK_SHARE * 100)} percent of your sets for one week`,
+            where: `Offered by the plan when you logged strong symptoms on ${EASIER_WEEK_DAYS} or more days of a week. Same weights; it goes back by itself.`,
+          },
+        ],
+        why: [
+          <>
+            Phase of the cycle has little or no effect on strength or muscle gain (an umbrella
+            review of five systematic reviews, Colenso-Semple and colleagues, 2023), so the app
+            never plans by a calendar phase. Symptoms are common in women who exercise (Bruinvels
+            and colleagues, 2021), so changes come only from what you tell the check-in.
+          </>,
+          <>
+            Exercise reduced period pain by about 25 mm on a 100 mm scale in a Cochrane review
+            (Armour and colleagues, 2019; 9 trials, 632 women in that comparison, low certainty), so
+            on a strong cramp day light movement is offered, not rest only.
+          </>,
+          <>
+            The options are our own comfort rules, not a treatment. Shorter drops the last set of
+            each exercise after your first {MAIN_LIFTS}; Lighter adds one rep in reserve; Gentler
+            swaps move lifts that load the lower back or press on the belly to supported versions.
+            Only sets you have not done change, and Undo puts them back.
+          </>,
+          <>
+            Your pattern shows after {MAP_CYCLES} cycles with how you feel logged, and your last
+            choice for a symptom comes first once you have used the sheet {PAST_CHOICE_USES} times.
+            Your strength on period days shows after {STRENGTH_SESSIONS} sessions on those days and{' '}
+            {STRENGTH_SESSIONS} on others, and only as a difference when it is bigger than your own
+            normal spread.
+          </>,
+        ],
+        forYou:
+          'Answer the check-in when you want to. Keep my plan is always there, and nothing changes unless you choose it.',
+        limits:
+          'Self-reported symptoms and our own thresholds. Heavy bleeding with dizziness or breathlessness stops every suggestion: it needs care that day.',
+      },
+      {
+        id: 'cycle-weight',
+        title: 'Your weight and appetite around your period',
+        evidence: 'cycleWeight',
+        shows:
+          'Your own weight change and appetite change before your period, from your logs, and how the plan stops them from cutting your calories.',
+        formulas: [
+          {
+            tex: String.raw`\text{gap}_d = \text{weigh-in}_d - \text{trend}_d`,
+            spoken: 'Each weigh-in near your period minus your trend from the weigh-ins around it',
+            where: `Days from ${WINDOW_BEFORE} before to ${WINDOW_AFTER} after each start. Your window is the run of days that read above your trend, once ${WEIGHT_CYCLES} cycles show it, in 3 of your last 4, by ${WEIGHT_MIN_GAP_KG} kg or more.`,
+          },
+        ],
+        why: [
+          <>
+            A meta-analysis (Tucker and colleagues, 2025; 15 datasets, 330 women) found intake about
+            168 kcal a day higher in the days before a period on average, with large differences
+            between studies. A small trial (Moore and colleagues, 2023) found no clear weight
+            difference on average. So the app never assumes an amount: it measures yours.
+          </>,
+          <>
+            Once your window is known, weigh-ins inside it are left out of the trend that feeds the
+            plan, the goal pace and your real maintenance, so water never reads as a gain. Your
+            chart still shows every weigh-in. Your appetite window shows after {APPETITE_CYCLES}{' '}
+            cycles with food logged, by {APPETITE_MIN_KCAL} kcal a day or more, and on those days
+            eating up to your usual extra is not counted as over your target.
+          </>,
+        ],
+        forYou:
+          'Keep weighing and logging as usual. Your weekly average is what moves your weight.',
+        limits:
+          'From your own logs only, with our own thresholds. It never tells you to eat less, and it is off while your periods have stopped.',
       },
       {
         id: 'body-weight',

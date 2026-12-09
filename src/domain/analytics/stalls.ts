@@ -220,6 +220,8 @@ export function detectStalls(
   const byLift = new Map<string, { exercise: Exercise; list: SessionOfLift[] }>();
   for (const session of sessions) {
     if (session.date > now) continue;
+    // An easier session on a hard day is like a lighter week: never evidence of a stall.
+    if (session.workout.easyDay) continue;
     for (const ex of session.exercises) {
       const exercise = ex.exercise;
       if (!exercise) continue;

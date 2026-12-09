@@ -1,0 +1,46 @@
+{
+ "indb-ASC101": [
+  "Dal paratha"
+ ],
+ "indb-ASC103": [
+  "pea paratha",
+  "matar parantha",
+  "Matar paratha"
+ ],
+ "indb-BFP042": [
+  "Bread poha"
+ ],
+ "smoked-pork": [
+  "Sa rep (smoked pork)",
+  "sa rep",
+  "smoked pork mizo"
+ ],
+ "usda-01123": [
+  "raw egg",
+  "raw anda",
+  "kaccha anda",
+  "uncooked whole egg",
+  "egg raw",
+  "whole egg raw",
+  "Raw whole egg"
+ ],
+ "usda-01124": [
+  "anda white",
+  "egg white raw",
+  "uncooked egg white",
+  "Raw egg white"
+ ],
+ "usda-01125": [
+  "anda yolk",
+  "egg yolk raw",
+  "uncooked egg yolk",
+  "Raw egg yolk"
+ ],
+ "usda-09190": [
+  "shahtoot",
+  "shatoot",
+  "mulberry",
+  "mulberries",
+  "Shahtoot / mulberry"
+ ]
+}

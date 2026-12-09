@@ -4,6 +4,7 @@ import { Camera, Image as ImageIcon, Plus } from 'lucide-react';
 import { useCoachStore } from '@/app/coach';
 import { useFeature } from '@/app/entitlement';
 import { askFoodMenu, FoodAiError } from '@/app/foodAi';
+import { AiUpgradeLink } from '../pro/AiLimitNote';
 import { BottomSheet, PrimaryButton, SecondaryButton } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
@@ -72,6 +73,7 @@ function Body({
   const gallery = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<'idle' | 'reading'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
   const [matches, setMatches] = useState<MenuMatch[] | null>(null);
 
   async function read(file: File | undefined) {
@@ -91,6 +93,7 @@ function Body({
           ? e.message
           : 'The menu could not be read. Try again, or search for the dish.',
       );
+      setUpgrade(e instanceof FoodAiError && e.upgrade);
     } finally {
       setState('idle');
     }
@@ -182,6 +185,7 @@ function Body({
           {error}
         </p>
       ) : null}
+      {error && upgrade ? <AiUpgradeLink /> : null}
       {matches ? (
         <ul className="divide-y-[0.5px] divide-divider" data-menu-results>
           {matches.map((m) => (

@@ -97,6 +97,11 @@ export interface Food {
   variant?: { group: string; groupName: string; dims: [string, string][] };
   /** The chain's document the numbers come from. */
   chainDoc?: string;
+  /**
+   * Left out of search (December 2026 food audit): a repeat of another food or a value that
+   * failed the checks. It still resolves by id, so past logs and usual meals keep working.
+   */
+  retired?: string;
   /** For Macrotrophy AI estimates: whether a label or menu was found, and where. */
   ai?: {
     basis: 'web' | 'estimate' | 'photo' | 'label' | 'yours';

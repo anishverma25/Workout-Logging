@@ -35,7 +35,8 @@ export function WhatsNew() {
     pathname.startsWith('/groups') ||
     pathname.startsWith('/whats-new') ||
     pathname.startsWith('/trial');
-  const shown = open && !busy && !brandNew && ready;
+  // Nothing in this release for this person (Macrotrophy for Women goes only to women).
+  const shown = open && !busy && !brandNew && ready && RELEASE_STEPS.length > 0;
   const close = () => {
     markReleaseSeen();
     setOpen(false);
@@ -173,9 +174,23 @@ export function ReleaseStepView({
     >
       <p className="type-subhead font-semibold text-lime">{s.kicker}</p>
       {page ? (
-        <h2 className="type-title-1 mt-1 text-text-1">{s.title}</h2>
+        <h2
+          className={cn(
+            'mt-1 text-text-1 [text-wrap:balance]',
+            s.hero
+              ? 'font-display text-[2rem] leading-[1.1] font-bold tracking-[-0.03em]'
+              : 'type-title-1',
+          )}
+        >
+          {s.title}
+        </h2>
       ) : full ? (
-        <h2 className="mt-2 font-display text-[2.25rem] leading-[1.05] font-bold tracking-[-0.035em] text-text-1 [text-wrap:balance]">
+        <h2
+          className={cn(
+            'mt-2 font-display leading-[1.05] font-bold tracking-[-0.035em] text-text-1 [text-wrap:balance]',
+            s.hero ? 'text-[2.75rem]' : 'text-[2.25rem]',
+          )}
+        >
           {s.title}
         </h2>
       ) : (

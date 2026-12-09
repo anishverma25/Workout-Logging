@@ -49,8 +49,37 @@ The person turns the coach on once per phone, after reading what is sent and tha
 use it to improve its products (free tier). Settings has a switch and a Clear button. The
 privacy policy has an "AI coach" section.
 
-There is no daily question limit for Pro members. Free limits: Gemini Flash-Lite about 500
-requests a day per Google project; Groq's free tier on GPT-OSS 120B about 1,000 a day.
+Each member has a daily allowance per kind (see "Limits by plan" below). The providers' own free
+limits: Gemini Flash-Lite about 500 requests a day per Google project; Groq's free tier on
+GPT-OSS 120B about 1,000 a day.
+
+## Limits by plan (December 2026, migration `20261210000048_ai_limits_by_plan.sql`)
+
+- The limits live in `app_settings.ai_limits`, one set for the trial and one for paid members,
+  and change with one SQL update (no deploy). Defaults:
+
+  | Kind                                           | Trial | Paid |
+  | ---------------------------------------------- | ----- | ---- |
+  | chat (questions and Explain)                   | 20    | 60   |
+  | food (typed meals, labels, menus)              | 8     | 25   |
+  | photo (plate photos)                           | 4     | 10   |
+  | search (typed products that need a web search) | 2     | 5    |
+  | snap (first photos read by Sonnet)             | 1     | 3    |
+
+- `ai_claim(user, kind, tier)` claims one use on the India day; the old two-argument call counts
+  as paid, so a coach function deployed before the migration still works. `snap` and `search`
+  sit inside `photo` and `food` and do not count toward `ai_daily_budget`.
+- `get_my_ai_limits()` gives the app the tier, the limits and today's use. Screens show what is
+  left (`AiLeftLine`, `src/app/aiLimits.ts`), and a trial member at a limit is told Pro gives
+  higher limits, with a link to the Pro page (`AiUpgradeLink`). The Pro page compares the two
+  (`AiLimitsCompare`).
+- Typed products that name a brand, a pack or a place (`needsSearch`) use web search only within
+  the `search` allowance; answers are cached for 30 days in `food_search_cache` (service role
+  only), keyed by the normalised words and the person's own numbers, so the same product asked
+  again costs nothing.
+- The first `snap` photos of the day go to Sonnet (`ANTHROPIC_PHOTO_LITE_MODEL` for the rest,
+  Haiku by default).
+- Deploy order: run the migration, deploy `coach`, then merge the app.
 
 ## Setting it up (once)
 

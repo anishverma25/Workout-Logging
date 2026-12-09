@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { useSharedFoods } from '@/app/sharedFoods';
-import { useFoodData, useHealthData, useTrainingData, type QueryState } from '@/data/hooks';
-import { latestContext, noCutReason } from '@/domain/cycle/context';
+import { useFoodData, useTrainingData, type QueryState } from '@/data/hooks';
+import { useCycleTrend } from '../cycle/useCycleTrend';
 import { customToFood, FOODS } from '@/data/library/foods';
 import { moreFoodsStore } from '@/data/library/moreFoods';
 import { bodySnapshot } from '@/domain/analytics/body';
@@ -39,26 +39,29 @@ export function useFoodContext(now: Date) {
 /** The same, for screens that already read the training data. */
 export function useFoodContextFrom(now: Date, training: QueryState<TrainingData>) {
   const food = useFoodData();
-  const health = useHealthData();
-  const noDeficit = !!noCutReason(latestContext(health.data?.contexts ?? [])?.data);
   const data = training.data;
   const profile = data?.profile ?? null;
 
   // Recomputed once a day, not every minute.
   const day = toDateKey(now);
+  // Pregnancy and the under-fueling stop hold the target at maintenance; her own pre-period
+  // weigh-ins are left out of the trend (plan 8.7, 8.9 and 9.3).
+  const trend = useCycleTrend(data?.bodyWeights, day);
+  const noDeficit = trend.noDeficit;
+  const trendWeights = trend.weights;
   const snapshot = useMemo(() => {
     if (!data) return null;
     const at = new Date(`${day}T12:00:00`);
     return bodySnapshot({
       profile,
       age: profile?.birthDate ? ageFromBirthDate(profile.birthDate, at) : null,
-      bodyWeights: data.bodyWeights,
+      bodyWeights: trendWeights,
       measurements: data.measurements,
       loggedDaysPerWeek: loggedDaysPerWeek(buildSessions(data), at),
       now: at,
       noDeficit,
     });
-  }, [data, profile, day, noDeficit]);
+  }, [data, profile, day, noDeficit, trendWeights]);
 
   const more = useSyncExternalStore(moreFoodsStore.subscribe, moreFoodsStore.get);
   const shared = useSharedFoods();

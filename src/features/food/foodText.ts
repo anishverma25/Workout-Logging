@@ -4,6 +4,19 @@ import type { DietType, UnitId } from '@/domain/nutrition/types';
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * Whether "2 rotis" already says which food it is (the piece's own word is in the food's name),
+ * so the plate need not repeat it. "1 leg piece" or "2 slices" does not, and gets the name.
+ */
+export function pieceNamesFood(food: Food, unit: UnitId): boolean {
+  if (unit !== 'piece' || !food.pieceName || food.pieceName[0] === 'serving') return false;
+  const name = food.name.toLowerCase();
+  return food.pieceName.some((w) => {
+    const last = w.toLowerCase().split(' ').pop() ?? '';
+    return last.length > 2 && name.includes(last);
+  });
+}
+
 export function unitName(food: Food, unit: UnitId) {
   if (unit === 'piece' && food.pieceName) return cap(food.pieceName[0]);
   if (unit === 'g') return 'Grams';

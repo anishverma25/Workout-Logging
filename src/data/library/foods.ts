@@ -135,7 +135,7 @@ const DISHES: DishDef[] = [
   {
     id: 'tawa-paratha',
     name: 'Plain paratha',
-    aliases: ['tawa paratha', 'lachha paratha', 'parantha'],
+    aliases: ['tawa paratha', 'parantha'],
     category: 'bread',
     meals: ['breakfast', 'lunch', 'dinner'],
     lines: [
@@ -1395,7 +1395,7 @@ const DISHES: DishDef[] = [
   {
     id: 'poha',
     name: 'Poha',
-    aliases: ['kanda poha', 'aval', 'avalakki', 'chivda'],
+    aliases: ['kanda poha', 'aval upma', 'avalakki oggarane'],
     category: 'breakfast',
     region: 'west',
     meals: ['breakfast', 'snacks'],
@@ -1799,7 +1799,7 @@ const DISHES: DishDef[] = [
   {
     id: 'sprouts-chaat',
     name: 'Sprouts chaat',
-    aliases: ['moong sprouts', 'sprouts salad', 'ankurit moong'],
+    aliases: ['sprouts salad', 'moong sprouts chaat', 'sprouts chaat'],
     category: 'snack',
     region: 'all',
     meals: ['breakfast', 'snacks'],
@@ -2196,7 +2196,7 @@ const DISHES: DishDef[] = [
   {
     id: 'vada-pav',
     name: 'Vada pav',
-    aliases: ['wada pav', 'batata vada'],
+    aliases: ['wada pav'],
     category: 'snack',
     region: 'west',
     meals: ['breakfast', 'snacks'],
@@ -2260,7 +2260,7 @@ const DISHES: DishDef[] = [
   {
     id: 'kachori',
     name: 'Khasta kachori',
-    aliases: ['kachori', 'dal kachori', 'pyaaz kachori'],
+    aliases: ['kachori', 'dal kachori'],
     category: 'snack',
     region: 'north',
     meals: ['breakfast', 'snacks'],
@@ -2298,7 +2298,7 @@ const DISHES: DishDef[] = [
   {
     id: 'misal-pav',
     name: 'Misal (without pav)',
-    aliases: ['misal', 'misal pav', 'usal'],
+    aliases: ['misal'],
     category: 'snack',
     region: 'west',
     meals: ['breakfast', 'snacks'],
@@ -2872,7 +2872,7 @@ const DISHES: DishDef[] = [
   {
     id: 'peanut-chikki',
     name: 'Peanut chikki',
-    aliases: ['chikki', 'gajak'],
+    aliases: ['chikki'],
     category: 'sweet',
     region: 'west',
     meals: ['snacks'],
@@ -2973,7 +2973,7 @@ const DISHES: DishDef[] = [
   {
     id: 'tres-leches',
     name: 'Tres leches cake',
-    aliases: ['tres leches', 'three milk cake', 'milk cake'],
+    aliases: ['tres leches', 'three milk cake'],
     category: 'sweet',
     region: 'all',
     meals: ['snacks'],
@@ -4022,7 +4022,7 @@ const DISHES: DishDef[] = [
   {
     id: 'dal-baati',
     name: 'Dal baati',
-    aliases: ['dal bati', 'dal baati churma', 'rajasthani dal baati'],
+    aliases: ['dal bati', 'rajasthani dal baati'],
     category: 'dal',
     region: 'west',
     meals: ['lunch', 'dinner'],
@@ -4722,7 +4722,7 @@ const DISHES: DishDef[] = [
   {
     id: 'rabri',
     name: 'Rabri',
-    aliases: ['rabdi', 'basundi', 'rabri dessert'],
+    aliases: ['rabdi', 'rabri dessert'],
     category: 'sweet',
     region: 'north',
     meals: ['snacks', 'dinner'],
@@ -4877,7 +4877,7 @@ const DISHES: DishDef[] = [
   {
     id: 'almond-milk',
     name: 'Almond milk (unsweetened)',
-    aliases: ['badam milk unsweetened', 'plant milk'],
+    aliases: ['plant milk', 'unsweetened almond milk'],
     category: 'drink',
     region: 'all',
     meals: ['breakfast', 'snacks'],
@@ -5284,7 +5284,7 @@ const BASICS: BasicDef[] = [
   {
     id: 'curd',
     name: 'Curd',
-    aliases: ['dahi', 'yogurt', 'yoghurt', 'thayir', 'mosaru'],
+    aliases: ['dahi', 'yogurt', 'yoghurt', 'thayir', 'mosaru', 'homemade curd', 'full fat curd'],
     category: 'dairy',
     region: 'all',
     meals: ALL_MEALS,

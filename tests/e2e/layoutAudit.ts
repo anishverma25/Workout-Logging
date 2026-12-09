@@ -98,11 +98,15 @@ const audit = ({ screenW, scopeSel }: { screenW: number; scopeSel: string }) => 
       // A choice card with a title line and a note line is two lines by design, not a pill.
       const blocks = [...el.children].filter((k) => getComputedStyle(k).display === 'block');
       if (blocks.length > 1) return;
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const tops = new Set(
-        [...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top / 4)),
-      );
+      // Only the label's text lines count: an icon beside it sits a pixel or two lower.
+      const tops = new Set<number>();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        if (!(t.textContent || '').trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        for (const r of range.getClientRects()) if (r.width > 1) tops.add(Math.round(r.top / 4));
+      }
       if (tops.size > 1) out.push('wrapped label: ' + (el.textContent || '').trim().slice(0, 30));
     });
   // Nothing may be cut by the edge of a sheet or card that clips (overflow hidden).

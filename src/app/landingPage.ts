@@ -260,7 +260,7 @@ export const MORE: MoreCard[] = [
       avail: 'Pro',
       h: 'Snap it. Log it.',
       p: 'Take a photo of your plate and Macrotrophy AI fills it in with foods from the library. Every item can be renamed, resized or removed before you log it.',
-      note: `AI estimates are labelled as estimates. Up to ${AI_PHOTOS_PER_DAY} photos a day.`,
+      note: `AI estimates are labelled as estimates. Up to ${AI_PHOTOS_PER_DAY} photos a day with Pro.`,
     },
   },
   {

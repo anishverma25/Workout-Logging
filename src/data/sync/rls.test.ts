@@ -681,15 +681,15 @@ describe('row level security', () => {
     );
   });
 
-  it('photo allowance: 15 a day per person, counted only by the server (0028, 0029)', async () => {
+  it('photo allowance: 10 a day for paid (0048, was 15), counted only by the server', async () => {
     const claim = (user: string) =>
       server.pg.transaction(async (tx) => {
         await tx.exec('set local role service_role');
         return tx.query<{ left: number }>(`select public.ai_claim($1, 'photo') as left`, [user]);
       });
     const first = await claim(userA);
-    expect(first.rows[0]!.left).toBe(14);
-    for (let i = 0; i < 14; i++) await claim(userA);
+    expect(first.rows[0]!.left).toBe(9);
+    for (let i = 0; i < 9; i++) await claim(userA);
     expect((await claim(userA)).rows[0]!.left).toBe(-1);
     // Giving one back after a failure lets one more through.
     await server.pg.transaction(async (tx) => {
@@ -698,7 +698,7 @@ describe('row level security', () => {
     });
     expect((await claim(userA)).rows[0]!.left).toBe(0);
     // Each person has their own allowance.
-    expect((await claim(userB)).rows[0]!.left).toBe(14);
+    expect((await claim(userB)).rows[0]!.left).toBe(9);
     // Nobody reads or changes the counts directly, and nobody in the app can claim.
     await expectError(
       server.asUser(userA, (tx) => tx.query('select * from public.ai_usage')),

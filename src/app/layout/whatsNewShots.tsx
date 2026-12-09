@@ -7,6 +7,10 @@ import cycle from '@/assets/release/cycle-health.jpg';
 import quickAdd from '@/assets/release/food-quick-add.jpg';
 import search from '@/assets/release/food-search-honey.jpg';
 import mention from '@/assets/release/community-mention.jpg';
+import womenCheckin from '@/assets/release/women-checkin.jpg';
+import womenOptions from '@/assets/release/women-options.jpg';
+import womenPattern from '@/assets/release/women-pattern.jpg';
+import womenSummary from '@/assets/release/women-summary.jpg';
 
 /**
  * Real screens of the release (Community launch, November 2026), taken from the app with sample
@@ -75,5 +79,31 @@ export const MentionShot = () => (
     src={mention}
     alt="Typing @priya in a reply lists @priya.lifts and @priyanka.trains"
     height={17}
+  />
+);
+
+// December 2026: Macrotrophy for Women (pass 1B). Real screens from a sample account.
+export const WomenCheckInShot = () => (
+  <Shot
+    src={womenCheckin}
+    alt="The workout check-in: Strong picked, with cramps and back pain ticked in rose"
+  />
+);
+export const WomenOptionsShot = () => (
+  <Shot
+    src={womenOptions}
+    alt="Options for the day: Gentler swaps and Shorter, with Keep my plan always there"
+  />
+);
+export const WomenPatternShot = () => (
+  <Shot
+    src={womenPattern}
+    alt="Your pattern: cramps usually on day 1, 2 and 3, and about 1 kg above trend in the 4 days before"
+  />
+);
+export const WomenSummaryShot = () => (
+  <Shot
+    src={womenSummary}
+    alt="Summary for your doctor: cycle lengths, bleeding chart scores and symptom days"
   />
 );

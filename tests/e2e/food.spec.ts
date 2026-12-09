@@ -72,7 +72,7 @@ test('a family recipe is made once and each person logs a share', async ({ page 
   await page.locator('[data-add-food]').click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Create your own food or recipe' })
+    .getByRole('button', { name: 'Create your own', exact: true })
     .click();
   const form = page.getByRole('dialog', { name: 'Add your own' });
   await form.getByRole('radio', { name: 'Family recipe' }).click();
@@ -130,6 +130,40 @@ test('a family recipe is made once and each person logs a share', async ({ page 
   await expect(page.getByRole('dialog').locator('[data-plate]')).toContainText('1 share');
   await page.getByRole('dialog').locator('[data-log-plate]').click();
   await expect(page.locator('[data-food-page]')).toContainText('Mum rajma');
+
+  // Owner, 9 Dec: Your own foods in Add food logs her own foods straight away.
+  await page.locator('[data-add-food]').click();
+  const add = page.getByRole('dialog');
+  await add.locator('[data-own-foods]').click();
+  const own = add.locator('[data-food-list="own-foods"]');
+  await expect(own).toContainText('Mum rajma');
+  await expect(add.locator('[data-food-list="starter-foods"]')).toHaveCount(0);
+  if (process.env.SHOTS_DIR)
+    await page.screenshot({ path: `${process.env.SHOTS_DIR}/addfood-own.png` });
+  await add.locator('[data-own-foods]').click();
+  await expect(own).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // Owner, 9 Dec: the recipe builder has Your foods and Edit a recipe at the top.
+  await page.goto('/food/recipe/new');
+  if (process.env.SHOTS_DIR) {
+    await expect(page.locator('[data-recipe-your-foods]')).toBeVisible();
+    await page.screenshot({ path: `${process.env.SHOTS_DIR}/recipe-top.png` });
+  }
+  await page.locator('[data-recipe-your-foods]').click();
+  const yours = page.getByRole('dialog', { name: 'Your foods' });
+  await expect(yours.locator('[data-own-food]')).toContainText(['Mum rajma']);
+  if (process.env.SHOTS_DIR)
+    await page.screenshot({ path: `${process.env.SHOTS_DIR}/recipe-your-foods.png` });
+  await page.keyboard.press('Escape');
+  await page.locator('[data-recipe-edit-existing]').click();
+  const pick = page.getByRole('dialog', { name: 'Edit a recipe' });
+  await pick.locator('[data-own-food]').filter({ hasText: 'Mum rajma' }).click();
+  await expect(page).toHaveURL(/\/food\/recipe\/[0-9a-f-]{36}$/);
+  await expect(
+    page.locator('[data-recipe-name] input, input[data-recipe-name]').first(),
+  ).toHaveValue('Mum rajma');
+  await expect(page.locator('[data-recipe-line]')).toHaveCount(3);
 });
 
 test('free accounts see what Pro adds to food', async ({ page }) => {
@@ -216,7 +250,8 @@ test('Pro snaps a plate: foods from the photo, library values where known, then 
   await expect(result).toContainText('Mango pickle');
   await expect(result).toContainText('From the photo');
   await expect(result.locator('[data-confidence="low"]')).toContainText('Not sure about this one');
-  await expect(sheet.locator('[data-photos-left]')).toContainText('14 photos left today');
+  // A new account is in its trial: 4 plate photos a day (migration 0048), one used.
+  await expect(sheet.locator('[data-photos-left]')).toContainText('3 photos left today');
   await sheet.getByRole('button', { name: 'Put on my plate' }).click();
   await expect(sheet.locator('[data-plate]')).toContainText('2 rotis');
   await sheet.locator('[data-log-plate]').click();

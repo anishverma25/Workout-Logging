@@ -9,6 +9,7 @@ import {
   SegmentedControl,
   TextField,
 } from '@/components/kit';
+import { AiUpgradeLink } from '../pro/AiLimitNote';
 import { askFoodLabel, editedPortion, FoodAiError, type LabelReading } from '@/app/foodAi';
 import type { FoodPortion } from '@/data/repositories/food';
 import {
@@ -63,7 +64,8 @@ export function LabelLog({
 
 type Source = 'label' | 'barcode';
 
-type StartState = { kind: 'idle' } | { kind: 'reading' } | { kind: 'error'; message: string };
+type StartState =
+  { kind: 'idle' } | { kind: 'reading' } | { kind: 'error'; message: string; upgrade?: boolean };
 
 function Start({
   pro,
@@ -92,6 +94,7 @@ function Start({
           e instanceof FoodAiError
             ? e.message
             : 'The label could not be read. Try again, or type the numbers.',
+        upgrade: e instanceof FoodAiError && e.upgrade,
       });
     }
   }
@@ -182,6 +185,7 @@ function Start({
           <span data-label-error>{state.message}</span>
         </InlineNotice>
       ) : null}
+      {state.kind === 'error' && state.upgrade ? <AiUpgradeLink /> : null}
     </div>
   );
 }

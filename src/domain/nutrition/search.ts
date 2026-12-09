@@ -306,7 +306,7 @@ export function searchFoods(
   const pool = (words.length ? candidates(foods, words) : null) ?? foods;
   const rank = (list: Food[], fuzzy: boolean) =>
     list
-      .filter((f) => fitsDiet(f, diet))
+      .filter((f) => !f.retired && fitsDiet(f, diet))
       .map((food) => {
         const score = foodScore(food, query, fuzzy);
         // A recent or usual food moves up by at most 2, less than an exact name adds (7+).
@@ -331,7 +331,7 @@ export function searchFoods(
     const byId = new Map(foods.map((f) => [f.id, f]));
     const pinned = [...picks.keys()]
       .map((id) => byId.get(id))
-      .filter((f): f is Food => !!f && fitsDiet(f, diet))
+      .filter((f): f is Food => !!f && !f.retired && fitsDiet(f, diet))
       .map((food) => ({ food, score: Infinity }));
     const pinnedIds = new Set(pinned.map((p) => p.food.id));
     matches = [...pinned, ...matches.filter((m) => !pinnedIds.has(m.food.id))];

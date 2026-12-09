@@ -1288,7 +1288,6 @@ fish.add('Fish roll', 'a', 'maida 100, fish 150, potato 60, oil 30', 'm45', {
 fish.add('Fish kebab', 'a', 'fish 400, besan 20, curd 40, oil 15', 360, {
   p: PCS(8, 'kebab', 'kebabs'),
   m: 'sd',
-  a: 'fish tikka; machli tikka',
 });
 fish.add('Fish salad', 'a', 'fish 120, lettuce 60, cucumber 50, tomato 40, olive-oil 8', 260, {
   s: 1,

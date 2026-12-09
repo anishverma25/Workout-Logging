@@ -41,4 +41,14 @@ describe('colour tokens', () => {
   it('white text on the delete red reaches 4.5:1', () => {
     expect(contrast([255, 255, 255], token('danger-fill').rgb)).toBeGreaterThanOrEqual(4.5);
   });
+  it.each(['mild', 'strong'])('symptom %s reads at 4.5:1 as text and as a filled button', (l) => {
+    for (const bg of ['surface', 'surface-2']) {
+      const base = token(bg).rgb;
+      const chip = over(token(`symptom-${l}-dim`), base);
+      expect(contrast(token(`symptom-${l}`).rgb, chip)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(
+      contrast(token(`on-symptom-${l}`).rgb, token(`symptom-${l}`).rgb),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
 });

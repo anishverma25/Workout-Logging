@@ -145,7 +145,13 @@ describe('branded foods: search', () => {
   });
 
   it('a typo never brings back foods outside the diet', () => {
-    expect(searchFoods(all, 'chicken', 'veg')).toHaveLength(0);
+    // Only a vegetarian spice paste made for cooking chicken (December 2026 additions).
+    expect(
+      searchFoods(all, 'chicken', 'veg').every(
+        (f) => f.diet === 'veg' && /cooking paste/i.test(f.name),
+      ),
+    ).toBe(true);
+    expect(searchFoods(all, 'chiken', 'veg').every((f) => f.diet === 'veg')).toBe(true);
   });
 
   it('stays fast with a library of a hundred thousand foods', () => {

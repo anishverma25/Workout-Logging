@@ -63,11 +63,13 @@ export function planLines(brain: Brain, exerciseName: (id: string) => string): s
         ? 'They applied it.'
         : 'They kept their plan.'
       : 'Not answered yet.';
-    if (decision.changes.length) {
+    // Changes and holds from her cycle or health settings stay on the phone (plan section 12).
+    const changes = decision.changes.filter((c) => c.cause !== 'health');
+    if (changes.length) {
       lines.push(`- Changes proposed for the week of ${decision.weekStart} (${answered}):`);
-      for (const c of decision.changes) lines.push(`  - ${c.title.en}: ${c.reason.en}`);
+      for (const c of changes) lines.push(`  - ${c.title.en}: ${c.reason.en}`);
     } else lines.push(`- No changes proposed for the week of ${decision.weekStart}.`);
-    for (const h of decision.holds) lines.push(`  - ${h.reason.en}`);
+    for (const h of decision.holds) if (!h.health) lines.push(`  - ${h.reason.en}`);
     for (const w of decision.warnings) lines.push(`  - Warning shown to them: ${w.text.en}`);
   }
   return lines;

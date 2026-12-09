@@ -49,7 +49,7 @@ test('sheets keep their size when the browser toolbars shorten the viewport', as
   await setShortfall(page, 114);
 
   // A short sheet shows all of its content, not a sliver.
-  await sheet.getByRole('button', { name: /Create your own food or recipe/ }).click();
+  await sheet.getByRole('button', { name: 'Create your own', exact: true }).click();
   const own = page.getByRole('dialog');
   await expect(own.getByRole('radio', { name: 'Family recipe' })).toBeVisible();
   const body = own.locator('div.overflow-y-auto').first();
