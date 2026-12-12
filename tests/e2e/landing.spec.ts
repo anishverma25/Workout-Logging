@@ -59,8 +59,10 @@ test('a first visit opens the public home page, which leads to an account', asyn
 
   await page.goto('/');
   await page.locator('#landing .hero-cta').click();
-  await expect(page).toHaveURL(/\/sign-up$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
+  // Get started opens the onboarding's Welcome (December 2026): I'm new, or Sign in.
+  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.locator('[data-ob-new]')).toBeVisible();
+  await expect(page.locator('[data-ob-signin]')).toBeVisible();
 
   await page.goto('/');
   // Phones keep Sign in in the menu; wider screens show it in the bar.

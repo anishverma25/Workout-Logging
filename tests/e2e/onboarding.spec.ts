@@ -51,6 +51,12 @@ test('the tour comes first, then an account, then setup builds a personalised pl
   await expect(page.locator('[data-tour-reviews] [data-creator]')).toContainText('@');
   for (let i = 0; i < 2; i++) await next();
   await page.getByRole('button', { name: 'Create my account' }).click();
+  // Creating an account from the tour opens the onboarding's Welcome (December 2026); its own
+  // journey is in onboarding-v3.spec.ts. Setup, still used by sign-up links that name where to
+  // go next, is checked from here.
+  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.locator('[data-ob-new]')).toBeVisible();
+  await page.goto('/sign-up?next=/');
 
   // The account.
   await expect(page).toHaveURL(/\/sign-up/);

@@ -6,6 +6,7 @@ const PAGES = [
   { path: '/privacy', title: 'Privacy policy' },
   { path: '/refunds', title: 'Cancellation and refund policy' },
   { path: '/contact', title: 'Contact us' },
+  { path: '/delete-account', title: 'Delete your account' },
 ];
 
 for (const { path, title } of PAGES) {
@@ -15,7 +16,7 @@ for (const { path, title } of PAGES) {
     await expect(page.getByText(/Last updated/)).toBeVisible();
     // The other legal pages are one tap away.
     const legal = page.getByRole('navigation', { name: 'Legal' });
-    await expect(legal.getByRole('link')).toHaveCount(4);
+    await expect(legal.getByRole('link')).toHaveCount(5);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );

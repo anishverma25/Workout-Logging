@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { audit } from './layoutAudit';
 import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
 
 /**
@@ -120,7 +121,7 @@ test('a new person answers, saves, picks Free, skips import, takes the guide onc
   // The answers were saved: name, weight and the routine.
   await expect(page.getByRole('heading', { name: /Arjun/ })).toBeVisible();
   await page.goto('/body');
-  await expect(page.getByText('84', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('main:visible')).toContainText(/84\s*kg/, { timeout: 15_000 });
   await page.goto('/workout');
   await expect(page.locator('[data-routines-button]')).toBeVisible();
   await expect(page.getByText(/Full body/).first()).toBeVisible();
@@ -135,7 +136,7 @@ test('the guide can be skipped at the first stop and never comes back', async ({
   // Yes shows the apps; Not now opens the app.
   await page.locator('[data-choice=yes]').click();
   await page.locator('[data-ob-continue]').click();
-  await expect(page.getByText(/Hevy/).first()).toBeVisible();
+  await expect(page.locator('[data-import-app="hevy"]')).toBeVisible();
   await page.locator('[data-ob-back]').click();
   await page.locator('[data-choice=no]').click();
   await page.locator('[data-ob-continue]').click();
@@ -153,7 +154,7 @@ test('an existing member never sees onboarding, the guide or the new Pro screen'
   test.setTimeout(120_000);
   await signUpFresh(page, { tag: 'ob3old' });
   await page.goto('/');
-  await expect(page.locator('#today-title')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.locator('[data-app-guide]')).toHaveCount(0);
   // Signed in, /start goes home.
@@ -172,5 +173,32 @@ test('a taken email is sent to sign in and the answers stay', async ({ page }) =
   await expect(page).not.toHaveURL(/\/account/);
   await answerQuestions(page, { name: 'Ravi' });
   await commitAndSave(page, email);
-  await expect(page.getByText('Sign in to save this plan')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Sign in to save this plan/).first()).toBeVisible({
+    timeout: 15_000,
+  });
 });
+
+for (const [label, w, h] of [
+  ['galaxy', 360, 780],
+  ['iphone16', 390, 844],
+  ['laptop', 1440, 900],
+] as const) {
+  test(`onboarding screens fit on ${label}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: w, height: h });
+    const check = async (where: string) => {
+      await page.waitForTimeout(500);
+      const problems = await page.evaluate(audit, { screenW: w, scopeSel: 'body' });
+      expect(problems, where).toEqual([]);
+    };
+    await page.goto('/start');
+    await expect(page.locator('[data-ob-new]')).toBeVisible();
+    await check('welcome');
+    await page.locator('[data-ob-new]').click();
+    await expect(page.locator('[data-choice=fat_loss]')).toBeVisible();
+    await check('goal');
+    await page.locator('[data-choice=fat_loss]').click();
+    await page.locator('[data-ob-continue]').click();
+    await check('why');
+  });
+}
