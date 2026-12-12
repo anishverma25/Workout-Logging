@@ -590,37 +590,45 @@ with (security_invoker = true) as
   order by m.created_at;
 revoke all on public.community_owner_pending_photos from public, anon, authenticated, service_role;
 
--- What the moderation email lists: open reports and photos waiting, not yet emailed. Called by
--- the `moderation` Edge Function with the service role; marks what it returns as emailed.
-create or replace function public.moderation_take_unnotified()
+-- What the moderation email lists: open reports and photos waiting, not yet emailed. Read by
+-- the `moderation` Edge Function with the service role, which marks them emailed only after the
+-- email was sent (moderation_mark_notified), so a failed email is tried again next time.
+create or replace function public.moderation_unnotified()
 returns jsonb
-language plpgsql
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'reports', coalesce((
+      select jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.target_kind, 'reason', x.reason,
+        'priority', x.priority, 'at', x.created_at) order by x.id)
+      from (select * from public.forum_reports r
+             where r.status = 'open' and r.notified_at is null order by r.id limit 50) x
+    ), '[]'::jsonb),
+    'photos', coalesce((
+      select jsonb_agg(jsonb_build_object('id', m.id, 'post', m.post_id, 'at', m.created_at)
+        order by m.created_at)
+      from (select * from public.forum_media f
+             where f.status = 'held' and f.held_new and f.notified_at is null
+             order by f.created_at limit 50) m
+    ), '[]'::jsonb));
+$$;
+revoke all on function public.moderation_unnotified() from public, anon, authenticated;
+grant execute on function public.moderation_unnotified() to service_role;
+
+create or replace function public.moderation_mark_notified(p_reports bigint[], p_photos uuid[])
+returns void
+language sql
 volatile
 security definer
 set search_path = ''
 as $$
-declare
-  reports jsonb;
-  photos jsonb;
-begin
-  with r as (
-    update public.forum_reports x set notified_at = now()
-     where x.status = 'open' and x.notified_at is null
-     returning x.id, x.target_kind, x.reason, x.priority, x.created_at
-  )
-  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'kind', r.target_kind,
-    'reason', r.reason, 'priority', r.priority, 'at', r.created_at) order by r.id), '[]'::jsonb)
-    into reports from r;
-  with m as (
-    update public.forum_media x set notified_at = now()
-     where x.status = 'held' and x.held_new and x.notified_at is null
-     returning x.id, x.post_id, x.created_at
-  )
-  select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'post', m.post_id, 'at', m.created_at)
-    order by m.created_at), '[]'::jsonb)
-    into photos from m;
-  return jsonb_build_object('reports', reports, 'photos', photos);
-end;
+  update public.forum_reports set notified_at = now()
+   where id = any(coalesce(p_reports, '{}')) and notified_at is null;
+  update public.forum_media set notified_at = now()
+   where id = any(coalesce(p_photos, '{}')) and notified_at is null;
 $$;
-revoke all on function public.moderation_take_unnotified() from public, anon, authenticated;
-grant execute on function public.moderation_take_unnotified() to service_role;
+revoke all on function public.moderation_mark_notified(bigint[], uuid[]) from public, anon, authenticated;
+grant execute on function public.moderation_mark_notified(bigint[], uuid[]) to service_role;

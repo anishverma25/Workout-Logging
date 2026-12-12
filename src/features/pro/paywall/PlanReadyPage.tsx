@@ -67,8 +67,8 @@ export function PlanReadyPage() {
           Your personal plan is ready
         </h1>
         <InlineNotice icon={<ShieldCheck />} className="mt-6">
-          Plans could not be loaded. You still have your 14 free days of Pro. You can choose a
-          plan later from More.
+          Plans could not be loaded. You still have your 14 free days of Pro. You can choose a plan
+          later from More.
         </InlineNotice>
       </Shell>
     );
@@ -90,8 +90,22 @@ function Paywall({
   const e = useEntitlement();
   const flags = useAppFlags();
   const checkout = useCheckout({ plans, entitlement: e, initialPlan: flags.paywall_default_plan });
-  const { mode, pick, choice, setChoice, shown, plan, open, coupon, setCoupon, busy, error, failed, pending, waitedOut } =
-    checkout;
+  const {
+    mode,
+    pick,
+    choice,
+    setChoice,
+    shown,
+    plan,
+    open,
+    coupon,
+    setCoupon,
+    busy,
+    error,
+    failed,
+    pending,
+    waitedOut,
+  } = checkout;
   const step = (name: string) => session && recordStep(session, name, variant);
   const periods = mode === 'once' ? PERIOD_ONCE : PERIOD;
   const amount = coupon ? Math.round(checkout.first) : plan.priceInr;
@@ -141,10 +155,15 @@ function Paywall({
       {variant === 'b' ? <FounderNote /> : null}
 
       <section aria-labelledby="price-title" className="mt-10" data-price-cards>
-        <h2 id="price-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.016em] text-text-1">
+        <h2
+          id="price-title"
+          className="text-[1.375rem] leading-7 font-bold tracking-[-0.016em] text-text-1"
+        >
           Keep Pro, if you love it
         </h2>
-        <p className="mt-1.5 text-[0.9375rem] text-text-2">Enjoy your free days first. Subscribe whenever you’re ready.</p>
+        <p className="mt-1.5 text-[0.9375rem] text-text-2">
+          Enjoy your free days first. Subscribe whenever you’re ready.
+        </p>
         <div className="mt-5">
           <ModeSwitch
             value={mode}
@@ -209,8 +228,14 @@ function Shell({ children, footer }: { children: ReactNode; footer: ReactNode })
         {children}
       </main>
       <div className="sticky bottom-0 z-10 bg-bg pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-bg to-transparent" aria-hidden />
-        <div className="mx-auto flex w-full max-w-[34rem] flex-col gap-1.5 px-[max(1.25rem,env(safe-area-inset-left))] pt-3 min-[375px]:px-6" data-paywall-actions>
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-bg to-transparent"
+          aria-hidden
+        />
+        <div
+          className="mx-auto flex w-full max-w-[34rem] flex-col gap-1.5 px-[max(1.25rem,env(safe-area-inset-left))] pt-3 min-[375px]:px-6"
+          data-paywall-actions
+        >
           {footer}
         </div>
       </div>
@@ -243,11 +268,22 @@ function PlanSummary() {
       >
         Your personal plan is ready
       </h1>
-      <dl className="mt-5 divide-y divide-divider rounded-[0.875rem] bg-surface px-4" data-ready-summary>
-        {profile ? <Row label="Goal" value={GOAL_WORDS[profile.goal][0]!.toUpperCase() + GOAL_WORDS[profile.goal].slice(1)} /> : null}
+      <dl
+        className="mt-5 divide-y divide-divider rounded-[0.875rem] bg-surface px-4"
+        data-ready-summary
+      >
+        {profile ? (
+          <Row
+            label="Goal"
+            value={GOAL_WORDS[profile.goal][0]!.toUpperCase() + GOAL_WORDS[profile.goal].slice(1)}
+          />
+        ) : null}
         {macros ? <Row label="Each day" value={macros.join(' · ')} /> : null}
         {routine ? (
-          <Row label="Routine" value={`${routine.name}${profile?.trainingDays ? ` · ${profile.trainingDays} days a week` : ''}`} />
+          <Row
+            label="Routine"
+            value={`${routine.name}${profile?.trainingDays ? ` · ${profile.trainingDays} days a week` : ''}`}
+          />
         ) : null}
       </dl>
       <p className="type-meta mt-3 text-text-2">
@@ -284,19 +320,27 @@ function Timeline() {
   ];
   return (
     <section aria-labelledby="trial-title" className="mt-10" data-trial-timeline>
-      <h2 id="trial-title" className="font-display text-[1.75rem] leading-8 font-bold tracking-[-0.02em] text-lime">
+      <h2
+        id="trial-title"
+        className="font-display text-[1.75rem] leading-8 font-bold tracking-[-0.02em] text-lime"
+      >
         {TRIAL_DAYS} days of Pro. <span className="text-text-1">On us.</span>
       </h2>
       <ol className="mt-5 flex flex-col">
         {steps.map((s, i) => (
           <li key={s.when} className="relative flex gap-4 pb-5 last:pb-0">
             {i < steps.length - 1 ? (
-              <span className="absolute top-6 bottom-0 left-[0.6875rem] w-px bg-divider" aria-hidden />
+              <span
+                className="absolute top-6 bottom-0 left-[0.6875rem] w-px bg-divider"
+                aria-hidden
+              />
             ) : null}
             <span
               className={cn(
                 'relative z-[1] mt-0.5 flex size-[1.375rem] shrink-0 items-center justify-center rounded-full',
-                i === 0 ? 'bg-lime text-on-lime' : 'bg-surface ring-[1.5px] ring-text-3/60 ring-inset',
+                i === 0
+                  ? 'bg-lime text-on-lime'
+                  : 'bg-surface ring-[1.5px] ring-text-3/60 ring-inset',
               )}
               aria-hidden
             >
@@ -310,14 +354,16 @@ function Timeline() {
         ))}
       </ol>
       <ul className="mt-6 flex flex-col gap-2.5">
-        {['No payment details required', 'No automatic charges', 'Keep using Macrotrophy for free after your trial'].map(
-          (line) => (
-            <li key={line} className="flex items-center gap-2.5 text-[0.9375rem] text-text-1">
-              <Check className="size-4 shrink-0 text-lime" strokeWidth={3} aria-hidden />
-              {line}
-            </li>
-          ),
-        )}
+        {[
+          'No payment details required',
+          'No automatic charges',
+          'Keep using Macrotrophy for free after your trial',
+        ].map((line) => (
+          <li key={line} className="flex items-center gap-2.5 text-[0.9375rem] text-text-1">
+            <Check className="size-4 shrink-0 text-lime" strokeWidth={3} aria-hidden />
+            {line}
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -377,9 +423,9 @@ function FounderNote() {
       </h2>
       <p className="mt-2 text-[0.9375rem] leading-[1.5rem] text-text-2">
         We’re building Macrotrophy to make intelligent fitness accessible to everyone in India.
-        Running our AI, keeping our Indian food database accurate and improving your training
-        every week costs money. Pro pays for that, and keeps the essential tools free for everyone.
-        Thank you for supporting what we’re building.
+        Running our AI, keeping our Indian food database accurate and improving your training every
+        week costs money. Pro pays for that, and keeps the essential tools free for everyone. Thank
+        you for supporting what we’re building.
       </p>
       <p className="mt-3 text-[0.9375rem] font-medium text-text-1">Anish, founder of Macrotrophy</p>
     </section>
@@ -392,7 +438,11 @@ function ModeSwitch({ value, onChange }: { value: PayMode; onChange: (m: PayMode
     { id: 'once', title: 'Pay once', note: 'No automatic renewal' },
   ];
   return (
-    <div role="radiogroup" aria-label="How to pay" className="grid grid-cols-2 gap-1 rounded-[0.75rem] bg-surface p-1">
+    <div
+      role="radiogroup"
+      aria-label="How to pay"
+      className="grid grid-cols-2 gap-1 rounded-[0.75rem] bg-surface p-1"
+    >
       {options.map((o) => {
         const on = o.id === value;
         return (
@@ -471,16 +521,21 @@ function PriceCards({
                     Best value
                   </span>
                 ) : null}
-                {saving ? <span className="text-xs font-medium text-lime">Save {saving}%</span> : null}
+                {saving ? (
+                  <span className="text-xs font-medium text-lime">Save {saving}%</span>
+                ) : null}
               </span>
               {month ? (
                 <span className="type-meta mt-0.5 block text-text-2">
-                  {formatRupees(month)} a month, billed {p.id === 'yearly' ? 'yearly' : 'every 3 months'}
+                  {formatRupees(month)} a month, billed{' '}
+                  {p.id === 'yearly' ? 'yearly' : 'every 3 months'}
                 </span>
               ) : null}
             </span>
             <span className="shrink-0 text-right">
-              <span className="block text-xl font-bold text-text-1 tabular">{formatRupees(p.priceInr)}</span>
+              <span className="block text-xl font-bold text-text-1 tabular">
+                {formatRupees(p.priceInr)}
+              </span>
               <span className="type-meta block text-text-2">{periods[p.id]}</span>
             </span>
           </button>
@@ -541,22 +596,36 @@ function Compare({ onOpen }: { onOpen: () => void }) {
         className="pressable flex min-h-12 w-full items-center justify-between text-left text-[1.0625rem] font-semibold text-text-1"
       >
         Free vs Pro
-        <ChevronDown className={cn('size-5 text-text-2 transition-transform duration-200', open && 'rotate-180')} aria-hidden />
+        <ChevronDown
+          className={cn(
+            'size-5 text-text-2 transition-transform duration-200',
+            open && 'rotate-180',
+          )}
+          aria-hidden
+        />
       </button>
       {open ? (
         <table className="mt-2 w-full border-collapse">
           <caption className="sr-only">What the free plan and Pro include</caption>
           <thead>
             <tr className="text-xs text-text-2">
-              <th scope="col" className="py-2 text-left font-medium">Feature</th>
-              <th scope="col" className="w-16 py-2 text-center font-medium">Free</th>
-              <th scope="col" className="w-16 py-2 text-center font-medium text-lime">Pro</th>
+              <th scope="col" className="py-2 text-left font-medium">
+                Feature
+              </th>
+              <th scope="col" className="w-16 py-2 text-center font-medium">
+                Free
+              </th>
+              <th scope="col" className="w-16 py-2 text-center font-medium text-lime">
+                Pro
+              </th>
             </tr>
           </thead>
           <tbody>
             {SHORT_COMPARE.map((row) => (
               <tr key={row.label} className="border-t border-divider">
-                <th scope="row" className="py-3 pr-2 text-left text-sm font-normal text-text-1">{row.label}</th>
+                <th scope="row" className="py-3 pr-2 text-left text-sm font-normal text-text-1">
+                  {row.label}
+                </th>
                 <td className="text-center">
                   {typeof row.free === 'string' ? (
                     <span className="text-xs text-text-2">{row.free}</span>

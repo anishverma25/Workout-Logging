@@ -12,10 +12,13 @@ const as = <T>(userId: string, sql: string, params: unknown[] = []) =>
 const anonEvent = (session: string, step: string, variant = 'b') =>
   server
     .asAnon((tx) =>
-      tx.query<{ r: boolean }>(
-        'select public.record_onboarding_event($1, $2, $3, $4, $5) as r',
-        [session, step, variant, 'web', 'ui-27'],
-      ),
+      tx.query<{ r: boolean }>('select public.record_onboarding_event($1, $2, $3, $4, $5) as r', [
+        session,
+        step,
+        variant,
+        'web',
+        'ui-27',
+      ]),
     )
     .then((res) => res.rows[0]!.r);
 
@@ -132,9 +135,10 @@ describe('onboarding steps', () => {
     const id = await user('ob-delete@example.com');
     await as(id, 'public.link_onboarding_session($1)', [s]);
     await as(id, 'public.delete_my_account()');
-    const left = await server.pg.query('select 1 from public.onboarding_events where session_id = $1', [
-      s,
-    ]);
+    const left = await server.pg.query(
+      'select 1 from public.onboarding_events where session_id = $1',
+      [s],
+    );
     expect(left.rows).toHaveLength(0);
   });
 
@@ -244,13 +248,16 @@ describe('Community moderation for store review', () => {
     const pending = await server.pg.query('select * from public.community_owner_pending_photos');
     expect(pending.rows.length).toBe(1);
     // Approved by the owner, it shows to everyone.
-    const id = (await server.pg.query<{ id: string }>(
-      'select id from public.forum_media where post_id = $1',
-      [postId],
-    )).rows[0]!.id;
-    await server.pg.query(`select public.community_owner_restore_content('media', $1, 'approved')`, [
-      id,
-    ]);
+    const id = (
+      await server.pg.query<{ id: string }>(
+        'select id from public.forum_media where post_id = $1',
+        [postId],
+      )
+    ).rows[0]!.id;
+    await server.pg.query(
+      `select public.community_owner_restore_content('media', $1, 'approved')`,
+      [id],
+    );
     const after = await server.pg.query<{ status: string }>(
       'select status from public.forum_media where id = $1',
       [id],
@@ -282,19 +289,37 @@ describe('Community moderation for store review', () => {
       `update public.forum_posts set created_at = created_at - interval '5 minutes'`,
     );
     const target = await post(author);
-    await as(reporter, 'public.forum_report($1, $2, $3, $4, $5)', ['post', target, null, 'spam', '']);
-    const first = await server.pg.query<{ r: { reports: unknown[]; photos: unknown[] } }>(
-      'select public.moderation_take_unnotified() as r',
-    );
-    expect(first.rows[0]!.r.reports.length).toBeGreaterThanOrEqual(1);
-    const second = await server.pg.query<{ r: { reports: unknown[]; photos: unknown[] } }>(
-      'select public.moderation_take_unnotified() as r',
-    );
+    await as(reporter, 'public.forum_report($1, $2, $3, $4, $5)', [
+      'post',
+      target,
+      null,
+      'spam',
+      '',
+    ]);
+    type Pending = { r: { reports: { id: number }[]; photos: { id: string }[] } };
+    const first = await server.pg.query<Pending>('select public.moderation_unnotified() as r');
+    const ids = first.rows[0]!.r.reports.map((x) => x.id);
+    expect(ids.length).toBeGreaterThanOrEqual(1);
+    // Not marked until the email went: reading again lists the same reports.
+    const again = await server.pg.query<Pending>('select public.moderation_unnotified() as r');
+    expect(again.rows[0]!.r.reports.map((x) => x.id)).toEqual(ids);
+    await server.pg.query('select public.moderation_mark_notified($1::bigint[], $2::uuid[])', [
+      ids,
+      [],
+    ]);
+    const second = await server.pg.query<Pending>('select public.moderation_unnotified() as r');
     expect(second.rows[0]!.r.reports).toEqual([]);
     expect(second.rows[0]!.r.photos).toEqual([]);
     expect(
       await fails(
-        server.asUser(reporter, (tx) => tx.query('select public.moderation_take_unnotified()')),
+        server.asUser(reporter, (tx) => tx.query('select public.moderation_unnotified()')),
+      ),
+    ).toMatch(/permission denied/);
+    expect(
+      await fails(
+        server.asUser(reporter, (tx) =>
+          tx.query("select public.moderation_mark_notified('{}'::bigint[], '{}'::uuid[])"),
+        ),
       ),
     ).toMatch(/permission denied/);
   });

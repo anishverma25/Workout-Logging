@@ -30,14 +30,26 @@ export const OBSTACLE_CHOICES: Choice<Obstacle>[] = [
 ];
 
 export const EXPERIENCE_CHOICES: Choice<Experience>[] = [
-  { value: 'beginner', label: 'Less than a year', detail: 'New to lifting, or back after a long break' },
-  { value: 'intermediate', label: 'One to three years', detail: 'Progress now takes weeks, not sessions' },
+  {
+    value: 'beginner',
+    label: 'Less than a year',
+    detail: 'New to lifting, or back after a long break',
+  },
+  {
+    value: 'intermediate',
+    label: 'One to three years',
+    detail: 'Progress now takes weeks, not sessions',
+  },
   { value: 'advanced', label: 'Three years or more', detail: 'Progress takes planning' },
 ];
 
 export const EQUIPMENT_CHOICES: Choice<GymAccess>[] = [
   { value: 'full_gym', label: 'Full gym', detail: 'Barbells, machines, cables and dumbbells' },
-  { value: 'dumbbells', label: 'Dumbbells and a bench', detail: 'A home setup or the free-weight corner' },
+  {
+    value: 'dumbbells',
+    label: 'Dumbbells and a bench',
+    detail: 'A home setup or the free-weight corner',
+  },
   { value: 'home', label: 'Body weight at home', detail: 'No weights. A pull-up bar helps' },
 ];
 

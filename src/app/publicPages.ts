@@ -130,6 +130,12 @@ export const PUBLIC_PAGES: PublicPage[] = [
     description: 'How to reach the Macrotrophy team, by email or on Instagram.',
     inSitemap: true,
   },
+  {
+    path: '/delete-account',
+    title: 'Delete your account | Macrotrophy',
+    description: 'How to delete your Macrotrophy account and the data stored with it.',
+    inSitemap: true,
+  },
 ];
 
 export function publicPage(path: string): PublicPage | undefined {

@@ -73,7 +73,13 @@ function AuthLayout({
           Back
         </button>
       ) : null}
-      <p className={onBack ? 'mt-6 text-xl font-semibold text-text-1' : 'mt-4 text-xl font-semibold text-text-1'}>
+      <p
+        className={
+          onBack
+            ? 'mt-6 text-xl font-semibold text-text-1'
+            : 'mt-4 text-xl font-semibold text-text-1'
+        }
+      >
         {APP_NAME}
       </p>
       {title ? (
@@ -337,7 +343,12 @@ export function SignInPage() {
             </SecondaryButton>
           ) : null}
         </div>
-        <PrimaryButton type="submit" block disabled={busy} className="mt-2 rounded-[0.75rem] text-base">
+        <PrimaryButton
+          type="submit"
+          block
+          disabled={busy}
+          className="mt-2 rounded-[0.75rem] text-base"
+        >
           {mode === 'code'
             ? busy
               ? 'Sending code...'
@@ -467,7 +478,12 @@ export function SignUpPage() {
             </BlockLink>
           ) : null}
         </div>
-        <PrimaryButton type="submit" block disabled={busy} className="mt-2 rounded-[0.75rem] text-base">
+        <PrimaryButton
+          type="submit"
+          block
+          disabled={busy}
+          className="mt-2 rounded-[0.75rem] text-base"
+        >
           {busy ? 'Creating account...' : 'Create account'}
         </PrimaryButton>
         <LegalLine action="creating an account" />

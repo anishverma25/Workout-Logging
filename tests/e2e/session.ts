@@ -28,6 +28,16 @@ export async function expireTrial(email: string, daysAgo = 1) {
   expect(res.ok).toBe(true);
 }
 
+/** Makes the account `days` old, past the rules for accounts in their first 7 days. */
+export async function ageAccount(email: string, days = 8) {
+  const res = await fetch(`${FAKE_SUPABASE}/__test/age-account`, {
+    method: 'POST',
+    body: JSON.stringify({ email, days }),
+  });
+  expect(res.ok).toBe(true);
+  expect(((await res.json()) as { changed: number }).changed).toBe(1);
+}
+
 /**
  * Sign up and sign in open on the welcome screen (December 2026): Continue with email opens the
  * form. Does nothing where the form is already showing.

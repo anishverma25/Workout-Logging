@@ -87,7 +87,8 @@ function Flow() {
   const step: Step = gap ?? (list.includes(asked) ? asked : 'welcome');
 
   useEffect(() => {
-    if (step !== asked) navigate({ search: step === 'welcome' ? '' : `?s=${step}` }, { replace: true });
+    if (step !== asked)
+      navigate({ search: step === 'welcome' ? '' : `?s=${step}` }, { replace: true });
   }, [step, asked, navigate]);
 
   // The furthest screen reached, so Welcome can offer to carry on there.
@@ -176,8 +177,16 @@ function Flow() {
     case 'goal':
       return (
         <ObScreen onBack={back} progress={progress} footer={continueButton()}>
-          <ObTitle title="What do you want most right now?" sub="Pick one. Your plan is built around it." />
-          <ChoiceList label="Goal" choices={GOAL_CHOICES} value={a.goal} onChange={(v) => set('goal', v)} />
+          <ObTitle
+            title="What do you want most right now?"
+            sub="Pick one. Your plan is built around it."
+          />
+          <ChoiceList
+            label="Goal"
+            choices={GOAL_CHOICES}
+            value={a.goal}
+            onChange={(v) => set('goal', v)}
+          />
         </ObScreen>
       );
     case 'why':
@@ -191,16 +200,16 @@ function Flow() {
             onChange={(v: Motivation) =>
               set(
                 'motivation',
-                a.motivation.includes(v) ? a.motivation.filter((x) => x !== v) : [...a.motivation, v],
+                a.motivation.includes(v)
+                  ? a.motivation.filter((x) => x !== v)
+                  : [...a.motivation, v],
               )
             }
             choices={MOTIVATION_CHOICES.map((c) =>
               c.value === 'event'
                 ? {
                     ...c,
-                    extra: (
-                      <EventDate value={a.eventDate} onChange={(v) => set('eventDate', v)} />
-                    ),
+                    extra: <EventDate value={a.eventDate} onChange={(v) => set('eventDate', v)} />,
                   }
                 : c,
             )}
@@ -232,7 +241,10 @@ function Flow() {
           <ul className="flex flex-col gap-5" data-help-lines>
             {helpLines(a).map((line) => (
               <li key={line} className="flex items-start gap-3.5">
-                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime" aria-hidden>
+                <span
+                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime"
+                  aria-hidden
+                >
                   <Check className="size-3.5" strokeWidth={3} />
                 </span>
                 <span className="text-[1.0625rem] leading-6 font-medium text-text-1">{line}</span>
@@ -251,7 +263,10 @@ function Flow() {
     case 'experience':
       return (
         <ObScreen onBack={back} progress={progress} footer={continueButton()}>
-          <ObTitle title="How long have you been lifting?" sub="Sets how many sets you do and how you add weight." />
+          <ObTitle
+            title="How long have you been lifting?"
+            sub="Sets how many sets you do and how you add weight."
+          />
           <ChoiceList
             label="Experience"
             choices={EXPERIENCE_CHOICES}
@@ -263,7 +278,10 @@ function Flow() {
     case 'schedule':
       return (
         <ObScreen onBack={back} progress={progress} footer={continueButton()}>
-          <ObTitle title="How often can you train?" sub="Picks your split and sizes each session to fit." />
+          <ObTitle
+            title="How often can you train?"
+            sub="Picks your split and sizes each session to fit."
+          />
           <FieldLabel>Days a week</FieldLabel>
           <div role="radiogroup" aria-label="Days a week" className="grid grid-cols-6 gap-2">
             {DAYS.map((d) => {
@@ -278,7 +296,9 @@ function Flow() {
                   onClick={() => set('trainingDays', d)}
                   className={cn(
                     'pressable chrome h-14 rounded-[0.75rem] text-xl font-semibold tabular transition-colors',
-                    on ? 'bg-lime text-on-lime' : 'bg-surface text-text-1 ring-1 ring-border-strong ring-inset',
+                    on
+                      ? 'bg-lime text-on-lime'
+                      : 'bg-surface text-text-1 ring-1 ring-border-strong ring-inset',
                   )}
                   data-days={d}
                 >
@@ -358,7 +378,11 @@ function Flow() {
             value={a.cycleIntent}
             onChange={(v) => set('cycleIntent', v)}
             choices={[
-              { value: 'yes', label: 'Yes', detail: 'A few private questions after you save your plan' },
+              {
+                value: 'yes',
+                label: 'Yes',
+                detail: 'A few private questions after you save your plan',
+              },
               { value: 'no', label: 'Not now' },
             ]}
           />
@@ -445,7 +469,8 @@ function Welcome({
       <div
         className="relative z-10 mx-auto flex w-full max-w-[24rem] flex-col px-[max(1.25rem,env(safe-area-inset-left))] py-6 min-[375px]:px-6"
         style={{
-          minHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))',
+          minHeight:
+            'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))',
         }}
       >
         <div className="flex flex-1 flex-col justify-center">
@@ -481,7 +506,10 @@ function Welcome({
             </Link>
           </div>
         </div>
-        <nav aria-label="Policies" className="auth-welcome-in auth-welcome-in-3 mt-8 flex items-center justify-center gap-5">
+        <nav
+          aria-label="Policies"
+          className="auth-welcome-in auth-welcome-in-3 mt-8 flex items-center justify-center gap-5"
+        >
           <Link to="/privacy" className="type-meta tap-target text-text-2 hover:text-text-1">
             Privacy
           </Link>
@@ -494,11 +522,20 @@ function Welcome({
   );
 }
 
-function EventDate({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+function EventDate({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+}) {
   const today = toDateKey(new Date());
   return (
     <div>
-      <FieldLabel htmlFor="event-date" aside={<span className="type-meta text-text-2">Optional</span>}>
+      <FieldLabel
+        htmlFor="event-date"
+        aside={<span className="type-meta text-text-2">Optional</span>}
+      >
         When is it?
       </FieldLabel>
       <div className={cn(inputShell, 'h-12')}>
@@ -507,7 +544,9 @@ function EventDate({ value, onChange }: { value: string | null; onChange: (v: st
           type="date"
           min={today}
           value={value ?? ''}
-          onChange={(e) => onChange(e.target.value && e.target.value >= today ? e.target.value : null)}
+          onChange={(e) =>
+            onChange(e.target.value && e.target.value >= today ? e.target.value : null)
+          }
           className={cn(inputText, '[color-scheme:dark]')}
           data-event-date
         />
@@ -566,7 +605,12 @@ function Body({ a, set }: { a: OnboardingAnswers; set: SetAnswer }) {
   const kg = a.weightUnit === 'kg';
   return (
     <div className="flex flex-col gap-6">
-      <div className={cn('grid gap-3', a.heightUnit === 'ft' ? 'grid-cols-1 min-[375px]:grid-cols-2' : 'grid-cols-2')}>
+      <div
+        className={cn(
+          'grid gap-3',
+          a.heightUnit === 'ft' ? 'grid-cols-1 min-[375px]:grid-cols-2' : 'grid-cols-2',
+        )}
+      >
         <div className="min-w-0">
           <FieldLabel
             aside={
@@ -587,7 +631,16 @@ function Body({ a, set }: { a: OnboardingAnswers; set: SetAnswer }) {
             Height
           </FieldLabel>
           {a.heightUnit === 'cm' ? (
-            <NumberBox label="Height in centimetres" hideLabel unit="cm" min={100} max={250} value={a.heightCm} onChange={(v) => set('heightCm', v)} data-ob-height />
+            <NumberBox
+              label="Height in centimetres"
+              hideLabel
+              unit="cm"
+              min={100}
+              max={250}
+              value={a.heightCm}
+              onChange={(v) => set('heightCm', v)}
+              data-ob-height
+            />
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <NumberBox
@@ -662,11 +715,37 @@ function Body({ a, set }: { a: OnboardingAnswers; set: SetAnswer }) {
           <span className="type-meta text-text-2">Optional</span>
         </div>
         <div className="grid grid-cols-3 gap-3 max-[359px]:grid-cols-2">
-          <NumberBox label="Target weight" unit={a.weightUnit} min={kg ? 30 : 66} max={kg ? 300 : 660} value={a.targetWeight} onChange={(v) => set('targetWeight', v)} data-target-weight />
-          <NumberBox label="Waist" unit="cm" min={40} max={200} value={a.waistCm} onChange={(v) => set('waistCm', v)} data-waist />
-          <NumberBox label="Body fat" unit="%" min={3} max={60} value={a.bodyFatPct} onChange={(v) => set('bodyFatPct', v)} data-body-fat />
+          <NumberBox
+            label="Target weight"
+            unit={a.weightUnit}
+            min={kg ? 30 : 66}
+            max={kg ? 300 : 660}
+            value={a.targetWeight}
+            onChange={(v) => set('targetWeight', v)}
+            data-target-weight
+          />
+          <NumberBox
+            label="Waist"
+            unit="cm"
+            min={40}
+            max={200}
+            value={a.waistCm}
+            onChange={(v) => set('waistCm', v)}
+            data-waist
+          />
+          <NumberBox
+            label="Body fat"
+            unit="%"
+            min={3}
+            max={60}
+            value={a.bodyFatPct}
+            onChange={(v) => set('bodyFatPct', v)}
+            data-body-fat
+          />
         </div>
-        <p className="type-meta mt-3 text-text-2">Target weight helps personalise your nutrition goals.</p>
+        <p className="type-meta mt-3 text-text-2">
+          Target weight helps personalise your nutrition goals.
+        </p>
         <p className="type-meta mt-1 text-text-2">
           Measure your waist at the navel while relaxed. Enter body fat only if known.
         </p>
@@ -701,12 +780,29 @@ function PlanReveal({ a }: { a: OnboardingAnswers }) {
   const [roadmap, setRoadmap] = useState(false);
   return (
     <section aria-labelledby="ob-title" data-plan-reveal>
-      <p className="type-meta mb-2 font-medium text-lime">{first ? `${first}, here is your plan` : 'Here is your plan'}</p>
-      <ObTitle title={headline} sub={forEvent ? `Built ${forEvent}, around your days and your food.` : 'Built around your days, your body and your food.'} />
+      <p className="type-meta mb-2 font-medium text-lime">
+        {first ? `${first}, here is your plan` : 'Here is your plan'}
+      </p>
+      <ObTitle
+        title={headline}
+        sub={
+          forEvent
+            ? `Built ${forEvent}, around your days and your food.`
+            : 'Built around your days, your body and your food.'
+        }
+      />
 
       <div className="grid grid-cols-2 gap-3" data-plan-numbers>
-        <Figure label="Calories a day" value={numbers.kcal !== null ? numbers.kcal.toLocaleString('en-GB') : null} unit="kcal" />
-        <Figure label="Protein a day" value={numbers.proteinG !== null ? String(numbers.proteinG) : null} unit="g" />
+        <Figure
+          label="Calories a day"
+          value={numbers.kcal !== null ? numbers.kcal.toLocaleString('en-GB') : null}
+          unit="kcal"
+        />
+        <Figure
+          label="Protein a day"
+          value={numbers.proteinG !== null ? String(numbers.proteinG) : null}
+          unit="g"
+        />
       </div>
 
       {preview ? (
@@ -732,7 +828,13 @@ function PlanReveal({ a }: { a: OnboardingAnswers }) {
           data-roadmap-toggle
         >
           See your first weeks
-          <ChevronDown className={cn('size-5 text-text-2 transition-transform duration-200', roadmap && 'rotate-180')} aria-hidden />
+          <ChevronDown
+            className={cn(
+              'size-5 text-text-2 transition-transform duration-200',
+              roadmap && 'rotate-180',
+            )}
+            aria-hidden
+          />
         </button>
         {roadmap ? (
           <div className="mt-2">
@@ -769,7 +871,9 @@ function Figure({ label, value, unit }: { label: string; value: string | null; u
       <p className="type-meta text-text-2">{label}</p>
       {value ? (
         <p className="mt-1 flex items-baseline gap-1">
-          <span className="font-display text-[1.75rem] leading-8 font-bold tracking-[-0.02em] text-text-1 tabular">{value}</span>
+          <span className="font-display text-[1.75rem] leading-8 font-bold tracking-[-0.02em] text-text-1 tabular">
+            {value}
+          </span>
           <span className="type-meta text-text-2">{unit}</span>
         </p>
       ) : (
@@ -812,13 +916,18 @@ function WorkoutBlocks({
                 {d.weekdays.map((w) => DAY[w]).join(' ')}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base leading-5 font-semibold [overflow-wrap:anywhere] text-text-1">{d.name}</span>
+                <span className="block text-base leading-5 font-semibold [overflow-wrap:anywhere] text-text-1">
+                  {d.name}
+                </span>
                 <span className="type-meta mt-0.5 block text-text-2">
                   {d.exercises.length} {d.exercises.length === 1 ? 'exercise' : 'exercises'}
                 </span>
               </span>
               <ChevronDown
-                className={cn('size-5 shrink-0 text-text-2 transition-transform duration-[240ms] ease-in-out motion-reduce:transition-none', on && 'rotate-180')}
+                className={cn(
+                  'size-5 shrink-0 text-text-2 transition-transform duration-[240ms] ease-in-out motion-reduce:transition-none',
+                  on && 'rotate-180',
+                )}
                 aria-hidden
               />
             </button>
@@ -826,15 +935,21 @@ function WorkoutBlocks({
               id={id}
               className={cn(
                 'grid transition-[grid-template-rows,opacity] ease-in-out motion-reduce:transition-none',
-                on ? 'grid-rows-[1fr] opacity-100 duration-[260ms]' : 'grid-rows-[0fr] opacity-0 duration-200',
+                on
+                  ? 'grid-rows-[1fr] opacity-100 duration-[260ms]'
+                  : 'grid-rows-[0fr] opacity-0 duration-200',
               )}
             >
               <div className="min-h-0 overflow-hidden" inert={!on}>
                 <ol className="mx-4 flex flex-col gap-3 border-t border-divider pt-3 pb-4">
                   {d.exercises.map((e, j) => (
                     <li key={`${e.key}-${j}`} className="flex gap-3">
-                      <span className="w-5 shrink-0 text-xs leading-5 text-text-3 tabular">{String(j + 1).padStart(2, '0')}</span>
-                      <span className="min-w-0 flex-1 text-[0.9375rem] leading-5 text-text-1">{EXERCISE_NAME.get(e.key) ?? e.key}</span>
+                      <span className="w-5 shrink-0 text-xs leading-5 text-text-3 tabular">
+                        {String(j + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[0.9375rem] leading-5 text-text-1">
+                        {EXERCISE_NAME.get(e.key) ?? e.key}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -906,7 +1021,17 @@ function Commit({ a, onCommit }: { a: OnboardingAnswers; onCommit: () => void })
         >
           <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
             <circle cx="60" cy="60" r={R} fill="none" strokeWidth="6" className="stroke-track" />
-            <circle cx="60" cy="60" r={R} fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-lime" strokeDasharray={C} strokeDashoffset={C * (1 - share)} />
+            <circle
+              cx="60"
+              cy="60"
+              r={R}
+              fill="none"
+              strokeWidth="6"
+              strokeLinecap="round"
+              className="stroke-lime"
+              strokeDasharray={C}
+              strokeDashoffset={C * (1 - share)}
+            />
           </svg>
           <span
             className={cn(
@@ -914,7 +1039,11 @@ function Commit({ a, onCommit }: { a: OnboardingAnswers; onCommit: () => void })
               committed ? 'bg-lime text-on-lime' : 'bg-surface text-text-1',
             )}
           >
-            {committed ? <Check className="size-10" strokeWidth={3} aria-hidden /> : <span className="text-[0.9375rem] font-semibold">Hold</span>}
+            {committed ? (
+              <Check className="size-10" strokeWidth={3} aria-hidden />
+            ) : (
+              <span className="text-[0.9375rem] font-semibold">Hold</span>
+            )}
           </span>
         </button>
         <p className="type-meta mt-5 text-text-2" aria-live="polite">
@@ -939,23 +1068,48 @@ function Stake({ a }: { a: OnboardingAnswers }) {
   const numbers = planNumbers(plan);
   const template = plan.recommendation?.template ?? null;
   const reason = a.motivation[0] ? REASON[a.motivation[0]] : null;
-  const eventLine = a.motivation.includes('event') && a.eventDate ? `, on ${longDate(a.eventDate)}` : '';
+  const eventLine =
+    a.motivation.includes('event') && a.eventDate ? `, on ${longDate(a.eventDate)}` : '';
   return (
     <div>
       <ObTitle
         title="Here’s what you’ve built"
-        sub={reason ? `Your plan ${reason}${a.motivation[0] === 'event' ? eventLine : ''}.` : 'Your plan, made from your answers.'}
+        sub={
+          reason
+            ? `Your plan ${reason}${a.motivation[0] === 'event' ? eventLine : ''}.`
+            : 'Your plan, made from your answers.'
+        }
       />
       <dl className="divide-y divide-divider rounded-[0.875rem] bg-surface px-4" data-stake-plan>
-        <Row label="Goal" value={a.goal ? GOAL_WORDS[a.goal][0]!.toUpperCase() + GOAL_WORDS[a.goal].slice(1) : '-'} />
-        {numbers.kcal !== null ? <Row label="Each day" value={`${numbers.kcal.toLocaleString('en-GB')} kcal · ${numbers.proteinG} g protein`} /> : null}
-        {template && a.routine !== 'none' ? <Row label="Routine" value={`${template.name} · ${a.trainingDays} days a week`} /> : null}
+        <Row
+          label="Goal"
+          value={a.goal ? GOAL_WORDS[a.goal][0]!.toUpperCase() + GOAL_WORDS[a.goal].slice(1) : '-'}
+        />
+        {numbers.kcal !== null ? (
+          <Row
+            label="Each day"
+            value={`${numbers.kcal.toLocaleString('en-GB')} kcal · ${numbers.proteinG} g protein`}
+          />
+        ) : null}
+        {template && a.routine !== 'none' ? (
+          <Row label="Routine" value={`${template.name} · ${a.trainingDays} days a week`} />
+        ) : null}
       </dl>
       <div className="mt-6 flex flex-col gap-4">
-        <Line icon={<Crown className="size-4" aria-hidden />} title="With Pro" text="Your plan adjusts every week from how you trained and ate, with Macrotrophy AI and your full progress." />
-        <Line icon={<Check className="size-4" strokeWidth={3} aria-hidden />} title="Free, always" text={`Workout logging, Indian food with calories and macros, ${FREE_ROUTINES} routines and your full history.`} />
+        <Line
+          icon={<Crown className="size-4" aria-hidden />}
+          title="With Pro"
+          text="Your plan adjusts every week from how you trained and ate, with Macrotrophy AI and your full progress."
+        />
+        <Line
+          icon={<Check className="size-4" strokeWidth={3} aria-hidden />}
+          title="Free, always"
+          text={`Workout logging, Indian food with calories and macros, ${FREE_ROUTINES} routines and your full history.`}
+        />
       </div>
-      <p className="type-meta mt-6 text-text-2">Save it to keep it on every device. Your first {TRIAL_DAYS} days of Pro are on us.</p>
+      <p className="type-meta mt-6 text-text-2">
+        Save it to keep it on every device. Your first {TRIAL_DAYS} days of Pro are on us.
+      </p>
     </div>
   );
 }
@@ -972,7 +1126,9 @@ function Row({ label, value }: { label: string; value: string }) {
 function Line({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime">{icon}</span>
+      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime">
+        {icon}
+      </span>
       <p className="text-[0.9375rem] leading-[1.375rem] text-text-2">
         <span className="font-semibold text-text-1">{title}. </span>
         {text}

@@ -264,7 +264,12 @@ export function ChoiceList<T extends string>({
       {choices.map((c, i) => {
         const on = picked(c.value);
         return (
-          <div key={c.value} className={cn(i > 0 && !on && !picked(choices[i - 1]!.value) && 'border-t border-divider')}>
+          <div
+            key={c.value}
+            className={cn(
+              i > 0 && !on && !picked(choices[i - 1]!.value) && 'border-t border-divider',
+            )}
+          >
             <button
               type="button"
               role={multiple ? 'checkbox' : 'radio'}

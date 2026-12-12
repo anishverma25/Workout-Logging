@@ -105,9 +105,7 @@ export function BodyNumbers({ snapshot: s, goal, sex, heightCm, unit, hasProfile
           label="Protein a day"
           onOpen={s.energy ? () => setTopic('protein') : undefined}
           value={
-            s.energy
-              ? [s.energy.proteinG[0].toFixed(0), s.energy.proteinG[1].toFixed(0)]
-              : null
+            s.energy ? [s.energy.proteinG[0].toFixed(0), s.energy.proteinG[1].toFixed(0)] : null
           }
           unit="g"
           detail={

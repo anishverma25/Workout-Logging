@@ -51,7 +51,11 @@ export function ImportQuestionPage() {
         value={answer}
         onChange={(v) => setAnswer(v)}
         choices={[
-          { value: 'yes', label: 'Yes, I used another app', detail: 'Hevy, Strong, Lyfta, a spreadsheet and more' },
+          {
+            value: 'yes',
+            label: 'Yes, I used another app',
+            detail: 'Hevy, Strong, Lyfta, a spreadsheet and more',
+          },
           { value: 'no', label: 'No, I’m starting here' },
         ]}
       />

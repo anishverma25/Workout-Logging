@@ -1,3 +1,5 @@
+import { useAccount } from '@/app/account';
+import { ANONYMOUS_LOCKED_TEXT, anonymousLocked } from './anonymous';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { AlertTriangle, ChevronLeft, ChevronRight, Dumbbell, ImagePlus, X } from 'lucide-react';
@@ -131,7 +133,9 @@ function Composer({
   const [topic, setTopic] = useState<Topic | null>(
     saved?.topic ?? (kind === 'journey' ? 'journeys' : null),
   );
-  const [anonymous, setAnonymous] = useState(saved?.anonymous ?? false);
+  const createdAt = useAccount().user?.createdAt ?? null;
+  const anonLocked = anonymousLocked(createdAt, verified);
+  const [anonymous, setAnonymous] = useState((saved?.anonymous ?? false) && !anonLocked);
   const [card, setCard] = useState<CardChoice>(saved?.card ?? null);
   const [font, setFont] = useState<PostFont>(saved?.font ?? 'default');
   const look = usePostFont(font);
@@ -279,11 +283,17 @@ function Composer({
             <Switch
               checked={anonymous}
               onChange={setAnonymous}
+              disabled={anonLocked && !anonymous}
               aria-label="Post anonymously"
               data-identity="anonymous"
             />
           </label>
         </div>
+        {anonLocked ? (
+          <p className="type-meta -mt-1 px-4 pb-3 text-text-3" data-anonymous-locked>
+            {ANONYMOUS_LOCKED_TEXT}
+          </p>
+        ) : null}
         <div className="border-t-[0.5px] border-divider px-4 pt-3">
           <label htmlFor="community-title" className="sr-only">
             {kind === 'question' ? 'Your question' : 'Title'}

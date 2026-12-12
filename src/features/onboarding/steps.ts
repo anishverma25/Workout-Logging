@@ -24,7 +24,8 @@ export const STEPS = [
 ] as const;
 export type Step = (typeof STEPS)[number];
 
-export const isStep = (s: string | null): s is Step => !!s && (STEPS as readonly string[]).includes(s);
+export const isStep = (s: string | null): s is Step =>
+  !!s && (STEPS as readonly string[]).includes(s);
 
 /** The cycle question is only for women 18 and over. */
 export function asksCycle(a: OnboardingAnswers): boolean {

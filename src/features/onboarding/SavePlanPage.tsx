@@ -112,7 +112,10 @@ export function SavePlanPage() {
         <TrialRow />
       </div>
       {google ? (
-        <div className="mb-6" onClickCapture={() => recordStep(draft.id, 'save_google', draft.variant ?? '')}>
+        <div
+          className="mb-6"
+          onClickCapture={() => recordStep(draft.id, 'save_google', draft.variant ?? '')}
+        >
           <ContinueWithGoogle next={FINISH} />
           <div className="mt-6 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-divider" />

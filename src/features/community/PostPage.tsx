@@ -1,3 +1,5 @@
+import { useAccount } from '@/app/account';
+import { ANONYMOUS_LOCKED_TEXT, anonymousLocked } from './anonymous';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -817,6 +819,8 @@ const ReplyComposer = function ReplyComposer({
 }) {
   const [body, setBody] = useState('');
   const [anonymous, setAnonymous] = useState(startAnonymous);
+  const anonLocked = anonymousLocked(useAccount().user?.createdAt ?? null, me.verified);
+  const [lockedHint, setLockedHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
@@ -906,6 +910,8 @@ const ReplyComposer = function ReplyComposer({
             }
             onClick={() => {
               haptic('light');
+              // New accounts reply with their username; the tap says why (December 2026).
+              if (anonLocked && !anonymous) return setLockedHint(true);
               setAnonymous((a) => !a);
             }}
             className="pressable relative mb-0.5 shrink-0 rounded-full"
@@ -953,6 +959,11 @@ const ReplyComposer = function ReplyComposer({
             </button>
           </div>
         </div>
+        {lockedHint ? (
+          <p className="type-meta mt-1.5 pl-11 text-text-3" role="status" data-anonymous-locked>
+            {ANONYMOUS_LOCKED_TEXT}
+          </p>
+        ) : null}
         {anonymous || left < 200 ? (
           <p
             className="type-meta mt-1.5 flex justify-between gap-3 pl-11 text-text-3"

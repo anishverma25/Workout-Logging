@@ -58,6 +58,12 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     lazy: page(() => import('@/features/legal/LegalPage'), 'ContactPage'),
   },
+  // How to delete an account, readable without one (Google Play, December 2026).
+  {
+    path: 'delete-account',
+    errorElement: <RouteError />,
+    lazy: page(() => import('@/features/legal/LegalPage'), 'DeleteAccountPage'),
+  },
   // A routine someone sent as a link: readable without an account, added with one.
   {
     path: 'r',
