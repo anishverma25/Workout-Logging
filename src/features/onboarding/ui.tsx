@@ -115,7 +115,7 @@ export function ObScreen({
         >
           {more ? (
             <div
-              className="pointer-events-none absolute inset-x-0 -top-14 flex h-14 items-end justify-center bg-gradient-to-t from-bg to-transparent pb-1.5"
+              className="pointer-events-none absolute inset-x-0 -top-16 flex h-16 items-end justify-center bg-gradient-to-t from-bg via-bg/85 to-transparent pb-1.5"
               data-more-below
             >
               <span className="type-meta inline-flex items-center gap-1 text-text-2">
@@ -310,12 +310,15 @@ export function Segmented<T extends string>({
   value,
   onChange,
   size = 'md',
+  columns,
 }: {
   label: string;
   options: { value: T; label: string }[];
   value: T | null;
   onChange: (value: T) => void;
   size?: 'sm' | 'md';
+  /** Column widths when labels differ in length ("1fr 1fr 1.7fr"). */
+  columns?: string;
 }) {
   return (
     <div
@@ -325,7 +328,7 @@ export function Segmented<T extends string>({
         'grid gap-1 rounded-[0.625rem] bg-surface-2 p-1',
         size === 'sm' ? 'h-8' : 'h-11',
       )}
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: columns ?? `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
         const on = value === o.value;
@@ -337,7 +340,7 @@ export function Segmented<T extends string>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              'pressable rounded-[0.4375rem] px-2 font-medium whitespace-nowrap transition-colors duration-150',
+              'pressable min-w-0 truncate rounded-[0.4375rem] px-2 font-medium whitespace-nowrap transition-colors duration-150',
               size === 'sm' ? 'text-[0.8125rem]' : 'text-[0.9375rem]',
               on ? 'bg-surface-3 text-text-1' : 'text-text-2',
             )}

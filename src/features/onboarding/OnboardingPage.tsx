@@ -539,6 +539,7 @@ function About({ a, set }: { a: OnboardingAnswers; set: SetAnswer }) {
       <div>
         <FieldLabel>Sex</FieldLabel>
         <Segmented<Sex>
+          columns="minmax(0,1fr) minmax(0,1fr) minmax(0,1.75fr)"
           label="Sex"
           value={a.sex}
           onChange={(v) => set('sex', v)}
@@ -696,6 +697,7 @@ function PlanReveal({ a }: { a: OnboardingAnswers }) {
     : `Your plan to ${GOAL_WORDS[plan.goal]}`;
   const forEvent = a.motivation.includes('event') ? 'for your event' : null;
   const weekdays = new Set(preview?.days.flatMap((d) => d.weekdays) ?? []);
+  const sessions = preview?.days.reduce((n, d) => n + d.weekdays.length, 0) ?? 0;
   const [roadmap, setRoadmap] = useState(false);
   return (
     <section aria-labelledby="ob-title" data-plan-reveal>
@@ -714,7 +716,7 @@ function PlanReveal({ a }: { a: OnboardingAnswers }) {
             <span className="type-meta text-text-2">Tap to explore</span>
           </div>
           <p className="type-meta mb-3 text-text-2" data-week-summary>
-            {preview.days.length} {preview.days.length === 1 ? 'workout' : 'workouts'} · {7 - weekdays.size}{' '}
+            {sessions} {sessions === 1 ? 'session' : 'sessions'} a week · {7 - weekdays.size}{' '}
             {7 - weekdays.size === 1 ? 'rest day' : 'rest days'} · {template!.name}
           </p>
           <WorkoutBlocks days={preview.days} />

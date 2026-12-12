@@ -99,19 +99,26 @@ function Paywall({
     <Shell
       footer={
         <>
-          <ObPrimary
-            loading={busy}
-            disabled={!open || !!pending || e.unknown || !flags.payments}
-            onClick={() => {
-              step('pw_buy_clicked');
-              step('checkout_opened');
-              void checkout.buy().finally(() => step('checkout_closed'));
-            }}
-            data-buy-pro
-          >
-            Start my plan with Pro · {formatRupees(amount)}
-            {mode === 'once' ? ` ${PERIOD_ONCE[plan.id]}` : ` ${PERIOD[plan.id]}`}
-          </ObPrimary>
+          {open ? (
+            <ObPrimary
+              loading={busy}
+              disabled={!!pending || e.unknown || !flags.payments}
+              onClick={() => {
+                step('pw_buy_clicked');
+                step('checkout_opened');
+                void checkout.buy().finally(() => step('checkout_closed'));
+              }}
+              data-buy-pro
+            >
+              Start my plan with Pro · {formatRupees(amount)}
+              {mode === 'once' ? ` ${PERIOD_ONCE[plan.id]}` : ` ${PERIOD[plan.id]}`}
+            </ObPrimary>
+          ) : (
+            // Autopay for this plan is not connected yet: one payment always works.
+            <ObPrimary onClick={() => pick('once')} data-buy-pro>
+              Autopay opens soon. Pay once instead
+            </ObPrimary>
+          )}
           <button
             type="button"
             onClick={() => {

@@ -16,12 +16,12 @@ export function ImportOffer({ back }: { back: string }) {
           <li key={a.key} className="min-w-0">
             <Link
               to={importLink(back, { app: a.key, welcome: true })}
-              className="pressable chrome flex h-full min-h-16 items-center gap-3 rounded-card bg-surface p-3"
+              className="pressable chrome flex h-full min-h-16 items-center gap-2.5 rounded-card bg-surface p-3"
               data-import-app={a.key}
               aria-label={a.key === 'other' ? 'Import from any other app' : `Import from ${a.name}`}
             >
               <Monogram app={a.key} name={a.name} />
-              <span className="type-subhead min-w-0 flex-1 font-semibold [overflow-wrap:break-word] text-text-1">
+              <span className="min-w-0 flex-1 text-[0.875rem] leading-5 font-semibold [overflow-wrap:break-word] text-text-1 min-[400px]:text-[0.9375rem]">
                 {a.name}
               </span>
             </Link>
