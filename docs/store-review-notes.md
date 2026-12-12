@@ -6,15 +6,15 @@ Macrotrophy meets each point. Paste the "Notes for the reviewer" section into Ap
 
 ## User-generated content (Apple guideline 1.2, Google Play UGC policy)
 
-| Requirement | Where it is |
-| --- | --- |
-| Terms the user agrees to, with zero tolerance for objectionable content and abusive users | Terms, "Community and what you post" (`/terms`); Community rules card asks for an explicit tick on "I agree to the Community rules and the Terms" before the first post (`features/community/gate.tsx`) |
-| A way to filter objectionable content | Blocked words and contact or drug sourcing refused by the server; photos from accounts in their first 7 days held for review (`forum_hold_new_photos`, migration 0049); 3 reports from different members hold any item automatically |
-| A way to report content and users | Report on every post, reply, photo and member (menu on each), reasons listed (`REPORT_REASONS` in `app/forum.ts`) |
-| A way to block abusive users | Block on every post and member; anonymous authors can be blocked without being revealed |
-| The developer acts on reports within 24 hours | The `moderation` Edge Function emails each new report and held photo to the team once (`docs/community-owner-sql.md`, "The moderation email"); owner tools to hide, restore, mute and ban |
-| Anonymous posting cannot be used to evade bans | Anonymous only for accounts 7 days or older (or verified); anonymous content is still tied to the account for the owner; bans apply to it |
-| Under 18 | The same filters, reports and blocks apply. Cycle and health is only for women 18 and over |
+| Requirement                                                                               | Where it is                                                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Terms the user agrees to, with zero tolerance for objectionable content and abusive users | Terms, "Community and what you post" (`/terms`); Community rules card asks for an explicit tick on "I agree to the Community rules and the Terms" before the first post (`features/community/gate.tsx`)                              |
+| A way to filter objectionable content                                                     | Blocked words and contact or drug sourcing refused by the server; photos from accounts in their first 7 days held for review (`forum_hold_new_photos`, migration 0049); 3 reports from different members hold any item automatically |
+| A way to report content and users                                                         | Report on every post, reply, photo and member (menu on each), reasons listed (`REPORT_REASONS` in `app/forum.ts`)                                                                                                                    |
+| A way to block abusive users                                                              | Block on every post and member; anonymous authors can be blocked without being revealed                                                                                                                                              |
+| The developer acts on reports within 24 hours                                             | The `moderation` Edge Function emails each new report and held photo to the team once (`docs/community-owner-sql.md`, "The moderation email"); owner tools to hide, restore, mute and ban                                            |
+| Anonymous posting cannot be used to evade bans                                            | Anonymous only for accounts 7 days or older (or verified); anonymous content is still tied to the account for the owner; bans apply to it                                                                                            |
+| Under 18                                                                                  | The same filters, reports and blocks apply. Cycle and health is only for women 18 and over                                                                                                                                           |
 
 ## Accounts (Apple 5.1.1(v), Google account deletion policy)
 

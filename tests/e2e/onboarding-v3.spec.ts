@@ -73,14 +73,17 @@ test('a new person answers, saves, picks Free, skips import, takes the guide onc
 
   await expect(page.locator('[data-plan-ready]')).toBeVisible({ timeout: 30_000 });
   await expect
-    .poll(async () => {
-      const res = await fetch(`${FAKE_SUPABASE}/__test/acquisition`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      return ((await res.json()) as { source?: string }[])[0]?.source ?? null;
-    }, { timeout: 15_000 })
+    .poll(
+      async () => {
+        const res = await fetch(`${FAKE_SUPABASE}/__test/acquisition`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        return ((await res.json()) as { source?: string }[])[0]?.source ?? null;
+      },
+      { timeout: 15_000 },
+    )
     .toBe('instagram');
   await page.locator('[data-continue-free]').click();
   await expect(page).toHaveURL(/\/start\/import/);
@@ -166,7 +169,10 @@ test('a taken email is sent to sign in and the answers stay', async ({ page }) =
   test.setTimeout(180_000);
   const email = await signUpFresh(page, { tag: 'ob3taken' });
   await page.goto('/account');
-  await page.getByRole('button', { name: /Sign out/ }).first().click();
+  await page
+    .getByRole('button', { name: /Sign out/ })
+    .first()
+    .click();
   const confirm = page.getByRole('dialog');
   if (await confirm.isVisible().catch(() => false))
     await confirm.getByRole('button', { name: /Sign out/ }).click();
