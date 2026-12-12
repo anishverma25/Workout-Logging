@@ -64,7 +64,7 @@ test('opens and works offline after the first visit', async ({ page, context }) 
   await page.getByRole('link', { name: 'Take the tour' }).first().click();
   await expect(page).toHaveURL(/\/welcome$/);
   await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(`pwa-off-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-9');

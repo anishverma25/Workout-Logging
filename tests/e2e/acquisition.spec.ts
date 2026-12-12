@@ -21,7 +21,7 @@ test('a tagged first visit is sent once with the new account', async ({ page }) 
   await page.goto('/science?utm_source=google&utm_medium=cpc');
 
   const email = uniqueEmail('acq');
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
@@ -49,7 +49,7 @@ test('a tagged first visit is sent once with the new account', async ({ page }) 
 test('a visit with nothing to go on is unattributed, never direct', async ({ page }) => {
   await page.goto('/');
   const email = uniqueEmail('acq0');
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);

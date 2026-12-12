@@ -1,3 +1,5 @@
+import { markTourSeen } from '@/app/seenTour';
+import { safeNext } from '@/features/account/next';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Check, ChevronDown, Crown } from 'lucide-react';
@@ -80,6 +82,11 @@ function Flow() {
   const { draft, update, set, restart } = useDraft();
   const a = draft.answers;
   const raw = params.get('s');
+  // Where a signed-out visitor was going (a deep link), kept for sign in.
+  const wanted = params.get('next');
+  const signInTo = wanted
+    ? `/sign-in?next=${encodeURIComponent(safeNext(wanted, '/'))}`
+    : '/sign-in';
   const asked = isStep(raw) ? raw : 'welcome';
   const list = stepsFor(a);
   // A screen whose earlier answers are missing (a refresh, an old link) opens the first gap.
@@ -141,7 +148,12 @@ function Flow() {
           recordStep(fresh.id, 'welcome_new', variant);
           go('goal');
         }}
-        onSignIn={() => recordStep(draft.id, 'welcome_signin', draft.variant ?? '')}
+        signInTo={signInTo}
+        onSignIn={() => {
+          recordStep(draft.id, 'welcome_signin', draft.variant ?? '');
+          // Someone who signs in has an account: later visits open sign in straight away.
+          markTourSeen();
+        }}
       />
     );
   }
@@ -456,12 +468,14 @@ function Welcome({
   onResume,
   onRestart,
   onSignIn,
+  signInTo,
 }: {
   resumable: boolean;
   onNew: () => void;
   onResume: () => void;
   onRestart: () => void;
   onSignIn: () => void;
+  signInTo: string;
 }) {
   return (
     <div className="auth-welcome relative isolate min-h-dvh bg-bg pt-safe pb-safe" data-ob-welcome>
@@ -497,7 +511,7 @@ function Welcome({
               </ObPrimary>
             )}
             <Link
-              to="/sign-in"
+              to={signInTo}
               onClick={onSignIn}
               className="pressable inline-flex min-h-11 w-full items-center justify-center rounded-[0.75rem] text-[0.9375rem] font-medium text-text-1"
               data-ob-signin

@@ -40,7 +40,7 @@ export function RequireAccount() {
     // A device that has signed in before goes to sign in; a new one to the onboarding's Welcome
     // (December 2026), which offers both, or the old tour while that switch is off.
     if (hasSeenTour()) return <Navigate to={`/sign-in${next}`} replace />;
-    return <Navigate to={flags.onboarding_v2 ? '/start' : `/welcome${next}`} replace />;
+    return <Navigate to={flags.onboarding_v2 ? `/start${next}` : `/welcome${next}`} replace />;
   }
   return <Outlet />;
 }

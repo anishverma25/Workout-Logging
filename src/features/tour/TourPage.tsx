@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { useAppFlags } from '@/app/flags';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   ArrowRight,
   Camera,
@@ -62,14 +61,8 @@ import { formatWeightValue, toDisplayWeight, type WeightUnit } from '@/lib/units
  * database, so it can never mix with the person's own data.
  */
 export function TourPage() {
-  const status = useAccount().status;
-  const v2 = useAppFlags().onboarding_v2;
-  // New visitors start the onboarding instead (December 2026); members can still replay it.
-  if (v2 && status === 'signedOut') return <Navigate to="/start" replace />;
-  return <Tour />;
-}
-
-function Tour() {
+  // New visitors land on the onboarding's Welcome (December 2026, RequireAccount); the tour
+  // stays for anyone who opens it on purpose (the landing page's Take the tour, More).
   usePageMeta('/welcome');
   const navigate = useNavigate();
   const [params] = useSearchParams();

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { ageAccount, signUpFresh } from './session';
+import { ageAccount, signInAgain, signUpFresh } from './session';
 
 /**
  * Community (November 2026, migration 0040) with two real accounts: the rules and a username
@@ -55,6 +55,7 @@ test('ask anonymously, answer as a verified creator, best answer, block and repo
   const askerEmail = await signUpFresh(page, { tag: 'asker' });
   // Anonymous posts need an account over 7 days old (December 2026).
   await ageAccount(askerEmail);
+  await signInAgain(page, askerEmail);
   const askerName = name('asker');
   await joinCommunity(page, askerName);
   const title = `Protein on a veg diet ${Date.now()}`;

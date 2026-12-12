@@ -38,6 +38,19 @@ export async function ageAccount(email: string, days = 8) {
   expect(((await res.json()) as { changed: number }).changed).toBe(1);
 }
 
+/** Signs out and back in, so the phone's session carries what the server now says. */
+export async function signInAgain(page: Page, email: string) {
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
+  await page.waitForURL(/\/sign-in/);
+  await emailStep(page);
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).not.toHaveURL(/sign-in/);
+}
+
 /**
  * Sign up and sign in open on the welcome screen (December 2026): Continue with email opens the
  * form. Does nothing where the form is already showing.

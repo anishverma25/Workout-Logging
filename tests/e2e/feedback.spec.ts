@@ -24,12 +24,12 @@ async function signUp(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Feedback' })).toBeVisible();
 }
 
-test('without an account, feedback is behind the welcome tour like the rest of the app', async ({
+test('without an account, feedback is behind the welcome like the rest of the app', async ({
   page,
 }) => {
   await page.goto('/feedback');
-  await expect(page).toHaveURL(/\/welcome\?next=%2Ffeedback$/);
-  await expect(page.getByRole('button', { name: 'Take the tour' })).toBeVisible();
+  await expect(page).toHaveURL(/\/start\?next=%2Ffeedback$/);
+  await expect(page.locator('[data-ob-new]')).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: 'Rating' })).toHaveCount(0);
 });
 

@@ -366,7 +366,7 @@ export function SignInPage() {
           }}
           data-code-mode
         >
-          {mode === 'password' ? 'Sign in with an email code' : 'Sign in with my password'}
+          {mode === 'password' ? 'Use an email code instead' : 'Use my password instead'}
         </button>
       </form>
     </AuthLayout>
@@ -405,10 +405,10 @@ export function SignUpPage() {
   });
 
   if (account.status === 'unavailable') return <AccountsUnavailable />;
-  // The landing page's "Get started" (a bare /sign-up, or its Pro button) opens the new
-  // onboarding: the plan comes first and the account at the end (December 2026). Links that
-  // name where to go after sign-up keep this page.
-  const fromLanding = !params.has('next') || params.get('next') === '/pro';
+  // A bare /sign-up (the landing page's buttons, old links) opens the new onboarding: the plan
+  // comes first and the account at the end (December 2026). Links that name where to go after
+  // sign-up keep this page.
+  const fromLanding = !params.has('next');
   if (v2 && fromLanding && account.status !== 'signedIn') return <Navigate to="/start" replace />;
   // Once a code confirms the account, onVerify itself goes to setup.
   if (account.status === 'signedIn' && !busy && !sentTo) return <Navigate to={next} replace />;
