@@ -2,7 +2,7 @@ import { safeNext } from '@/features/account/next';
 import { reportStep } from '@/app/errorReport';
 import { SYSTEM_EXERCISES, SYSTEM_EXERCISE_KEYS } from '@/data/library/exercises';
 import { shortDayName } from '@/lib/format/dates';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
   Armchair,
@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { markSetupAsked } from '@/app/layout/SetupGate';
-import { addMeasurement } from '@/data/repositories/measurements';
 import { DIET_LABEL } from '@/features/food/foodText';
 import { BuildingPlan } from './BuildingPlan';
 import { ImportOffer } from './ImportOffer';
@@ -45,17 +44,12 @@ import { useHealthData, usePreferences, useTrainingData } from '@/data/hooks';
 import { latestContext, noCutReason } from '@/domain/cycle/context';
 import { useCycle } from '@/features/cycle/useCycle';
 import { activeRoutine } from '@/domain/analytics/schedule';
-import { recommendProgram, personalizeTemplate } from '@/data/library/programs';
-import { addBodyWeight } from '@/data/repositories/bodyweight';
-import { ProfileError, saveProfile, saveTargetSettings } from '@/data/repositories/profile';
-import {
-  createBlankRoutine,
-  createRoutineFromTemplate,
-  setActiveRoutine,
-} from '@/data/repositories/routines';
-import { energyPlan } from '@/domain/analytics/body';
-import { intakeOutcome, targetPlan, type TargetInput } from '@/domain/analytics/goalPlan';
-import { addGoal } from '@/data/repositories/goals';
+import type { recommendProgram} from '@/data/library/programs';
+import { personalizeTemplate } from '@/data/library/programs';
+import { ProfileError } from '@/data/repositories/profile';
+import { applyPlan } from '@/data/repositories/onboarding';
+import type { energyPlan } from '@/domain/analytics/body';
+import { buildPlan, targetDate } from './plan';
 import { GoalTargets } from './GoalTargets';
 import { PictureOptions, RoadmapTimeline } from './Roadmap';
 import { milestonesFor } from './roadmapPlan';
@@ -311,56 +305,32 @@ function SetupFlow({
 
   const weightKg =
     draft.weight !== null ? fromDisplayWeight(draft.weight, prefs.weightUnit) : latestKg;
-  const goal = draft.goal ?? 'strength_hypertrophy';
-  const experience = draft.experience ?? 'beginner';
+  const targetKg =
+    draft.targetWeight !== null ? fromDisplayWeight(draft.targetWeight, prefs.weightUnit) : null;
+  const pregnant = !!noCutReason(latestContext(healthData.data?.contexts ?? [])?.data);
+  const plan = buildPlan({
+    goal: draft.goal,
+    experience: draft.experience,
+    trainingDays: draft.trainingDays,
+    sessionMinutes: draft.sessionMinutes,
+    equipment: draft.equipment,
+    sex: draft.sex,
+    birthDate: draft.birthDate,
+    heightCm: draft.heightCm,
+    weightKg: weightKg ?? null,
+    targetKg,
+    dailyActivity: draft.dailyActivity,
+    bodyFatPct: draft.bodyFatPct,
+    pregnant,
+    today: toDateKey(new Date()),
+  });
+  const { goal, experience, recommendation, templateKey, energy, targetInput, goalPlan } = plan;
 
   // Everyone gets a recommended plan for their days. Beginners take it; intermediate and
   // advanced lifters choose between it and building their own split.
   const canBuildOwn = experience !== 'beginner';
   const [mode, setMode] = useState<'recommended' | 'own'>('recommended');
   const guided = !canBuildOwn || mode === 'recommended';
-  const recommendation = useMemo(
-    () =>
-      draft.trainingDays
-        ? recommendProgram({ trainingDays: draft.trainingDays, experience, goal })
-        : null,
-    [draft.trainingDays, experience, goal],
-  );
-  const templateKey = recommendation?.template.key ?? null;
-
-  const pregnant = !!noCutReason(latestContext(healthData.data?.contexts ?? [])?.data);
-  const energy = energyPlan({
-    noDeficit: pregnant,
-    sex: draft.sex,
-    age: draft.birthDate ? ageFromBirthDate(draft.birthDate) : null,
-    heightCm: draft.heightCm,
-    weightKg,
-    bodyFatPct: draft.bodyFatPct,
-    goal,
-    dailyActivity: draft.dailyActivity,
-    plannedDays: draft.trainingDays,
-    loggedDaysPerWeek: null,
-    sessionMinutes: draft.sessionMinutes,
-  });
-
-  const targetKg =
-    draft.targetWeight !== null ? fromDisplayWeight(draft.targetWeight, prefs.weightUnit) : null;
-  const targetInput: TargetInput | null =
-    energy && weightKg && targetKg
-      ? {
-          weightKg,
-          targetKg,
-          goal,
-          experience,
-          maintenanceKcal: energy.tdee,
-          bmrKcal: energy.bmr,
-          today: toDateKey(new Date()),
-          heightCm: draft.heightCm,
-          age: draft.birthDate ? ageFromBirthDate(draft.birthDate) : null,
-          pregnant,
-        }
-      : null;
-  const goalPlan = targetInput ? targetPlan(targetInput) : null;
 
   const canContinue = step !== 'name' || draft.name.trim().length > 0;
 
@@ -416,74 +386,30 @@ function SetupFlow({
     setBusy(true);
     setError(null);
     try {
-      await saveProfile(db, {
-        displayName: draft.name,
-        birthDate: draft.birthDate || null,
-        goal,
-        experience,
-        sex: draft.sex,
-        heightCm: draft.heightCm,
-        trainingDays: draft.trainingDays,
-        sessionMinutes: draft.sessionMinutes,
-        equipment: draft.equipment,
-        dailyActivity: draft.dailyActivity,
-        ...(draft.dietType ? { dietType: draft.dietType } : {}),
+      const { routineId } = await applyPlan(db, {
+        profile: {
+          displayName: draft.name,
+          birthDate: draft.birthDate,
+          sex: draft.sex,
+          heightCm: draft.heightCm,
+          trainingDays: draft.trainingDays,
+          sessionMinutes: draft.sessionMinutes,
+          equipment: draft.equipment,
+          dailyActivity: draft.dailyActivity,
+          dietType: draft.dietType,
+        },
+        plan,
+        own: ownTargets,
+        weight: draft.weight,
+        weightUnit: prefs.weightUnit,
+        waistCm: draft.waistCm,
+        bodyFatPct: draft.bodyFatPct,
+        routine: createRoutine === 'blank' ? 'blank' : createRoutine ? 'template' : 'none',
       });
       reportStep('setup_done');
-      if (draft.waistCm !== null || draft.bodyFatPct !== null) {
-        await addMeasurement(db, {
-          date: toDateKey(new Date()),
-          unit: 'cm',
-          values: { waistCm: draft.waistCm },
-          bodyFatPct: draft.bodyFatPct,
-          note: null,
-        }).catch(() => undefined);
-      }
-      if (targetInput && goalPlan) {
-        const kcal = ownTargets.kcal ?? goalPlan.kcal;
-        const proteinG = ownTargets.proteinG ?? goalPlan.proteinG;
-        // Their targets follow the plan for the target weight, not the general goal estimate.
-        await saveTargetSettings(db, {
-          targetMode: 'own',
-          calorieTarget: kcal,
-          proteinTargetG: proteinG,
-        });
-        if (goalPlan.direction !== 'hold') {
-          const outcome = intakeOutcome({ ...targetInput, kcal, proteinG });
-          await addGoal(db, {
-            kind: 'body_weight',
-            exerciseId: null,
-            targetValue: targetInput.targetKg,
-            startValue: targetInput.weightKg,
-            targetDate: outcome.date,
-          }).catch(() => undefined);
-        }
-      }
-      if (draft.weight !== null) {
-        await addBodyWeight(db, {
-          weight: draft.weight,
-          unit: prefs.weightUnit,
-          date: toDateKey(new Date()),
-          note: null,
-        });
-      }
-      if (createRoutine === 'blank') {
-        const routine = await createBlankRoutine(db, draft.trainingDays ?? 3);
-        await setActiveRoutine(db, routine.id);
-        toast('Add your exercises to each day');
-        navigate(withCycle(`/routines/${routine.id}`), { replace: true });
-        return;
-      }
-      if (createRoutine && templateKey) {
-        const routine = await createRoutineFromTemplate(db, templateKey, undefined, {
-          goal,
-          experience,
-          equipment: draft.equipment,
-          sessionMinutes: draft.sessionMinutes,
-        });
-        await setActiveRoutine(db, routine.id);
-        toast('Your plan is ready');
-        navigate(withCycle(`/routines/${routine.id}`), { replace: true });
+      if (routineId) {
+        toast(createRoutine === 'blank' ? 'Add your exercises to each day' : 'Your plan is ready');
+        navigate(withCycle(`/routines/${routineId}`), { replace: true });
         return;
       }
       toast(imported ? 'You are all set' : 'Profile saved');
@@ -816,11 +742,7 @@ function SetupFlow({
                       goalPlan && targetKg !== null
                         ? {
                             kg: targetKg,
-                            date: intakeOutcome({
-                              ...targetInput!,
-                              kcal: ownTargets.kcal ?? goalPlan.kcal,
-                              proteinG: ownTargets.proteinG ?? goalPlan.proteinG,
-                            }).date,
+                            date: targetDate(plan, ownTargets)!,
                             direction: goalPlan.direction,
                           }
                         : null,
