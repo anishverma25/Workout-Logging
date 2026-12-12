@@ -1,4 +1,4 @@
-import { ensureSystemExercises, pickProfile } from './training';
+import { ensureSystemExercises } from './training';
 import { WorkoutDatabase } from '../db';
 import { buildPlan, type PlanAnswers } from '@/features/setup/plan';
 import { applyPlan, type PlanStep, type PlanToSave } from './onboarding';

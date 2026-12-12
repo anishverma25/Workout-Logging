@@ -1157,14 +1157,14 @@ html[data-landing] #landing {
   }
 }
 
-/* Building the plan: a ring that fills as each real step finishes, with a slow glow. */
+/* Building the plan: one clean arc that follows the count (design audit, December 2026). */
 .build-ring-track {
   stroke: var(--track);
 }
 .build-ring-fill {
   stroke: var(--lime);
-  transition: stroke-dashoffset 600ms var(--ease-standard);
-  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--lime) 55%, transparent));
+  /* The count drives the arc one percent at a time; a short linear step keeps it continuous. */
+  transition: stroke-dashoffset 60ms linear;
 }
 @keyframes build-orbit {
   to {
@@ -2140,6 +2140,22 @@ html[data-landing] #landing {
   .brain-swap,
   .brain-fact,
   .brain-stage.is-flash .brain-arc {
+    animation: none;
+  }
+}
+
+/* Onboarding screens fade in, with no slide (design audit, December 2026). */
+@keyframes ob-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ob-in {
+  animation: ob-in 240ms var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-in {
     animation: none;
   }
 }

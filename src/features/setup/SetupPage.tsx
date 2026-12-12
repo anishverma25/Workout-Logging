@@ -44,12 +44,13 @@ import { useHealthData, usePreferences, useTrainingData } from '@/data/hooks';
 import { latestContext, noCutReason } from '@/domain/cycle/context';
 import { useCycle } from '@/features/cycle/useCycle';
 import { activeRoutine } from '@/domain/analytics/schedule';
-import type { recommendProgram} from '@/data/library/programs';
+import type { recommendProgram } from '@/data/library/programs';
 import { personalizeTemplate } from '@/data/library/programs';
 import { ProfileError } from '@/data/repositories/profile';
 import { applyPlan } from '@/data/repositories/onboarding';
 import type { energyPlan } from '@/domain/analytics/body';
 import { buildPlan, targetDate } from './plan';
+import { buildStages } from './stages';
 import { GoalTargets } from './GoalTargets';
 import { PictureOptions, RoadmapTimeline } from './Roadmap';
 import { milestonesFor } from './roadmapPlan';
@@ -146,16 +147,6 @@ const EQUIPMENT: { value: GymAccess; label: string; detail: string; icon: Lucide
     icon: Home,
   },
 ];
-
-/** The goal as people say it, for the building screen. */
-const GOAL_WORDS: Record<Goal, string> = {
-  hypertrophy: 'build muscle',
-  strength: 'get stronger',
-  strength_hypertrophy: 'stronger and bigger',
-  fat_loss: 'lose fat',
-  recomposition: 'lose fat, keep muscle',
-  general_fitness: 'get fit',
-};
 
 const DIETS: { value: DietType; label: string; detail: string; icon: LucideIcon }[] = [
   { value: 'veg', label: DIET_LABEL.veg.title, detail: DIET_LABEL.veg.description, icon: Leaf },
@@ -341,26 +332,16 @@ function SetupFlow({
     : energy
       ? Math.round((energy.proteinG[0] + energy.proteinG[1]) / 2)
       : null;
-  const buildingLines = [
-    `Reading your goal: ${GOAL_WORDS[goal]}`,
-    draft.trainingDays
-      ? `Fitting ${draft.trainingDays} days a week, ${draft.sessionMinutes ?? DEFAULT_SESSION} minutes each`
-      : 'Fitting your week',
-    imported
-      ? `Keeping your ${imported.name} routine`
-      : draft.equipment
-        ? `Choosing exercises for ${EQUIPMENT.find((e) => e.value === draft.equipment)!.label.toLowerCase()}`
-        : 'Choosing your exercises',
-    planKcal !== null && planProtein !== null
-      ? `Setting ${planKcal.toLocaleString('en-GB')} kcal and ${planProtein} g protein a day`
-      : weightKg
-        ? 'Calories wait for your birth date and height'
-        : 'Calories wait for your weight',
-    draft.dietType
-      ? `Matching foods to a ${DIET_LABEL[draft.dietType].title.toLowerCase()} diet`
-      : 'Matching foods to Indian meals',
-    'Mapping your first weeks',
-  ];
+  const buildingStages = buildStages({
+    goal,
+    trainingDays: draft.trainingDays,
+    sessionMinutes: draft.sessionMinutes,
+    equipment: draft.equipment,
+    importedRoutine: imported?.name ?? null,
+    kcal: planKcal,
+    proteinG: planProtein,
+    dietType: draft.dietType,
+  });
   const go = (delta: 1 | -1) => {
     setError(null);
     setIndex((i) => {
@@ -718,7 +699,7 @@ function SetupFlow({
           {step === 'building' ? (
             <BuildingPlan
               name={draft.name.trim()}
-              lines={buildingLines}
+              stages={buildingStages}
               onDone={() => setIndex(STEPS.indexOf('plan'))}
             />
           ) : null}
