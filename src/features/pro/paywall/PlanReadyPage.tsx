@@ -1,3 +1,4 @@
+import { TRIAL_DAYS } from '@/domain/entitlement/limits';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { AlertTriangle, Check, ChevronDown, Minus, ShieldCheck } from 'lucide-react';
@@ -284,7 +285,7 @@ function Timeline() {
   return (
     <section aria-labelledby="trial-title" className="mt-10" data-trial-timeline>
       <h2 id="trial-title" className="font-display text-[1.75rem] leading-8 font-bold tracking-[-0.02em] text-lime">
-        14 days of Pro. <span className="text-text-1">On us.</span>
+        {TRIAL_DAYS} days of Pro. <span className="text-text-1">On us.</span>
       </h2>
       <ol className="mt-5 flex flex-col">
         {steps.map((s, i) => (

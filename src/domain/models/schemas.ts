@@ -535,6 +535,11 @@ export const CycleDayData = z
     flowSigns: z.array(z.enum(FLOW_SIGNS)).max(10).optional(),
     overall: z.enum(['none', 'mild', 'strong']).nullable().optional(),
     symptoms: z.array(z.enum(CYCLE_SYMPTOMS)).max(12).optional(),
+    /** Each symptom's own level (December 2026); older days use `overall` for all. */
+    symptomLevels: z
+      .partialRecord(z.enum(CYCLE_SYMPTOMS), z.enum(['mild', 'strong']))
+      .optional()
+      .catch(undefined),
     note: z.string().max(200).optional(),
   })
   .passthrough();

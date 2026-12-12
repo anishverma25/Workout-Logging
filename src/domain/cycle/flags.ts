@@ -1,3 +1,4 @@
+import { levelOf } from './levels';
 import type { CycleDayData, HealthContextData } from '@/domain/models/schemas';
 import { methodRule } from './context';
 import { addDaysKey, daysBetween, PBAC_HEAVY, type FlowTotals, type Period } from './cycles';
@@ -138,7 +139,7 @@ export function worthChecking(input: FlagInput): Flag[] {
         const day = input.days.get(d);
         if (!day) continue;
         n++;
-        if (day.overall === 'strong' && (day.symptoms ?? []).includes('cramps')) hit++;
+        if (levelOf(day, 'cramps') === 'strong') hit++;
       }
       return n > 0 && hit * 2 > n;
     });

@@ -96,13 +96,6 @@ export const PUBLIC_PAGES: PublicPage[] = [
     noindex: true,
   },
   {
-    path: '/start/save',
-    title: 'Save your personal plan | Macrotrophy',
-    description: 'Create a free Macrotrophy account to keep your plan on every device.',
-    inSitemap: false,
-    noindex: true,
-  },
-  {
     path: '/sign-in',
     title: 'Sign in | Macrotrophy',
     description: 'Sign in to Macrotrophy to log your workouts and see your progress.',

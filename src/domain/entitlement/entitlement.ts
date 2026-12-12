@@ -183,7 +183,7 @@ export type ProFeature =
   | 'copy_routines'
   | 'story_designs'
   | 'unlimited_routines'
-  | 'macro_tracking'
+  | 'eat_next'
   | 'gym_tools'
   | 'body_measurements'
   | 'usual_meals'
@@ -198,10 +198,11 @@ export const PRO_FEATURES: Record<ProFeature, { title: string; description: stri
     title: 'Unlimited routines',
     description: `Free keeps ${FREE_ROUTINES} routines. Pro keeps as many as you like: a cut, a bulk, a travel plan.`,
   },
-  macro_tracking: {
-    title: 'Protein, carbs, fat and fibre',
+  // Macros for meals and the day are free for everyone (December 2026); Pro keeps Eat next.
+  eat_next: {
+    title: 'What to eat next',
     description:
-      "Every food shows its protein, carbs, fat and fibre. Pro tracks your day's protein, carbs and fat against your targets, and tells you what to eat next.",
+      'Foods you usually eat that fit the calories and protein left in your day, added in one tap.',
   },
   gym_tools: {
     title: 'Gym tools',
@@ -311,7 +312,7 @@ export const FREE_FEATURES = [
   'Unlimited workout logging with last time beside every set',
   'Your full workout history and every personal record',
   `${FREE_ROUTINES} routines, from any template or built your own`,
-  'Indian food logging with calories, by the katori, plate or roti',
+  'Indian food logging with calories and macros, by the katori, plate or roti',
   'A group, a duel a week and the global leaderboard',
   'Body weight, goals and progress photos',
   `Progress for the last ${FREE_PROGRESS_DAYS} days`,

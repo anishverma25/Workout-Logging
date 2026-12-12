@@ -38,7 +38,7 @@ export function EatNextCard({
   const menuPro = useFeature('ai_food');
   const planPro = useFeature('meal_plan');
   // Eat next works from protein as well as calories, so it is part of Pro macro tracking.
-  const macros = useFeature('macro_tracking');
+  const macros = useFeature('eat_next');
   const [menu, setMenu] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const meal = mealForHour(now.getHours());

@@ -1,3 +1,4 @@
+import { levelsOf, strongestOf, type SymptomLevels } from '@/domain/cycle/levels';
 import type { SessionChanges, SessionOption } from '@/domain/cycle/options';
 import type { SessionRecord } from '@/domain/cycle/profile';
 import type {
@@ -46,6 +47,8 @@ export interface CheckInInput {
   date: string;
   level: 'none' | 'mild' | 'strong';
   symptoms: CycleSymptom[];
+  /** Each symptom's own level (December 2026). */
+  symptomLevels?: SymptomLevels;
   options: SessionOption[];
   changes: SessionChanges;
   /** Working sets planned after the changes. */
@@ -141,8 +144,12 @@ async function saveRecord(db: WorkoutDatabase, input: CheckInInput) {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   const old = (day?.data ?? {}) as CycleDayData & { sessions?: SessionRecord[] };
   const symptoms = [...new Set([...(old.symptoms ?? []), ...input.symptoms])];
+  // Levels already on her day stay; what she ticked now wins for those symptoms.
+  const symptomLevels: SymptomLevels = { ...levelsOf(old) };
+  for (const x of input.symptoms)
+    symptomLevels[x] = input.symptomLevels?.[x] ?? (input.level === 'strong' ? 'strong' : 'mild');
   const level =
-    old.overall === 'strong' || input.level === 'strong'
+    strongestOf(symptomLevels) === 'strong' || old.overall === 'strong' || input.level === 'strong'
       ? 'strong'
       : old.overall === 'mild' || input.level === 'mild'
         ? 'mild'
@@ -161,6 +168,7 @@ async function saveRecord(db: WorkoutDatabase, input: CheckInInput) {
   await logCycleDay(db, input.date, {
     overall: level,
     symptoms,
+    symptomLevels,
     ...({ sessions } as object),
   } as Partial<CycleDayData>);
 }

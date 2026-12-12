@@ -6,16 +6,7 @@ import { FoodThanks } from './FoodThanks';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useFeature } from '@/app/entitlement';
-import {
-  ChefHat,
-  Crown,
-  History,
-  Lock,
-  Plus,
-  Settings2,
-  Target,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { ChefHat, Crown, History, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
   Card,
@@ -69,7 +60,7 @@ export function FoodPage() {
   const ctx = useFoodContext(now);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { date, today, go, label: dayLabel } = useDayParam(now);
+  const { date, today, last, go, label: dayLabel, planned } = useDayParam(now, { ahead: 1 });
   // A meal's own + logs to that meal only; the main Add food button lets the person choose.
   const [adding, setAdding] = useState<{ meal: Meal; locked: boolean } | null>(
     params.get('add') === '1' ? { meal: mealForHour(now.getHours()), locked: false } : null,
@@ -133,8 +124,16 @@ export function FoodPage() {
           <DayNav
             label={dayLabel}
             onPrev={() => go(-1)}
-            onNext={date < today ? () => go(1) : null}
+            onNext={date < last ? () => go(1) : null}
           />
+          {planned ? (
+            <p
+              className="type-meta -mt-3 rounded-nested bg-surface-2 px-4 py-3 text-text-2"
+              data-food-planned
+            >
+              Planned for tomorrow. It counts on the day.
+            </p>
+          ) : null}
           {ctx.profile?.origin === 'user' && !ctx.profile.dietType ? (
             <Card as="section" aria-labelledby="diet-first">
               <h2 id="diet-first" className="type-headline text-text-1">
@@ -183,9 +182,14 @@ export function FoodPage() {
           {/* Owner, 25 Nov 2026: meals straight after today's totals, then a slim Eat next, water,
               and the full day analysis last, so logging needs no scrolling. */}
           <QuickAddButton date={date} now={now} />
-          <EatNextCard ctx={ctx} date={date} today={today} now={now} />
-          <WaterCard ctx={ctx} date={date} />
-          <DayAnalysisCard ctx={ctx} date={date} now={now} />
+          {/* A planned day has no water, Eat next or analysis yet: they read the day as lived. */}
+          {planned ? null : (
+            <>
+              <EatNextCard ctx={ctx} date={date} today={today} now={now} />
+              <WaterCard ctx={ctx} date={date} />
+              <DayAnalysisCard ctx={ctx} date={date} now={now} />
+            </>
+          )}
           <ListGroup label="Food settings">
             <li>
               <ListRow
@@ -291,9 +295,11 @@ function DaySummary({
   const totals = dayTotals(ctx.logs, date);
   const { kcal, proteinG } = ctx.targets;
   const left = kcal !== null ? kcal - totals.kcal : null;
-  // Every food's own details show all its nutrients (D2, Anish's choice); the day's macro
-  // bars against targets are Pro.
-  const macros = useFeature('macro_tracking');
+  const today = toDateKey(new Date());
+  // "Left today", "Left tomorrow" for a planned day, plain "Left" for a past day.
+  const when = date === today ? ' today' : date > today ? ' tomorrow' : '';
+  // The day's macros against targets are free for everyone (December 2026); the detailed
+  // day analysis stays Pro.
   const bars = [
     { label: 'Protein', value: totals.proteinG, target: proteinG, color: 'var(--macro-protein)' },
     {
@@ -323,7 +329,7 @@ function DaySummary({
             <Metric
               tier="hero"
               accentLabel
-              label={left >= 0 ? 'Left today' : 'Over today'}
+              label={`${left >= 0 ? 'Left' : 'Over'}${when}`}
               value={n(Math.abs(left))}
               unit="kcal"
               className="[&_[data-metric]]:num-glow [&_[data-metric]]:text-[3rem] [&_[data-metric]]:leading-[3.25rem]"
@@ -335,51 +341,29 @@ function DaySummary({
           ) : (
             <Metric
               tier="hero"
-              label="Eaten today"
+              label={`Eaten${when}`}
               value={n(totals.kcal)}
               unit="kcal"
               className="[&_[data-metric]]:num-glow [&_[data-metric]]:text-[3rem] [&_[data-metric]]:leading-[3.25rem]"
             />
           )}
         </div>
-        {!macros ? (
-          <Link
-            to="/pro"
-            className="pressable mt-4 flex items-center gap-3 rounded-nested bg-surface-2 px-4 py-3"
-            data-macros-locked
-          >
-            <span className="grid min-w-0 flex-1 grid-cols-4 gap-2">
-              {bars.map((b) => (
-                <span key={b.label} className="min-w-0">
-                  <span className="type-caption block font-semibold text-text-2">{b.label}</span>
-                  <Lock className="mt-1 size-3.5 text-text-3" aria-hidden />
-                </span>
-              ))}
-            </span>
-            <span className="type-caption shrink-0 font-semibold text-lime">
-              <Crown className="mr-1 inline size-3.5" aria-hidden />
-              Pro
-            </span>
-          </Link>
-        ) : null}
-        {macros ? (
-          <ul className="mt-4 grid grid-cols-4 gap-2" data-macro-bars>
-            {bars.map((b) => (
-              <li
-                key={b.label}
-                className="flex min-w-0 flex-col items-center rounded-nested bg-surface-2 px-1 pt-3 pb-2.5"
-              >
-                <MacroRing value={b.value} target={b.target} color={b.color} label={b.label} />
-                <p className="type-caption mt-1.5 font-semibold" style={{ color: b.color }}>
-                  {b.label}
-                </p>
-                <p className="type-caption tabular text-text-2">
-                  {b.target !== null ? `of ${n(b.target)} g` : 'eaten'}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="mt-4 grid grid-cols-4 gap-2" data-macro-bars>
+          {bars.map((b) => (
+            <li
+              key={b.label}
+              className="flex min-w-0 flex-col items-center rounded-nested bg-surface-2 px-1 pt-3 pb-2.5"
+            >
+              <MacroRing value={b.value} target={b.target} color={b.color} label={b.label} />
+              <p className="type-caption mt-1.5 font-semibold" style={{ color: b.color }}>
+                {b.label}
+              </p>
+              <p className="type-caption tabular text-text-2">
+                {b.target !== null ? `of ${n(b.target)} g` : 'eaten'}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
       {kcal === null ? (
         <p className="type-meta mt-2 px-4">
@@ -515,8 +499,8 @@ function MealCard({
 }) {
   const toast = useToast();
   const usualPro = useFeature('usual_meals');
-  // Protein on each logged row is part of tracking the day's macros (Pro and the trial).
-  const proteinPro = useFeature('macro_tracking');
+  // Macros on each meal and logged row are free for everyone (December 2026).
+  const proteinPro = true;
   const items = mealsOn(ctx.logs, date)[meal];
   const total = roundNutrients(
     sumNutrients(

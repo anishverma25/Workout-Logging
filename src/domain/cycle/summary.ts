@@ -1,3 +1,4 @@
+import { levelOf } from './levels';
 import type { CycleEntry, CycleSymptom, HealthContext } from '@/domain/models/schemas';
 import { methodRule } from './context';
 import {
@@ -109,7 +110,7 @@ export function doctorSummary(input: {
       for (const s of d.symptoms ?? []) {
         const c = counts.get(s) ?? { days: 0, strong: 0 };
         c.days += 1;
-        if (d.overall === 'strong') c.strong += 1;
+        if (levelOf(d, s) === 'strong') c.strong += 1;
         counts.set(s, c);
       }
     }

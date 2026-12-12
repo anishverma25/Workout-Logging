@@ -59,7 +59,7 @@ describe('public pages', () => {
 
   it('keeps the tour, sign-in and sign-up out of search results, never listed and never indexed', () => {
     const hidden = PUBLIC_PAGES.filter((p) => p.noindex).map((p) => p.path);
-    expect(hidden).toEqual(['/welcome', '/sign-up', '/sign-in']);
+    expect(hidden).toEqual(['/welcome', '/sign-up', '/start', '/sign-in']);
     for (const page of PUBLIC_PAGES) {
       if (page.noindex) expect(page.inSitemap, page.path).toBe(false);
       const html = pageHtml(INDEX, page);

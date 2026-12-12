@@ -49,3 +49,14 @@ export function saveGuideStep(userId: string, step: number): void {
     // Nothing to do.
   }
 }
+
+/** True while this phone has a guide waiting or running, so pages hold their own first prompts. */
+export function anyGuidePending(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++)
+      if (localStorage.key(i)?.startsWith('overload.guide.pending.')) return true;
+  } catch {
+    // Without storage there is no guide.
+  }
+  return false;
+}

@@ -36,8 +36,8 @@ const WHAT_PRO_DOES: { icon: LucideIcon; title: string; detail: string }[] = [
   },
   {
     icon: Target,
-    title: 'Protein and macros',
-    detail: 'Protein, carbs, fat and fibre tracked against your targets.',
+    title: 'What to eat next',
+    detail: 'Foods you usually eat that fit the rest of your day, in one tap.',
   },
   {
     icon: Salad,
@@ -62,7 +62,8 @@ const COMPARE: { label: string; free: boolean | string }[] = [
   { label: 'Indian food logging with calories', free: true },
   { label: 'Routines', free: '2' },
   { label: 'Progress', free: '7 days' },
-  { label: 'Protein, carbs, fat and fibre', free: false },
+  { label: 'Protein, carbs, fat and fibre for meals and the day', free: true },
+  { label: 'Daily food analysis and Eat next', free: false },
   { label: 'Plan that adapts every week', free: false },
   { label: 'Macrotrophy AI', free: false },
   { label: 'Meal plan and weekly report', free: false },

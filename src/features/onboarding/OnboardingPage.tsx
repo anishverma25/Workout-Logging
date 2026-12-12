@@ -12,7 +12,7 @@ import { WheelPicker } from '@/components/ui/WheelPicker';
 import { SYSTEM_EXERCISES, SYSTEM_EXERCISE_KEYS } from '@/data/library/exercises';
 import { personalizeTemplate } from '@/data/library/programs';
 import { CM_PER_INCH } from '@/data/repositories/measurements';
-import { FREE_ROUTINES } from '@/domain/entitlement/limits';
+import { FREE_ROUTINES, TRIAL_DAYS } from '@/domain/entitlement/limits';
 import { DEFAULT_SESSION, SESSION_MINUTES } from '@/domain/models/labels';
 import type { Sex } from '@/domain/models/schemas';
 import { Orbit } from '@/features/account/AuthWelcome';
@@ -955,7 +955,7 @@ function Stake({ a }: { a: OnboardingAnswers }) {
         <Line icon={<Crown className="size-4" aria-hidden />} title="With Pro" text="Your plan adjusts every week from how you trained and ate, with Macrotrophy AI and your full progress." />
         <Line icon={<Check className="size-4" strokeWidth={3} aria-hidden />} title="Free, always" text={`Workout logging, Indian food with calories and macros, ${FREE_ROUTINES} routines and your full history.`} />
       </div>
-      <p className="type-meta mt-6 text-text-2">Save it to keep it on every device. Your first 14 days of Pro are on us.</p>
+      <p className="type-meta mt-6 text-text-2">Save it to keep it on every device. Your first {TRIAL_DAYS} days of Pro are on us.</p>
     </div>
   );
 }

@@ -106,7 +106,7 @@ export function BodyNumbers({ snapshot: s, goal, sex, heightCm, unit, hasProfile
           onOpen={s.energy ? () => setTopic('protein') : undefined}
           value={
             s.energy
-              ? `${s.energy.proteinG[0].toFixed(0)} to ${s.energy.proteinG[1].toFixed(0)}`
+              ? [s.energy.proteinG[0].toFixed(0), s.energy.proteinG[1].toFixed(0)]
               : null
           }
           unit="g"
@@ -192,7 +192,8 @@ function Tile({
   onOpen,
 }: {
   label: string;
-  value: string | null;
+  /** One number, or a range as its two ends (shown "107 to 147", the same size as one number). */
+  value: string | readonly [string, string] | null;
   unit?: string;
   detail: string;
   onOpen?: () => void;
@@ -204,17 +205,27 @@ function Tile({
         {onOpen ? <ChevronRight className="ml-auto size-4 text-text-3" aria-hidden /> : null}
       </span>
       {value ? (
-        <span className="mt-1 flex flex-wrap items-baseline gap-x-1">
-          <span
-            className={cn(
-              // A range stays on one line (UI v3, F3): never "107 to" over "147".
-              'tabular whitespace-nowrap text-text-1',
-              value.includes(' to ') ? 'type-title' : 'type-stat',
-            )}
-          >
-            {value}
-          </span>
-          {unit ? <span className="type-meta text-text-2">{unit}</span> : null}
+        <span className="mt-1 flex flex-wrap items-baseline gap-x-1" data-tile-value>
+          {typeof value === 'string' ? (
+            <span className="type-stat tabular whitespace-nowrap text-text-1">{value}</span>
+          ) : (
+            // A range keeps both ends at the stat size with a small "to" (December 2026), on one
+            // line: never "107 to" over "147".
+            <span className="inline-flex items-baseline gap-1 whitespace-nowrap" data-tile-range>
+              {/* Sized to the tile so "168 to 202 g" stays on one line on a 360 px phone. */}
+              <span className="type-stat tabular text-[clamp(1.375rem,6.2vw,2rem)] text-text-1">
+                {value[0]}
+              </span>
+              <span className="type-meta text-text-2">to</span>
+              <span className="type-stat tabular text-[clamp(1.375rem,6.2vw,2rem)] text-text-1">
+                {value[1]}
+              </span>
+              {unit ? <span className="type-meta text-text-2">{unit}</span> : null}
+            </span>
+          )}
+          {unit && typeof value === 'string' ? (
+            <span className="type-meta text-text-2">{unit}</span>
+          ) : null}
         </span>
       ) : (
         <span className="type-headline mt-1.5 block text-text-2">None yet</span>
@@ -222,7 +233,9 @@ function Tile({
       <span className="type-meta mt-1 block text-text-2">{detail}</span>
     </>
   );
-  const cls = 'block w-full rounded-panel border border-border bg-surface p-4 text-left';
+  // Label, number and line start at the same height in every tile of a row.
+  const cls =
+    'flex h-full w-full flex-col items-stretch justify-start rounded-panel border border-border bg-surface p-4 text-left';
   return onOpen ? (
     <button type="button" onClick={onOpen} className={cn(cls, 'pressable chrome')}>
       {body}

@@ -32,7 +32,7 @@ export const FINISH = '/start/finish';
  * email stays. Then the email code when confirmation applies, then /start/finish.
  */
 export function SavePlanPage() {
-  usePageMeta('/start/save');
+  usePageMeta('/start');
   const account = useAccount();
   const flags = useAppFlags();
   const navigate = useNavigate();
