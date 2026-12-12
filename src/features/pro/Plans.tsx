@@ -39,26 +39,26 @@ import { formatCalendarDate } from '@/lib/format';
 
 const TRIAL_DAYS = Math.round(TRIAL_HOURS / 24);
 
-const PERIOD: Record<BillingPlan['id'], string> = {
+export const PERIOD: Record<BillingPlan['id'], string> = {
   monthly: 'a month',
   quarterly: 'every 3 months',
   yearly: 'a year',
 };
 
-const PERIOD_ONCE: Record<BillingPlan['id'], string> = {
+export const PERIOD_ONCE: Record<BillingPlan['id'], string> = {
   monthly: 'for 1 month',
   quarterly: 'for 3 months',
   yearly: 'for 1 year',
 };
 
-type PayMode = 'subscribe' | 'once';
+export type PayMode = 'subscribe' | 'once';
 
 /** The plans as they are priced in the chosen way: renewing, or one payment. */
 const priced = (plans: BillingPlan[], mode: PayMode): BillingPlan[] =>
   mode === 'once' ? plans.map((p) => ({ ...p, priceInr: p.oncePriceInr })) : plans;
 
 /** The plan with the lowest price per month, when the plans differ. */
-function bestValue(plans: BillingPlan[]): BillingPlan['id'] | null {
+export function bestValue(plans: BillingPlan[]): BillingPlan['id'] | null {
   if (plans.length < 2) return null;
   const sorted = [...plans].sort((a, b) => perMonth(a) - perMonth(b));
   return perMonth(sorted[0]!) < perMonth(sorted[1]!) ? sorted[0]!.id : null;
@@ -146,7 +146,7 @@ function PlanChoice({
  * for this account, and checks it again when the payment starts.
  */
 /** An early member's own code, shown to them only, with one tap to use it. */
-function EarlyCode({
+export function EarlyCode({
   code,
   percent,
   onApply,
@@ -195,7 +195,7 @@ function EarlyCode({
   );
 }
 
-function CouponBox({
+export function CouponBox({
   coupon,
   onChange,
 }: {
@@ -348,21 +348,25 @@ export function PlansSection({ entitlement: e }: { entitlement: EntitlementView 
   return buy;
 }
 
-function BuyPlan({
+/**
+ * The checkout itself, shared by the Pro page and the Pro screen after onboarding: the chosen
+ * plan and way to pay, a code, the Razorpay checkout and what happened. Prices come from the
+ * server; a payment whose confirmation did not arrive blocks a second one until it settles.
+ */
+export function useCheckout({
   plans,
   entitlement: e,
-  signedIn,
   extend = false,
+  initialPlan = 'yearly',
 }: {
   plans: BillingPlan[];
   entitlement: EntitlementView;
-  signedIn: boolean;
-  /** The person has Pro time left: this adds to it. */
   extend?: boolean;
+  initialPlan?: BillingPlan['id'];
 }) {
   const account = useAccount();
   const profile = useProfile().data;
-  const initial = plans.find((p) => p.id === 'yearly')?.id ?? plans[0]!.id;
+  const initial = plans.find((p) => p.id === initialPlan)?.id ?? plans[0]!.id;
   const [choice, setChoice] = useState<BillingPlan['id']>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -438,6 +442,64 @@ function BuyPlan({
     }
   };
 
+  return {
+    mode,
+    pick,
+    choice,
+    setChoice,
+    shown,
+    plan,
+    periods,
+    open,
+    first,
+    until,
+    coupon,
+    setCoupon,
+    busy,
+    error,
+    failed,
+    done,
+    pending,
+    waitedOut,
+    buy,
+    paymentsOn: flags.payments,
+  };
+}
+
+function BuyPlan({
+  plans,
+  entitlement: e,
+  signedIn,
+  extend = false,
+}: {
+  plans: BillingPlan[];
+  entitlement: EntitlementView;
+  signedIn: boolean;
+  /** The person has Pro time left: this adds to it. */
+  extend?: boolean;
+}) {
+  const {
+    mode,
+    pick,
+    choice,
+    setChoice,
+    shown,
+    plan,
+    periods,
+    open,
+    first,
+    until,
+    coupon,
+    setCoupon,
+    busy,
+    error,
+    failed,
+    done,
+    pending,
+    waitedOut,
+    buy,
+  } = useCheckout({ plans, entitlement: e, extend });
+  const flags = useAppFlags();
   const intro = extend
     ? mode === 'once'
       ? `One payment adds time on top of what you have${until ? `, after ${until}` : ''}. Nothing renews.`

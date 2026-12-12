@@ -109,7 +109,7 @@ const INNER: { icon: LucideIcon; color: string; at: number }[] = [
  * The mark in the middle of two faint rings, with tiles slowly orbiting it over a fine grid
  * that fades out. Decorative and above the text, never behind it; still with reduced motion.
  */
-function Orbit() {
+export function Orbit() {
   return (
     <div className="auth-orbit" aria-hidden data-auth-orbit>
       <div className="auth-orbit-grid" />

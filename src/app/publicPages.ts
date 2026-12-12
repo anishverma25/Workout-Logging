@@ -87,6 +87,22 @@ export const PUBLIC_PAGES: PublicPage[] = [
     noindex: true,
   },
   {
+    path: '/start',
+    title: 'Get started | Macrotrophy',
+    description:
+      'Answer a few questions and get a training and food plan made for you, then save it with a free account.',
+    // The new onboarding (December 2026): screens drawn by the app, kept out of search results.
+    inSitemap: false,
+    noindex: true,
+  },
+  {
+    path: '/start/save',
+    title: 'Save your personal plan | Macrotrophy',
+    description: 'Create a free Macrotrophy account to keep your plan on every device.',
+    inSitemap: false,
+    noindex: true,
+  },
+  {
     path: '/sign-in',
     title: 'Sign in | Macrotrophy',
     description: 'Sign in to Macrotrophy to log your workouts and see your progress.',

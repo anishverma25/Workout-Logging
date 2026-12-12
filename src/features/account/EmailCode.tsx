@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MailCheck } from 'lucide-react';
 import {
   AccountError,
   CODE_MAX,
@@ -11,7 +10,7 @@ import {
   signInWithGoogle,
 } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
-import { IconTile, InlineNotice, PrimaryButton, TextField, TextLink } from '@/components/kit';
+import { InlineNotice, PrimaryButton, TextField } from '@/components/kit';
 
 /**
  * Sign-in emails (November 2026): a 6-digit code typed into the app, a plain hint about spam
@@ -35,22 +34,26 @@ function useCountdown(from: number): [number, () => void] {
   return [left, () => setLeft(RESEND_WAIT_S)];
 }
 
-/** Not in the inbox: where to look, and how to make the next one arrive. */
+/**
+ * Not in the inbox (design audit, December 2026): two short lines, no box. The sender's address
+ * stays in a smaller line, since mail apps find it by name.
+ */
 export function SpamHint() {
   return (
-    <div className="rounded-nested bg-surface-2 px-4 py-3" data-spam-hint>
-      <p className="type-headline text-text-1">Not in your inbox?</p>
-      <p className="type-meta mt-1 text-text-2">
-        Look in Spam, Junk or Promotions. If it is there, mark it as not spam and add{' '}
-        <span className="font-semibold text-text-1">{AUTH_SENDER}</span> to your contacts, so the
-        next one lands in your inbox. It can take a minute to arrive.
+    <div data-spam-hint>
+      <p className="text-sm font-medium text-text-1">Didn’t receive a code?</p>
+      <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-text-2">
+        Check Spam, Junk or Promotions. Delivery may take a minute. It comes from{' '}
+        <span className="text-text-1">{AUTH_SENDER}</span>.
       </p>
     </div>
   );
 }
 
 /**
- * Typing the code from the email. `signup` confirms a new account; `signin` signs in to an
+ * Typing the code from the email (design audit, December 2026): the address on its own line
+ * with Change email under it, one code field with the digits centred, Verify email, then the
+ * resend and the troubleshooting lines. `signup` confirms a new account; `signin` signs in to an
  * existing one. `onVerify` checks the code and signs in; it throws AccountError with words.
  */
 export function CodeEntry({
@@ -106,54 +109,76 @@ export function CodeEntry({
   }
 
   return (
-    <div className="flex flex-col gap-5" data-code-entry={kind}>
-      <div className="flex items-start gap-4">
-        <IconTile icon={<MailCheck />} />
-        <div className="min-w-0">
-          <h1 className="type-headline text-text-1">Check your email</h1>
-          <p className="type-meta mt-1 text-text-2 [text-wrap:balance]">
-            We sent a {CODE_MIN}-digit code to{' '}
-            <span className="font-semibold break-all text-text-1">{email}</span>.{' '}
-            {kind === 'signup'
-              ? 'Type it here to confirm your account.'
-              : 'Type it here to sign in.'}
-          </p>
-        </div>
-      </div>
-      <form className="flex flex-col gap-4" onSubmit={submit}>
+    <div className="flex flex-col" data-code-entry={kind}>
+      <h1 className="font-display text-[2rem] leading-[2.375rem] font-bold tracking-[-0.024em] text-text-1">
+        Check your email
+      </h1>
+      <p className="mt-3 text-[0.9375rem] leading-[1.375rem] text-text-2">
+        Enter the {CODE_MIN}-digit code sent to
+      </p>
+      <p
+        className="mt-1 text-[0.9375rem] leading-[1.375rem] font-medium [overflow-wrap:anywhere] text-text-1"
+        data-code-email
+      >
+        {email}
+      </p>
+      <button
+        type="button"
+        onClick={onChangeEmail}
+        className="pressable mt-2 self-start text-sm font-medium text-lime"
+        data-change-email
+      >
+        Change email
+      </button>
+      <form className="mt-7 flex flex-col" onSubmit={submit}>
         <TextField
-          label="Code"
+          look="auth"
+          label="Verification code"
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern={`[0-9]{${CODE_MIN},${CODE_MAX}}`}
           maxLength={CODE_MAX + 4}
+          placeholder="000000"
           autoFocus
           required
           value={code}
           onChange={(e) => setCode(cleanCode(e.target.value))}
-          className="[&_input]:tracking-[0.3em] [&_input]:tabular-nums"
+          className="[&_input]:text-center [&_input]:text-2xl [&_input]:font-medium [&_input]:tracking-[0.375em] [&_input]:tabular-nums [&>div]:h-14"
         />
-        {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
-        {notice ? <InlineNotice>{notice}</InlineNotice> : null}
-        <PrimaryButton type="submit" block loading={busy} disabled={code.length < CODE_MIN}>
-          {kind === 'signup' ? 'Confirm and continue' : 'Sign in'}
+        {error ? (
+          <div className="mt-4">
+            <InlineNotice tone="warning">{error}</InlineNotice>
+          </div>
+        ) : null}
+        {notice ? (
+          <div className="mt-4">
+            <InlineNotice>{notice}</InlineNotice>
+          </div>
+        ) : null}
+        <PrimaryButton
+          type="submit"
+          block
+          loading={busy}
+          disabled={code.length < CODE_MIN}
+          className="mt-6 rounded-[0.75rem] text-base"
+        >
+          {kind === 'signup' ? 'Verify email' : 'Sign in'}
         </PrimaryButton>
       </form>
-      <SpamHint />
-      <div className="flex flex-col items-center gap-2">
-        <button
-          type="button"
-          className="type-body pressable font-semibold text-lime disabled:text-text-3"
-          disabled={wait > 0 || sending}
-          onClick={() => void resend()}
-          data-resend-code
-        >
-          {wait > 0 ? `Send a new code in ${wait} s` : sending ? 'Sending...' : 'Send a new code'}
-        </button>
-        <TextLink onClick={onChangeEmail}>Use a different email</TextLink>
+      <button
+        type="button"
+        className="pressable mt-4 min-h-11 self-center text-sm font-medium text-lime disabled:text-text-2"
+        disabled={wait > 0 || sending}
+        onClick={() => void resend()}
+        data-resend-code
+      >
+        {wait > 0 ? `Resend code in ${wait}s` : sending ? 'Sending...' : 'Resend code'}
+      </button>
+      <div className="mt-6">
+        <SpamHint />
       </div>
-      <p className="type-caption text-center text-text-2">
-        If the email has a link instead of a code, open it on this phone.
+      <p className="mt-4 text-[0.8125rem] leading-[1.125rem] text-text-2">
+        Received a link instead? Open it on this device.
       </p>
     </div>
   );

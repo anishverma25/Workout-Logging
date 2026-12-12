@@ -21,6 +21,14 @@ const fieldShell =
   'flex h-13 items-center gap-2 rounded-field border bg-surface-2 px-3.5 transition-colors duration-[var(--dur-press)] focus-within:border-text-2';
 const inputCls =
   'w-full min-w-0 bg-transparent text-[1.0625rem] leading-[1.375rem] text-text-1 outline-none placeholder:text-text-3';
+/*
+ * The sign-in look (design audit, December 2026): a darker surface, a hairline border that turns
+ * gold on focus, 52 high, 12 radius, 16 px text. Only the account screens and onboarding use it.
+ */
+const authShell =
+  'flex h-13 items-center gap-2 rounded-[0.75rem] border bg-surface px-4 transition-colors duration-[var(--dur-press)] focus-within:border-lime';
+const authInput =
+  'w-full min-w-0 bg-transparent text-base leading-[1.375rem] text-text-1 outline-none placeholder:text-text-3';
 
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -41,13 +49,16 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'si
   /** Something inside the field on the right (a unit, a button). */
   trailing?: ReactNode;
   className?: string;
+  /** `auth`: the sign-in screens' look (label 14 medium, darker field with a gold focus). */
+  look?: 'default' | 'auth';
 }
 
 /** Label (Meta --text-2) above a 52px field, error below. */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hideLabel, error, hint, trailing, className, id: idProp, ...props },
+  { label, hideLabel, error, hint, trailing, className, id: idProp, look = 'default', ...props },
   ref,
 ) {
+  const auth = look === 'auth';
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
@@ -57,24 +68,34 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     <div className={className}>
       <label
         htmlFor={id}
-        className={cn('type-meta mb-1.5 block text-text-2', hideLabel && 'sr-only')}
+        className={cn(
+          auth
+            ? 'mb-2 block text-sm leading-5 font-medium text-text-1/80'
+            : 'type-meta mb-1.5 block text-text-2',
+          hideLabel && 'sr-only',
+        )}
       >
         {label}
       </label>
-      <div className={cn(fieldShell, error ? 'border-danger-text' : 'border-transparent')}>
+      <div
+        className={cn(
+          auth ? authShell : fieldShell,
+          error ? 'border-danger-text' : auth ? 'border-border-strong' : 'border-transparent',
+        )}
+      >
         <input
           ref={ref}
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={inputCls}
+          className={auth ? authInput : inputCls}
           {...props}
         />
         {trailing}
       </div>
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}
       {hint && !error ? (
-        <p id={hintId} className="type-meta mt-1.5 text-text-2">
+        <p id={hintId} className={cn('type-meta text-text-2', auth ? 'mt-2' : 'mt-1.5')}>
           {hint}
         </p>
       ) : null}

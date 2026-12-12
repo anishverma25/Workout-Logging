@@ -13,10 +13,16 @@ export function BirthDateField({
   value,
   onChange,
   label = 'Birth date',
+  compact = false,
 }: {
   value: string;
   onChange: (iso: string) => void;
   label?: string;
+  /**
+   * Onboarding (design audit, December 2026): no visible Day, Month, Year words (each box keeps
+   * its own label for screen readers), no example line, the onboarding input look, 48 high.
+   */
+  compact?: boolean;
 }) {
   const [parts, setParts] = useState<Parts>(() => partsFromIso(value));
   const refs = {
@@ -63,7 +69,7 @@ export function BirthDateField({
 
   const box = (key: keyof Parts, placeholder: string, name: string, autoComplete: string) => (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-xs font-medium text-faint">{name}</span>
+      <span className={compact ? 'sr-only' : 'text-xs font-medium text-faint'}>{name}</span>
       <input
         ref={refs[key]}
         value={parts[key]}
@@ -79,9 +85,17 @@ export function BirthDateField({
         aria-describedby={`${id}-hint`}
         aria-invalid={check.ok || !check.error ? undefined : true}
         className={cn(
-          fieldBase,
-          'tabular h-12 w-full text-center font-display text-[1.15rem] font-semibold tracking-wide',
-          !check.ok && check.error ? 'border-danger' : 'border-transparent',
+          compact
+            ? 'tabular h-12 w-full rounded-[0.75rem] border bg-surface px-3 text-center text-base text-text-1 outline-none transition-colors placeholder:text-text-3 focus:border-lime'
+            : cn(
+                fieldBase,
+                'tabular h-12 w-full text-center font-display text-[1.15rem] font-semibold tracking-wide',
+              ),
+          !check.ok && check.error
+            ? 'border-danger'
+            : compact
+              ? 'border-border-strong'
+              : 'border-transparent',
         )}
       />
     </label>
@@ -89,7 +103,15 @@ export function BirthDateField({
 
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-medium text-muted">{label}</legend>
+      <legend
+        className={
+          compact
+            ? 'mb-2 text-sm leading-5 font-medium text-text-1/80'
+            : 'mb-1.5 text-sm font-medium text-muted'
+        }
+      >
+        {label}
+      </legend>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)] gap-2">
         {box('day', 'DD', 'Day', 'bday-day')}
         {box('month', 'MM', 'Month', 'bday-month')}
@@ -98,7 +120,11 @@ export function BirthDateField({
       <p
         id={`${id}-hint`}
         aria-live="polite"
-        className={cn('text-sm', !check.ok && check.error ? 'text-danger' : 'text-faint')}
+        className={cn(
+          'text-sm',
+          !check.ok && check.error ? 'text-danger' : 'text-faint',
+          compact && (check.ok || !check.error) && 'sr-only',
+        )}
       >
         {check.ok
           ? `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year}, age ${check.age}`

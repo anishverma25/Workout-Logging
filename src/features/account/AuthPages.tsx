@@ -34,6 +34,7 @@ import { buttonClasses } from '@/components/ui/buttonStyles';
 import { useToast } from '@/components/ui/Toast';
 import { TRIAL_HOURS } from '@/domain/entitlement/entitlement';
 import { usePageMeta } from '@/app/usePageMeta';
+import { useAppFlags } from '@/app/flags';
 import { safeNext } from './next';
 import { AuthWelcome } from './AuthWelcome';
 import { CodeEntry } from './EmailCode';
@@ -60,7 +61,7 @@ function AuthLayout({
   onBack?: () => void;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-100 flex-col pt-4 pb-8 lg:pt-16">
+    <div className="mx-auto flex w-full max-w-100 flex-col px-1 pt-4 pb-8 min-[375px]:px-2 lg:pt-16">
       {onBack ? (
         <button
           type="button"
@@ -72,14 +73,20 @@ function AuthLayout({
           Back
         </button>
       ) : null}
-      <p className={onBack ? 'type-title mt-6 text-text-1' : 'type-title mt-4 text-text-1'}>
+      <p className={onBack ? 'mt-6 text-xl font-semibold text-text-1' : 'mt-4 text-xl font-semibold text-text-1'}>
         {APP_NAME}
       </p>
       {title ? (
-        <h1 className="type-display mt-6 text-text-1 [text-wrap:balance]">{title}</h1>
+        <h1 className="mt-7 font-display text-[2rem] leading-[2.375rem] font-bold tracking-[-0.024em] text-text-1 [text-wrap:balance]">
+          {title}
+        </h1>
       ) : null}
-      {intro ? <p className="type-body mt-2 text-text-2 [text-wrap:balance]">{intro}</p> : null}
-      <div className={title ? 'mt-8' : 'mt-6'}>{children}</div>
+      {intro ? (
+        <p className="mt-3 text-[0.9375rem] leading-[1.375rem] text-text-2 [text-wrap:balance]">
+          {intro}
+        </p>
+      ) : null}
+      <div className={title ? 'mt-7' : 'mt-6'}>{children}</div>
       {footer ? <div className="mt-6 flex flex-col items-center gap-1">{footer}</div> : null}
     </div>
   );
@@ -189,15 +196,13 @@ function FooterLine({ lead, children }: { lead?: string; children: ReactNode }) 
   );
 }
 
-const ACCOUNT_PITCH =
-  'Your account keeps every workout backed up and the same on every device you train with.';
-
 /** After signing in there is always somewhere to go: the app needs an account to open at all. */
 const HOME = '/';
 
 export function SignInPage() {
   usePageMeta('/sign-in');
   const account = useAccount();
+  const v2 = useAppFlags().onboarding_v2;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const next = safeNext(params.get('next'), HOME);
@@ -240,7 +245,9 @@ export function SignInPage() {
       reportStep('signed_up');
       markSignedUp();
       markReleaseSeen();
-      navigate(`/setup?next=${encodeURIComponent(next)}`, { replace: true });
+      // Saving a plan from onboarding: the plan is already made, so no setup.
+      if (next.startsWith('/start/finish')) navigate(next, { replace: true });
+      else navigate(`/setup?next=${encodeURIComponent(next)}`, { replace: true });
     } else navigate(next, { replace: true });
   }, [signedIn, fromGoogle, createdAt, navigate, next]);
 
@@ -267,57 +274,70 @@ export function SignInPage() {
 
   if (!step.onEmail) return <AuthWelcome kind="signin" next={next} onEmail={step.open} />;
 
+  const newHere = v2 ? '/start' : `/sign-up?next=${encodeURIComponent(next)}`;
   return (
     <AuthLayout
       onBack={step.back}
       title="Sign in"
-      intro="Welcome back. Everything you logged is waiting."
+      intro="Welcome back. Pick up where you left off."
       footer={
-        <>
-          <FooterLine lead="New here?">
-            <TextLink to={`/sign-up?next=${encodeURIComponent(next)}`}>Create an account</TextLink>
-          </FooterLine>
-          <FooterLine>
-            <TextLink to="/forgot-password">Forgot your password?</TextLink>
-          </FooterLine>
-        </>
+        <FooterLine lead="New here?">
+          <TextLink to={newHere}>Create an account</TextLink>
+        </FooterLine>
       }
     >
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate={false}>
+      <form className="flex flex-col" onSubmit={onSubmit} noValidate={false}>
         <TextField
+          look="auth"
           label="Email"
           type="email"
           autoComplete="email"
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
+          placeholder="name@example.com"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         {mode === 'password' ? (
-          <PasswordField
-            label="Password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <>
+            <PasswordField
+              look="auth"
+              label="Password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-5"
+            />
+            <Link
+              to="/forgot-password"
+              className="mt-2 self-end py-1 text-sm font-medium text-lime"
+              data-forgot-password
+            >
+              Forgot your password?
+            </Link>
+          </>
         ) : (
-          <p className="type-meta text-text-2">We email you a 6-digit code. No password needed.</p>
+          <p className="mt-4 text-[0.8125rem] text-text-2">
+            We email you a 6-digit code. No password needed.
+          </p>
         )}
-        <FormError error={error ?? confirmNow.error} />
-        {unconfirmed && mode === 'password' ? (
-          <SecondaryButton
-            type="button"
-            block
-            loading={confirmNow.busy}
-            onClick={(e) => void confirmNow.onSubmit(e)}
-          >
-            Send me a code to confirm
-          </SecondaryButton>
-        ) : null}
-        <PrimaryButton type="submit" block disabled={busy} className="mt-2">
+        <div className="mt-4 flex flex-col gap-4 empty:hidden">
+          <FormError error={error ?? confirmNow.error} />
+          {unconfirmed && mode === 'password' ? (
+            <SecondaryButton
+              type="button"
+              block
+              loading={confirmNow.busy}
+              onClick={(e) => void confirmNow.onSubmit(e)}
+            >
+              Send me a code to confirm
+            </SecondaryButton>
+          ) : null}
+        </div>
+        <PrimaryButton type="submit" block disabled={busy} className="mt-2 rounded-[0.75rem] text-base">
           {mode === 'code'
             ? busy
               ? 'Sending code...'
@@ -326,15 +346,17 @@ export function SignInPage() {
               ? 'Signing in...'
               : 'Sign in'}
         </PrimaryButton>
-        <TextLink
-          className="self-center"
+        <button
+          type="button"
+          className="pressable chrome mt-3 inline-flex h-13 w-full items-center justify-center rounded-[0.75rem] text-[0.9375rem] font-semibold text-text-1 ring-1 ring-border-strong ring-inset"
           onClick={() => {
             setMode(mode === 'password' ? 'code' : 'password');
             setUnconfirmed(false);
           }}
+          data-code-mode
         >
-          {mode === 'password' ? 'Use an email code instead' : 'Use my password instead'}
-        </TextLink>
+          {mode === 'password' ? 'Sign in with an email code' : 'Sign in with my password'}
+        </button>
       </form>
     </AuthLayout>
   );
@@ -343,6 +365,7 @@ export function SignInPage() {
 export function SignUpPage() {
   usePageMeta('/sign-up');
   const account = useAccount();
+  const v2 = useAppFlags().onboarding_v2;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const next = safeNext(params.get('next'), HOME);
@@ -371,6 +394,11 @@ export function SignUpPage() {
   });
 
   if (account.status === 'unavailable') return <AccountsUnavailable />;
+  // The landing page's "Get started" (a bare /sign-up, or its Pro button) opens the new
+  // onboarding: the plan comes first and the account at the end (December 2026). Links that
+  // name where to go after sign-up keep this page.
+  const fromLanding = !params.has('next') || params.get('next') === '/pro';
+  if (v2 && fromLanding && account.status !== 'signedIn') return <Navigate to="/start" replace />;
   // Once a code confirms the account, onVerify itself goes to setup.
   if (account.status === 'signedIn' && !busy && !sentTo) return <Navigate to={next} replace />;
 
@@ -397,35 +425,29 @@ export function SignUpPage() {
     <AuthLayout
       onBack={step.back}
       title="Create account"
-      intro={ACCOUNT_PITCH}
       footer={
         <FooterLine lead="Already have an account?">
           <TextLink to={`/sign-in?next=${encodeURIComponent(next)}`}>Sign in</TextLink>
         </FooterLine>
       }
     >
-      <div className="mb-6 flex items-start gap-3 rounded-nested bg-surface-2 px-4 py-3">
-        <IconTile pro icon={<Crown />} />
-        <p className="type-meta text-text-2">
-          <strong className="font-semibold text-text-1">
-            Pro is free for your first {TRIAL_DAYS} days.
-          </strong>{' '}
-          Every analysis feature, no payment details needed.
-        </p>
-      </div>
-      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+      <TrialRow />
+      <form className="flex flex-col" onSubmit={onSubmit}>
         <TextField
+          look="auth"
           label="Email"
           type="email"
           autoComplete="email"
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
+          placeholder="name@example.com"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <PasswordField
+          look="auth"
           label="Password"
           autoComplete="new-password"
           required
@@ -433,27 +455,56 @@ export function SignUpPage() {
           hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className="mt-5"
         />
-        <FormError error={error} />
-        {exists && error ? (
-          <BlockLink
-            to={`/sign-in?next=${encodeURIComponent(next)}&email=${encodeURIComponent(email.trim())}`}
-          >
-            Sign in with this email
-          </BlockLink>
-        ) : null}
-        <PrimaryButton type="submit" block disabled={busy} className="mt-2">
+        <div className="mt-4 flex flex-col gap-3 empty:hidden">
+          <FormError error={error} />
+          {exists && error ? (
+            <BlockLink
+              to={`/sign-in?next=${encodeURIComponent(next)}&email=${encodeURIComponent(email.trim())}`}
+            >
+              Sign in with this email
+            </BlockLink>
+          ) : null}
+        </div>
+        <PrimaryButton type="submit" block disabled={busy} className="mt-2 rounded-[0.75rem] text-base">
           {busy ? 'Creating account...' : 'Create account'}
         </PrimaryButton>
-        <p className="type-meta text-text-2">
-          Next: a few quick questions, and your plan is ready.
-        </p>
-        <p className="type-meta text-text-2">
-          By creating an account you agree to the <TextLink to="/terms">Terms</TextLink> and the{' '}
-          <TextLink to="/privacy">Privacy policy</TextLink>.
-        </p>
+        <LegalLine action="creating an account" />
       </form>
     </AuthLayout>
+  );
+}
+
+/** "14 days of Pro, free": an unboxed row with the gold crown (design audit, December 2026). */
+export function TrialRow() {
+  return (
+    <div className="mb-6 flex items-start gap-3" data-trial-row>
+      <Crown className="mt-0.5 size-[1.125rem] shrink-0 text-lime" aria-hidden />
+      <div>
+        <p className="text-sm font-medium text-lime">{TRIAL_DAYS} days of Pro, free</p>
+        <p className="mt-0.5 text-[0.8125rem] leading-[1.125rem] text-text-2">
+          Full access to analysis features. No payment details required.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The legal line right under the main button: readable, with both links distinct. */
+export function LegalLine({ action }: { action: string }) {
+  return (
+    <p className="mt-4 text-[0.8125rem] leading-[1.25rem] text-text-2">
+      By {action} you agree to the{' '}
+      <Link to="/terms" className="font-medium text-text-1 underline underline-offset-2">
+        Terms
+      </Link>{' '}
+      and the{' '}
+      <Link to="/privacy" className="font-medium text-text-1 underline underline-offset-2">
+        Privacy policy
+      </Link>
+      .
+    </p>
   );
 }
 
