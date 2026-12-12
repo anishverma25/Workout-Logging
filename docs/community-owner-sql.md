@@ -54,6 +54,35 @@ Held automatically (never a ban): a photo reported as explicit by a member whose
 old, and any post, reply or photo reported by 3 different members. Held items are hidden from
 everyone except their author until you restore or remove them.
 
+## Photos from new accounts (December 2026)
+
+Photos posted by accounts in their first 7 days (not Macrotrophy Verified) wait for you before
+anyone else sees them. The post and its text appear as normal; only the photo waits, marked
+"Under review" for its author.
+
+```sql
+select * from public.community_owner_pending_photos;
+```
+
+Approve one with `select public.community_owner_restore_content('media', '<photo_id>', 'approved');`
+or hide it with `select public.community_owner_hide_content('media', '<photo_id>', '<reason>');`.
+
+Anonymous posts and replies also open only once an account is 7 days old (or verified).
+
+## The moderation email (December 2026)
+
+New reports and waiting photos are emailed to the team once each by the `moderation` Edge
+Function, so each is looked at within 24 hours (the Terms promise this). The app asks for the
+email after every report and every post with photos. Set it up once:
+
+1. Create a free Brevo account, verify `team@macrotrophy.in` as a sender, and make an API key.
+2. In Supabase, Edge Functions, Secrets: add `BREVO_API_KEY`. Optional: `MODERATION_EMAIL_TO`
+   and `MODERATION_EMAIL_FROM` (both default to `team@macrotrophy.in`).
+3. Deploy it: `supabase functions deploy moderation --no-verify-jwt`.
+
+Without the key nothing is sent and nothing is marked, so the email starts with everything still
+open once the key is added. Check the queue with the queries above in any case.
+
 ## Who wrote it (also anonymous content)
 
 ```sql

@@ -823,3 +823,24 @@ Read README.md for setup, architecture and calculation rules.
     repeats and impossible values `retired` (kept by id, out of search and AI matching) and
     different recipes renamed in `corrections.ts`, Indian names for staples (`EXTRA_ALIASES`).
     Never delete a food id: logs, usual meals and recipes look foods up by id.
+- Onboarding v3 and store readiness (December 2026, migration `20261213000049_onboarding_v2.sql`,
+  Dexie unchanged, `docs/onboarding.md`, `docs/store-review-notes.md`):
+  - New sign-ups answer questions first (`/start`, `features/onboarding`, draft on the phone in
+    `overload.onboarding.v1` for 14 days), save with an account (`/start/save`), the plan is
+    applied once (`/start/finish`, `applyPlan` in `data/repositories/onboarding.ts`, plan maths in
+    `features/setup/plan.ts`, same as setup over 2,352 people), then the Pro screen
+    (`/plan-ready`), cycle questions for women 18+, and "Coming from another app?"
+    (`/start/import`). Flag `onboarding_v2` (on unless false). Existing members never see any of it.
+  - App guide (`AppGuideGate`, lazy `AppGuide`): 7 stops (workouts, routines, food, Community with
+    karma for free Pro, username, leaderboards, Macrotrophy AI), shown once to accounts onboarding
+    marked on this phone, done on every phone through `profiles.guide_done_at`. No replay link.
+    Pages hold their own first prompts while it runs (`anyGuidePending`).
+  - Each symptom has its own level (`symptomLevels`, `domain/cycle/levels.ts`; old days use
+    `overall`). Macros for meals and the day are free; Pro keeps `eat_next` and the day analysis.
+    Food can be planned for tomorrow (`useDayParam(now, { ahead: 1 })`, only the Food page);
+    leaderboard points for it count once that day has ended (0049).
+  - Store moderation: zero tolerance terms and an explicit tick before the first post, photos from
+    accounts under 7 days held (`forum_hold_new_photos`), anonymous only from 7 days
+    (`features/community/anonymous.ts`), the `moderation` Edge Function emails reports and held
+    photos (Brevo, `_shared/moderation.ts`, marks only after sending), public `/delete-account`.
+    Community search is a round icon by the bell. `CACHE_EPOCH` `ui-27`.
