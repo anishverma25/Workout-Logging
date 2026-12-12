@@ -39,6 +39,9 @@ async function setUpRegular(page: Page) {
   await page.locator('[data-cycle-continue]').click();
   await page.getByRole('radio', { name: /^Regular periods/ }).click();
   await page.locator('[data-cycle-continue]').click();
+  // Part B, her cycle details, follows a method with periods (December 2026).
+  if (await page.locator('[data-cycle-setup="details"]').isVisible())
+    await page.locator('[data-cycle-continue]').click();
   if (await page.locator('[data-cycle-setup="hard"]').isVisible()) {
     await page.getByRole('button', { name: 'Day 1', exact: true }).click();
     await page.getByRole('button', { name: 'Cramps', exact: true }).click();

@@ -14,7 +14,7 @@ export interface TrialEndingCopy {
 }
 
 /** What every free account keeps, in the app's own words (Free and Pro table). */
-export const STAYS_FREE = `Workout logging, your full history, every record, ${FREE_ROUTINES} routines and food logging with calories stay free.`;
+export const STAYS_FREE = `Workout logging, your full history, every record, ${FREE_ROUTINES} routines and food logging with calories and macros stay free.`;
 
 export function trialEndingDue(remainingMs: number | null): boolean {
   return remainingMs !== null && remainingMs > 0 && remainingMs <= TRIAL_ENDING_DAYS * 86_400_000;

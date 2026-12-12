@@ -44,20 +44,20 @@ test('a new account is confirmed with a 6-digit code, with a spam hint and a res
   const email = uniqueEmail('code+confirm');
   await signUpWithConfirmation(page, email);
   const entry = page.locator('[data-code-entry="signup"]');
-  await expect(entry).toContainText('We sent a 6-digit code to');
+  await expect(entry).toContainText('Enter the 6-digit code sent to');
   await expect(page.locator('[data-spam-hint]')).toContainText('Spam, Junk or Promotions');
   await expect(page.locator('[data-spam-hint]')).toContainText('no-reply@macrotrophy.in');
   // Resend waits a minute, as Supabase does.
   await expect(page.locator('[data-resend-code]')).toBeDisabled();
-  await expect(page.locator('[data-resend-code]')).toContainText(/Send a new code in \d+ s/);
+  await expect(page.locator('[data-resend-code]')).toContainText(/Resend code in \d+s/);
 
   // A wrong code says so plainly; the right one confirms, signs in and opens setup.
-  await page.getByLabel('Code').fill('000000');
-  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.getByLabel('Verification code').fill('000000');
+  await page.getByRole('button', { name: 'Verify email' }).click();
   await expect(page.getByRole('alert')).toContainText('That code is wrong or has expired');
-  await page.getByLabel('Code').fill(`Code: ${await lastCode(email)}`);
-  await expect(page.getByLabel('Code')).toHaveValue(/^\d{6}$/);
-  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.getByLabel('Verification code').fill(`Code: ${await lastCode(email)}`);
+  await expect(page.getByLabel('Verification code')).toHaveValue(/^\d{6}$/);
+  await page.getByRole('button', { name: 'Verify email' }).click();
   await expect(page).toHaveURL(/\/setup/);
 });
 
@@ -72,8 +72,8 @@ test('signing in with a password before confirming offers a new code', async ({ 
   await expect(page.getByRole('alert')).toContainText('Confirm your email first');
   await page.getByRole('button', { name: 'Send me a code to confirm' }).click();
   await expect(page.locator('[data-code-entry="signup"]')).toBeVisible();
-  await page.getByLabel('Code').fill(await lastCode(email));
-  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.getByLabel('Verification code').fill(await lastCode(email));
+  await page.getByRole('button', { name: 'Verify email' }).click();
   await expect(page).not.toHaveURL(/sign-in/);
   await page.goto('/account');
   await expect(page.getByText(email)).toBeVisible();
@@ -93,7 +93,7 @@ test('an existing account signs in with an emailed code, no password', async ({ 
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.locator('[data-code-entry="signin"]')).toBeVisible();
-  await page.getByLabel('Code').fill(await lastCode(email));
+  await page.getByLabel('Verification code').fill(await lastCode(email));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).not.toHaveURL(/sign-in/);
   await page.goto('/account');
@@ -128,7 +128,7 @@ test('Continue with Google shows only once switched on, and a new account goes t
     body: JSON.stringify({ google_sign_in: true }),
   });
   try {
-    await page.goto('/sign-up');
+    await page.goto('/sign-up?next=/');
     const google = page.getByRole('button', { name: 'Continue with Google' });
     await expect(google).toBeVisible();
     await google.click();
@@ -157,7 +157,7 @@ async function logLunch(page: Page, query: string) {
   await expect(page.locator('[data-meal="lunch"]')).toContainText(/Dal/i);
 }
 
-test('logged foods show their protein to Pro and trial members, never to free ones', async ({
+test('logged foods and meals show their macros to everyone, after the trial too (December 2026)', async ({
   page,
 }) => {
   const email = await signUpFresh(page, { tag: 'food-protein' });
@@ -175,10 +175,12 @@ test('logged foods show their protein to Pro and trial members, never to free on
   await page.reload();
   await expect(page.locator('[data-meal="lunch"]')).toContainText(/Dal/i);
   await expect(page.locator('[data-meal="lunch"]')).toContainText('kcal');
-  await expect(page.locator('[data-meal="lunch"] [data-row-protein]')).toHaveCount(0);
-  // Free: no meal macros and no day macro numbers anywhere on the page, not even hidden.
-  await expect(page.locator('[data-meal-macros]')).toHaveCount(0);
-  await expect(page.locator('[data-macro-bars]')).toHaveCount(0);
+  // Macros for meals and the day are free (December 2026); the day analysis stays Pro.
+  await expect(page.locator('[data-meal="lunch"] [data-row-protein]').first()).toBeVisible();
+  await expect(page.locator('[data-meal-macros="lunch"]')).toHaveText(
+    /^P\s*\d+ g\s*C\s*\d+ g\s*F\s*\d+ g/,
+  );
+  await expect(page.locator('[data-macro-bars]')).toBeVisible();
 });
 
 test('a food saved earlier can be suggested for everyone from Food settings', async ({ page }) => {
@@ -247,7 +249,7 @@ test('the welcome screen: Google first, then email, the policies, and Back retur
     body: JSON.stringify({ google_sign_in: true }),
   });
   try {
-    await page.goto('/sign-up');
+    await page.goto('/sign-up?next=/');
     const welcome = page.locator('[data-auth-welcome="signup"]');
     await expect(welcome).toBeVisible();
     const google = welcome.getByRole('button', { name: 'Continue with Google' });

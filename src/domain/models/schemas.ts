@@ -301,8 +301,40 @@ export const Profile = z.object({
     .max(AVATAR_MAX_CHARS)
     .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)
     .nullish(),
+  /** Onboarding v2 (December 2026, migration 0049): why they train, in fixed keys. */
+  motivation: z
+    .array(z.string().regex(/^[a-z_]+$/))
+    .max(8)
+    .nullish(),
+  /** What got in the way before, in fixed keys. */
+  obstacles: z
+    .array(z.string().regex(/^[a-z_]+$/))
+    .max(8)
+    .nullish(),
+  /** An event they are training for, yyyy-mm-dd. */
+  eventDate: isoDate.nullish(),
+  /** When they committed to their first 4 weeks. */
+  committedAt: isoDateTime.nullish(),
+  /** What they want reminders for (preferences only; delivery is per device). */
+  reminderPrefs: z
+    .object({
+      trainingTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+      workout: z.boolean(),
+      meals: z.boolean(),
+      weekly: z.boolean(),
+      trialEnd: z.boolean(),
+      timezone: z.string().max(64),
+    })
+    .nullish(),
+  /** The random id made on the phone during onboarding (links the funnel and the variant). */
+  onboardingId: z.string().uuid().nullish(),
+  /** The Pro screen they saw. */
+  paywallVariant: z.enum(['a', 'b']).nullish(),
+  /** When the app guide was finished or skipped (shown once per account). */
+  guideDoneAt: isoDateTime.nullish(),
 });
 export type Profile = z.infer<typeof Profile>;
+export type ReminderPrefs = NonNullable<Profile['reminderPrefs']>;
 
 /** Tape measurements (cm) and an optional body-fat reading from a scale or scan. */
 export const BodyMeasurement = z.object({
@@ -503,6 +535,11 @@ export const CycleDayData = z
     flowSigns: z.array(z.enum(FLOW_SIGNS)).max(10).optional(),
     overall: z.enum(['none', 'mild', 'strong']).nullable().optional(),
     symptoms: z.array(z.enum(CYCLE_SYMPTOMS)).max(12).optional(),
+    /** Each symptom's own level (December 2026); older days use `overall` for all. */
+    symptomLevels: z
+      .partialRecord(z.enum(CYCLE_SYMPTOMS), z.enum(['mild', 'strong']))
+      .optional()
+      .catch(undefined),
     note: z.string().max(200).optional(),
   })
   .passthrough();

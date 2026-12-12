@@ -36,7 +36,6 @@ export function FoodCard({
 }) {
   const ctx = useFoodContextFrom(now, training);
   const toast = useToast();
-  const macros = useFeature('macro_tracking');
   const usualPro = useFeature('usual_meals');
   if (ctx.status !== 'success') return null;
   const today = toDateKey(now);
@@ -93,9 +92,7 @@ export function FoodCard({
                   )}
                 </span>
                 <span className="type-subhead block truncate text-text-2">
-                  {macros
-                    ? `Protein ${totals.proteinG.toFixed(0)}${proteinG !== null ? ` of ${proteinG}` : ''} g`
-                    : 'Protein and macros with Pro'}
+                  {`Protein ${totals.proteinG.toFixed(0)}${proteinG !== null ? ` of ${proteinG}` : ''} g`}
                 </span>
               </span>
             </Link>

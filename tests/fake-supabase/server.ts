@@ -844,6 +844,16 @@ const server = createServer(async (req, res) => {
       });
       return send(res, 200, { changed });
     }
+    // Test control, standing in for time passing: the account was made `days` ago, so rules for
+    // new accounts (anonymous posts, photos held for review) no longer apply to it.
+    if (url.pathname === '/__test/age-account' && req.method === 'POST') {
+      const { email, days = 8 } = (await readJson(req)) as { email: string; days?: number };
+      const out = await pg.query(
+        `update auth.users set created_at = now() - make_interval(days => $2::int) where email = $1`,
+        [email, Math.round(days)],
+      );
+      return send(res, 200, { changed: out.affectedRows ?? 0 });
+    }
     // Test control, standing in for a longer workout: the account's completed workouts started
     // 30 minutes before they ended, so they count on group leaderboards (10 minutes or more)
     // without a test waiting that long. Returns how many workouts the server has.
@@ -962,6 +972,10 @@ const server = createServer(async (req, res) => {
       // Subscriptions sign payment|subscription; one-time orders sign order|payment.
       const message = order_id ? `${order_id}|${payment_id}` : `${payment_id}|${subscription_id}`;
       return send(res, 200, { signature: await hmacSha256Hex(FAKE_RAZORPAY.keySecret, message) });
+    }
+    // The moderation email: no email service here, so nothing is read, marked or sent.
+    if (url.pathname === '/functions/v1/moderation') {
+      return send(res, 200, { sent: false, count: 0 });
     }
     if (url.pathname === '/functions/v1/coach') {
       return await handleCoachRoute(req, res);

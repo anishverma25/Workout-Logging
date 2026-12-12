@@ -1,3 +1,4 @@
+import { levelsOf, overallOf, type SymptomLevels } from '@/domain/cycle/levels';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AlertTriangle, Check, Droplet, HeartPulse, X } from 'lucide-react';
@@ -167,7 +168,7 @@ export function WorkoutCheckIn({
             view={view}
             day={day}
             initialLevel={(record?.level ?? day?.overall ?? null) as SymptomLevel | null}
-            initialSymptoms={record?.symptoms ?? day?.symptoms ?? []}
+            initialLevels={record ? levelsFromRecord(record, day) : levelsOf(day)}
             bleeding={!!cycle.current || !!day?.flow}
             onDone={() => setOpen(false)}
           />
@@ -177,18 +178,30 @@ export function WorkoutCheckIn({
   );
 }
 
+/** A saved check-in's symptoms with their levels: the day's own levels, else the check-in's. */
+function levelsFromRecord(
+  record: { level?: string; symptoms?: CycleSymptom[] },
+  day: CycleDayData | undefined,
+): SymptomLevels {
+  const fromDay = levelsOf(day);
+  const out: SymptomLevels = {};
+  for (const s of record.symptoms ?? [])
+    out[s] = fromDay[s] ?? (record.level === 'strong' ? 'strong' : 'mild');
+  return out;
+}
+
 function CheckInForm({
   view,
   day,
   initialLevel,
-  initialSymptoms,
+  initialLevels,
   bleeding,
   onDone,
 }: {
   view: WorkoutView;
   day: CycleDayData | undefined;
   initialLevel: SymptomLevel | null;
-  initialSymptoms: CycleSymptom[];
+  initialLevels: SymptomLevels;
   bleeding: boolean;
   onDone: () => void;
 }) {
@@ -198,7 +211,8 @@ function CheckInForm({
   const navigate = useNavigate();
   const [step, setStep] = useState<'feel' | 'options'>('feel');
   const [level, setLevel] = useState<SymptomLevel | null>(initialLevel);
-  const [symptoms, setSymptoms] = useState<CycleSymptom[]>(initialSymptoms);
+  const [levels, setLevels] = useState<SymptomLevels>(initialLevels);
+  const symptoms = useMemo(() => Object.keys(levels) as CycleSymptom[], [levels]);
   const [heavy, setHeavy] = useState(heavyFlowDay(day));
   const [picked, setPicked] = useState<SessionOption[]>([]);
   const [skipSwaps, setSkipSwaps] = useState<string[]>([]);
@@ -227,9 +241,10 @@ function CheckInForm({
   }, [records]);
 
   const checkIn = {
-    level: level === 'strong' ? ('strong' as const) : ('mild' as const),
+    level: overallOf(level, levels) === 'strong' ? ('strong' as const) : ('mild' as const),
     symptoms,
     heavyFlow: heavy,
+    levels,
   };
   const urgent = isUrgent(checkIn);
   const past = useMemo(
@@ -294,8 +309,9 @@ function CheckInForm({
       await applyCheckIn(db, {
         workoutId: view.workout.id,
         date: cycle.today,
-        level: level ?? 'none',
+        level: overallOf(level, levels) ?? 'none',
         symptoms: level === 'none' ? [] : symptoms,
+        symptomLevels: level === 'none' ? {} : levels,
         options,
         changes: c,
         planned: plannedWorkingSets(exercises, c),
@@ -344,10 +360,8 @@ function CheckInForm({
         <SymptomPicker
           level={level}
           onLevel={setLevel}
-          symptoms={symptoms}
-          onToggle={(s) =>
-            setSymptoms((xs) => (xs.includes(s) ? xs.filter((x) => x !== s) : [...xs, s]))
-          }
+          levels={levels}
+          onLevels={setLevels}
           order={chips.order}
           usualCount={chips.usual}
           label={cycle.discreet ? 'How you feel' : 'Period symptoms'}

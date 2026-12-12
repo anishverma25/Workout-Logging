@@ -63,14 +63,15 @@ async function addWeighIn(page: Page, kg: string, { navigate = true } = {}) {
 
 const syncStatus = (page: Page) => page.getByRole('status', { name: 'Sync status' });
 
-test('every screen needs an account, and the first visit opens the tour', async ({ page }) => {
-  // First visit on this device: the tour, with where they were going kept.
+test('every screen needs an account, and the first visit opens the welcome', async ({ page }) => {
+  // First visit on this device: the onboarding's Welcome (December 2026), with where they were
+  // going kept.
   await page.goto('/account');
-  await expect(page).toHaveURL(/\/welcome\?next=%2Faccount$/);
-  await expect(page.getByRole('button', { name: 'Take the tour' })).toBeVisible();
+  await expect(page).toHaveURL(/\/start\?next=%2Faccount$/);
+  await expect(page.locator('[data-ob-new]')).toBeVisible();
 
-  // Leaving the tour by its Sign in link keeps where they were going.
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  // Its Sign in link keeps where they were going.
+  await page.locator('[data-ob-signin]').click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
 
@@ -142,7 +143,7 @@ test('sign-in errors are clear and specific', async ({ page }) => {
 
 test('projects that require email confirmation get a check-your-email screen', async ({ page }) => {
   const email = uniqueEmail('x+confirm');
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);

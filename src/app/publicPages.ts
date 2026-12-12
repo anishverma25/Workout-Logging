@@ -87,6 +87,15 @@ export const PUBLIC_PAGES: PublicPage[] = [
     noindex: true,
   },
   {
+    path: '/start',
+    title: 'Get started | Macrotrophy',
+    description:
+      'Answer a few questions and get a training and food plan made for you, then save it with a free account.',
+    // The new onboarding (December 2026): screens drawn by the app, kept out of search results.
+    inSitemap: false,
+    noindex: true,
+  },
+  {
     path: '/sign-in',
     title: 'Sign in | Macrotrophy',
     description: 'Sign in to Macrotrophy to log your workouts and see your progress.',
@@ -119,6 +128,12 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: '/contact',
     title: 'Contact us | Macrotrophy',
     description: 'How to reach the Macrotrophy team, by email or on Instagram.',
+    inSitemap: true,
+  },
+  {
+    path: '/delete-account',
+    title: 'Delete your account | Macrotrophy',
+    description: 'How to delete your Macrotrophy account and the data stored with it.',
     inSitemap: true,
   },
 ];

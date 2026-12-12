@@ -14,7 +14,7 @@ test.beforeEach(({ page }) => {
 test('a new account imports from Hevy, checks the matches, and carries on in setup', async ({
   page,
 }) => {
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('hevy'));
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);

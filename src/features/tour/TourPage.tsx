@@ -61,6 +61,8 @@ import { formatWeightValue, toDisplayWeight, type WeightUnit } from '@/lib/units
  * database, so it can never mix with the person's own data.
  */
 export function TourPage() {
+  // New visitors land on the onboarding's Welcome (December 2026, RequireAccount); the tour
+  // stays for anyone who opens it on purpose (the landing page's Take the tour, More).
   usePageMeta('/welcome');
   const navigate = useNavigate();
   const [params] = useSearchParams();

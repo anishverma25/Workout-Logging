@@ -46,9 +46,10 @@ test.describe('after early access ends', () => {
       await expect(findings).toHaveAttribute('href', '/pro');
     }
 
-    // Free counts calories; macros and Eat next are Pro.
+    // Macros for meals and the day are free (December 2026); the day analysis and Eat next are Pro.
     await page.goto('/food');
-    await expect(page.locator('[data-macros-locked]')).toBeVisible();
+    await expect(page.locator('[data-macro-bars]')).toBeVisible();
+    await expect(page.locator('[data-macros-locked]')).toHaveCount(0);
     // Free keeps 2 routines: the demo athlete has more, so a new one leads to Pro.
     await page.goto('/routines');
     await expect(page.locator('[data-routine-allowance]')).toContainText(

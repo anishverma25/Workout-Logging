@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { Bell, MessageCircleQuestion, PenLine, Plus, UserRound } from 'lucide-react';
+import { Bell, MessageCircleQuestion, PenLine, Plus, Search, UserRound } from 'lucide-react';
 import { useRemote } from '@/app/community';
 import { getFeed, getMe, TOPICS, type FeedMode, type Post, type Topic } from '@/app/forum';
 import { PageHeader } from '@/app/layout/PageHeader';
@@ -35,6 +35,12 @@ export function CommunityPage() {
   const [mode, setMode] = useState<FeedMode>('for_you');
   const [topic, setTopic] = useState<Topic | null>(null);
   const [query, setQuery] = useState('');
+  // Search opens from the round button beside the bell (December 2026), not a standing bar.
+  const [searching, setSearching] = useState(false);
+  const searchBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (searching) searchBox.current?.querySelector('input')?.focus();
+  }, [searching]);
   const [debounced, setDebounced] = useState('');
   const actions = useRef<HTMLDivElement>(null);
   const [showFab, setShowFab] = useState(false);
@@ -77,6 +83,16 @@ export function CommunityPage() {
         tight
         actions={
           <>
+            <button
+              type="button"
+              aria-label="Search Community"
+              aria-expanded={searching}
+              onClick={() => setSearching(true)}
+              className="pressable tap-target inline-flex size-9 items-center justify-center rounded-full bg-fill text-text-1"
+              data-search-open
+            >
+              <Search className="size-[1.125rem]" aria-hidden />
+            </button>
             <Link
               to="/community/activity"
               aria-label={unread ? `Activity, ${unread} new` : 'Activity'}
@@ -119,12 +135,28 @@ export function CommunityPage() {
               />
             </div>
 
-            <SearchField
-              label="Search Community"
-              placeholder="Search questions and journeys"
-              value={query}
-              onChange={setQuery}
-            />
+            {searching || query ? (
+              <div ref={searchBox} className="flex items-center gap-2" data-search-row>
+                <SearchField
+                  label="Search Community"
+                  placeholder="Search questions and journeys"
+                  value={query}
+                  onChange={setQuery}
+                  className="min-w-0 flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setSearching(false);
+                  }}
+                  className="pressable type-body tap-target shrink-0 px-1 font-medium text-lime"
+                  data-search-cancel
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : null}
 
             <div ref={pin} aria-hidden className="-mb-3 h-px" />
             <div

@@ -17,6 +17,15 @@ export interface ProfileInput {
   proteinTargetG?: number | null;
   dietType?: Profile['dietType'];
   katoriMl?: number | null;
+  /** Onboarding v2 fields (migration 0049). */
+  motivation?: Profile['motivation'];
+  obstacles?: Profile['obstacles'];
+  eventDate?: Profile['eventDate'];
+  committedAt?: Profile['committedAt'];
+  reminderPrefs?: Profile['reminderPrefs'];
+  onboardingId?: Profile['onboardingId'];
+  paywallVariant?: Profile['paywallVariant'];
+  guideDoneAt?: Profile['guideDoneAt'];
 }
 
 export class ProfileError extends Error {}
@@ -145,5 +154,27 @@ export async function saveTargetSettings(
     const current = await ownProfile(db);
     if (!current) throw new ProfileError('Set up your profile first.');
     await patchRecord<Profile>(db, 'profiles', current.id, changes as Partial<Profile>);
+  });
+}
+
+/** Onboarding fields that change after setup: reminder choices and when the guide was done. */
+export type OnboardingFields = Pick<
+  ProfileInput,
+  'reminderPrefs' | 'guideDoneAt' | 'committedAt' | 'paywallVariant'
+>;
+
+/** Saves onboarding fields on the person's own profile. Does nothing without a profile. */
+export async function saveOnboardingFields(
+  db: WorkoutDatabase,
+  fields: OnboardingFields,
+): Promise<boolean> {
+  const changes = Object.fromEntries(
+    Object.entries(fields).filter(([, v]) => v !== undefined),
+  ) as Partial<Profile>;
+  return db.transaction('rw', [db.profiles, db.outbox], async () => {
+    const current = await ownProfile(db);
+    if (!current) return false;
+    await patchRecord<Profile>(db, 'profiles', current.id, changes);
+    return true;
   });
 }

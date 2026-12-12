@@ -1,3 +1,4 @@
+import { levelsOf, overallOf, type SymptomLevels } from '@/domain/cycle/levels';
 import { useState, type ReactNode } from 'react';
 import { BottomSheet, PrimaryButton, SecondaryButton, TextButton } from '@/components/kit';
 import { Minus, Plus } from 'lucide-react';
@@ -117,7 +118,8 @@ function DayForm({
   const [changes, setChanges] = useState(d.changes ?? 0);
   const [signs, setSigns] = useState<string[]>(d.flowSigns ?? []);
   const [overall, setOverall] = useState<'none' | 'mild' | 'strong' | ''>(d.overall ?? '');
-  const [symptoms, setSymptoms] = useState<CycleSymptom[]>(d.symptoms ?? []);
+  const [levels, setLevels] = useState<SymptomLevels>(() => levelsOf(d));
+  const symptoms = Object.keys(levels) as CycleSymptom[];
   const [note, setNote] = useState(d.note ?? '');
   const [askSpotting, setAskSpotting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,9 +151,10 @@ function DayForm({
         cupMl: uses.has('cup') ? cupMl : undefined,
         changes: uses.has('cloth') || uses.has('underwear') ? changes : undefined,
         flowSigns: signs as CycleDayData['flowSigns'],
-        overall: overall || null,
-        // Symptoms count only on a Mild or Strong day.
+        overall: overallOf(overall || null, levels),
+        // Symptoms count only on a Mild or Strong day, each with its own level.
         symptoms: overall === 'mild' || overall === 'strong' ? symptoms : [],
+        symptomLevels: overall === 'mild' || overall === 'strong' ? levels : {},
         note: note.trim(),
       });
       toast('Saved');
@@ -268,14 +271,13 @@ function DayForm({
         <SymptomPicker
           level={overall || null}
           onLevel={(l) => setOverall(l)}
-          symptoms={symptoms}
-          onToggle={(v) =>
-            setSymptoms((xs) => (xs.includes(v) ? xs.filter((x) => x !== v) : [...xs, v]))
-          }
+          levels={levels}
+          onLevels={setLevels}
           order={symptomOrder}
           usualCount={usualSymptoms}
         />
-        {symptoms.includes('dizziness') || symptoms.includes('breathlessness') ? (
+        {(overall === 'mild' || overall === 'strong') &&
+        (symptoms.includes('dizziness') || symptoms.includes('breathlessness')) ? (
           <p
             className="type-meta mt-3 rounded-card bg-warning-dim px-3.5 py-3 text-text-1"
             role="note"

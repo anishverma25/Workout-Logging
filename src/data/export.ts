@@ -1,3 +1,4 @@
+import { levelOf } from '@/domain/cycle/levels';
 import { isSideSet, setVolumeLoad } from '@/domain/analytics/volume';
 import type { ActivityLog, CycleEntry, FoodLog, WaterLog } from '@/domain/models/schemas';
 import { buildSessions, type TrainingData } from '@/domain/analytics/sessions';
@@ -230,6 +231,7 @@ export function cycleCsv(entries: CycleEntry[]): string {
       'flow_signs',
       'symptoms_overall',
       'symptoms',
+      'symptom_levels',
       'note',
     ],
     ...days.map((e) => {
@@ -249,6 +251,7 @@ export function cycleCsv(entries: CycleEntry[]): string {
         (d.flowSigns ?? []).join(' '),
         d.overall ?? '',
         (d.symptoms ?? []).join(' '),
+        (d.symptoms ?? []).map((s) => `${s}:${levelOf(d, s)}`).join(' '),
         d.note ?? '',
       ];
     }),

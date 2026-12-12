@@ -1,14 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { ChevronLeft, Droplet, EyeOff, Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import {
-  OptionCard,
-  PrimaryButton,
-  SecondaryButton,
-  Switch,
-  TextButton,
-  TextField,
-} from '@/components/kit';
+import { Droplet, EyeOff, Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { PrimaryButton, SecondaryButton, Switch, TextField } from '@/components/kit';
+import { ChoiceList, ObPrimary, ObScreen, ObSecondary } from '@/features/onboarding/ui';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { setUpHealth } from '@/data/repositories/health';
@@ -33,7 +27,7 @@ import {
 import { Under18Notice } from './parts';
 import { confirmAdult, declineInvite, useCycle } from './useCycle';
 
-type Step = 'invite' | 'age' | 'young' | 'help' | 'cycle' | 'hard' | 'privacy';
+type Step = 'invite' | 'age' | 'young' | 'help' | 'cycle' | 'details' | 'hard' | 'privacy';
 type Module = (typeof HEALTH_MODULES)[number];
 type HardDay = (typeof HARD_DAYS)[number];
 type Product = (typeof PERIOD_PRODUCTS)[number];
@@ -91,14 +85,15 @@ export function CycleSetupPage() {
   const flow = (after: Step[]) => setSteps([...plan.slice(0, at + 1), ...after]);
 
   const forward = () => {
+    // Part A (the method) leads to part B (her cycle details) whenever her method has bleeds,
+    // so follow-up questions are never hidden under the button (design audit, December 2026).
     if (step === 'cycle' && context && !hasPeriods(context)) {
-      // No hard days or products to ask: straight to privacy.
-      setSteps(plan.filter((s) => s !== 'hard'));
+      setSteps([...plan.slice(0, at + 1), 'privacy']);
       setAt((i) => i + 1);
       return;
     }
-    if (step === 'cycle' && context && hasPeriods(context) && !plan.includes('hard')) {
-      setSteps([...plan.slice(0, at + 1), 'hard', 'privacy']);
+    if (step === 'cycle' && context && hasPeriods(context)) {
+      setSteps([...plan.slice(0, at + 1), 'details', 'hard', 'privacy']);
     }
     setAt((i) => i + 1);
   };
@@ -186,264 +181,255 @@ export function CycleSetupPage() {
       </PrimaryButton>
     ) : (
       <>
-        <PrimaryButton
-          block
-          disabled={step === 'cycle' && !context}
-          onClick={forward}
-          data-cycle-continue
-        >
-          Continue
-        </PrimaryButton>
-        {step === 'cycle' ? null : (
-          <TextButton className="self-center" onClick={forward}>
-            Skip
-          </TextButton>
+        <ObPrimary disabled={step === 'cycle' && !context} onClick={forward} data-cycle-continue>
+          {step === 'cycle' && context && hasPeriods(context) ? 'Next: cycle details' : 'Continue'}
+        </ObPrimary>
+        {step === 'cycle' || step === 'details' ? null : (
+          <ObSecondary onClick={forward}>Skip</ObSecondary>
         )}
       </>
     );
 
+  const counted: Step = step === 'details' ? 'cycle' : step;
   return (
-    <div className="flex min-h-dvh flex-col bg-bg pt-safe" data-cycle-setup={step}>
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-safe">
-        <header className="chrome flex h-14 items-center justify-between gap-3">
-          {step !== 'invite' ? (
-            <button
-              type="button"
-              onClick={back}
-              className="pressable tap-target type-body -ml-2 inline-flex h-11 items-center gap-0.5 rounded-field pr-2 font-medium text-text-1"
-            >
-              <ChevronLeft className="size-6" strokeWidth={1.75} aria-hidden />
-              Back
-            </button>
-          ) : (
-            <span />
-          )}
-          {plan.length > 1 && step !== 'invite' && step !== 'young' && step !== 'age' ? (
+    <div data-cycle-setup={step}>
+      <ObScreen
+        onBack={step !== 'invite' ? back : undefined}
+        aside={
+          plan.length > 1 && step !== 'invite' && step !== 'young' && step !== 'age' ? (
             <span className="type-meta tabular text-text-2" aria-live="polite">
-              {plan.filter((s) => s !== 'invite').indexOf(step) + 1} of{' '}
-              {plan.filter((s) => s !== 'invite').length}
+              {plan.filter((s): s is Step => s !== 'invite' && s !== 'details').indexOf(counted) +
+                1}{' '}
+              of {plan.filter((s): s is Step => s !== 'invite' && s !== 'details').length}
             </span>
-          ) : null}
-        </header>
+          ) : null
+        }
+        footer={footer}
+      >
+        {step === 'invite' ? <Invite /> : null}
 
-        <main className="flex flex-1 flex-col pt-2">
-          {step === 'invite' ? <Invite /> : null}
+        {step === 'age' ? (
+          <Question title="Are you 18 or over?">
+            <p className="type-body text-text-2">
+              Tracking your cycle is for adults for now. We ask once.
+            </p>
+          </Question>
+        ) : null}
 
-          {step === 'age' ? (
-            <Question title="Are you 18 or over?">
-              <p className="type-body text-text-2">
-                Tracking your cycle is for adults for now. We ask once.
-              </p>
-            </Question>
-          ) : null}
+        {step === 'young' ? <Under18Notice /> : null}
 
-          {step === 'young' ? <Under18Notice /> : null}
+        {step === 'help' ? (
+          <Question title="What would help?" sub="Pick any. You can change this later.">
+            <ChoiceList
+              label="What would help"
+              multiple
+              value={modules}
+              onChange={(m: Module) =>
+                setModules((x) => (x.includes(m) ? x.filter((y) => y !== m) : [...x, m]))
+              }
+              choices={(Object.keys(MODULE_LABEL) as Module[]).map((m) => ({
+                value: m,
+                label: MODULE_LABEL[m].label,
+                detail: MODULE_LABEL[m].later ? 'Coming soon' : undefined,
+              }))}
+            />
+            <p className="type-meta mt-4 text-text-2">
+              We’ll turn the coming ones on for you when they arrive.
+            </p>
+          </Question>
+        ) : null}
 
-          {step === 'help' ? (
-            <Question title="What would help?" sub="Pick any. You can change this later.">
-              <div className="flex flex-col gap-2" role="group" aria-label="What would help">
-                {(Object.keys(MODULE_LABEL) as Module[]).map((m) => (
-                  <OptionCard
-                    key={m}
-                    role="checkbox"
-                    title={MODULE_LABEL[m].label}
-                    description={
-                      MODULE_LABEL[m].later ? 'Coming soon. We’ll turn it on for you.' : undefined
-                    }
-                    selected={modules.includes(m)}
-                    onSelect={() =>
-                      setModules((x) => (x.includes(m) ? x.filter((y) => y !== m) : [...x, m]))
-                    }
+        {step === 'cycle' ? (
+          <Question
+            title="Your cycle right now"
+            sub="Choose what best describes your current situation. No brands or doses."
+          >
+            <ChoiceList
+              label="Your cycle right now"
+              value={context}
+              onChange={(v: CycleContext) => setContext(v)}
+              choices={CONTEXT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+          </Question>
+        ) : null}
+
+        {step === 'details' && context ? (
+          <Question
+            title="Tell us about your cycle"
+            sub="Share what you know. It’s okay if you’re unsure."
+          >
+            <div className="flex flex-col gap-7">
+              <div>
+                <TextField
+                  look="auth"
+                  label={context === 'pill' ? 'Last bleed start' : 'Last period start'}
+                  type="date"
+                  value={noMemory ? '' : lastStart}
+                  max={today}
+                  disabled={noMemory}
+                  onChange={(e) => setLastStart(e.target.value)}
+                  className="[&_input]:[color-scheme:dark]"
+                  data-last-start
+                />
+                <label className="mt-3 flex min-h-11 items-center gap-3 text-[0.9375rem] text-text-1">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-[var(--lime)]"
+                    checked={noMemory}
+                    onChange={(e) => setNoMemory(e.target.checked)}
+                    data-no-memory
                   />
-                ))}
+                  I don’t remember
+                </label>
               </div>
-            </Question>
-          ) : null}
-
-          {step === 'cycle' ? (
-            <Question
-              title="Your cycle right now"
-              sub="This sets what the app expects. No brands or doses."
-            >
-              <div
-                className="flex flex-col gap-2"
-                role="radiogroup"
-                aria-label="Your cycle right now"
-              >
-                {CONTEXT_OPTIONS.map((o) => (
-                  <OptionCard
-                    key={o.value}
-                    title={o.label}
-                    description={o.detail}
-                    selected={context === o.value}
-                    onSelect={() => setContext(o.value)}
-                  />
-                ))}
-              </div>
-              {context && hasPeriods(context) ? (
-                <div className="mt-8 flex flex-col gap-4">
-                  <div>
-                    <TextField
-                      label={
-                        context === 'pill'
-                          ? 'When did your last bleed start?'
-                          : 'When did your last period start?'
-                      }
-                      type="date"
-                      value={noMemory ? '' : lastStart}
-                      max={today}
-                      disabled={noMemory}
-                      onChange={(e) => setLastStart(e.target.value)}
-                    />
-                    <label className="type-meta mt-2 flex items-center gap-2 text-text-2">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-[var(--lime)]"
-                        checked={noMemory}
-                        onChange={(e) => setNoMemory(e.target.checked)}
-                      />
-                      I don’t remember
-                    </label>
+              {ASKS_LENGTH.includes(context) ? (
+                <div>
+                  <p className="mb-2 text-sm leading-5 font-medium text-text-1/80">
+                    Usual cycle length
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label="Usual cycle length"
+                    className="grid grid-cols-2 gap-2"
+                  >
+                    {(Object.keys(LENGTH_LABEL) as Length[]).map((v) => {
+                      const on = length === v;
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setLength(on ? null : v)}
+                          className={cn(
+                            'pressable min-h-12 rounded-[0.75rem] px-3 text-[0.9375rem] font-medium transition-colors',
+                            v === 'unknown' && 'col-span-2',
+                            on
+                              ? 'bg-lime-dim text-text-1 ring-1 ring-lime ring-inset'
+                              : 'bg-surface text-text-1 ring-1 ring-border-strong ring-inset',
+                          )}
+                          data-length={v}
+                        >
+                          {LENGTH_LABEL[v]}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {ASKS_LENGTH.includes(context) ? (
-                    <div>
-                      <p className="type-subhead mb-2 font-semibold text-text-1">
-                        How long is your cycle usually?
-                      </p>
-                      <ChoiceRow
-                        label="Usual cycle length"
-                        options={(Object.keys(LENGTH_LABEL) as Length[]).map((v) => ({
-                          value: v,
-                          label: LENGTH_LABEL[v],
-                        }))}
-                        value={length ? [length] : []}
-                        onToggle={(v) => setLength(v === length ? null : v)}
-                      />
-                      <p className="type-meta mt-2 text-text-3">
-                        From your first period start to the next one.
-                      </p>
-                    </div>
-                  ) : null}
+                  <p className="type-meta mt-2 text-text-2">
+                    From the start of one period to the start of the next.
+                  </p>
                 </div>
               ) : null}
-            </Question>
-          ) : null}
+            </div>
+          </Question>
+        ) : null}
 
-          {step === 'hard' ? (
-            <Question
-              title="Your usual hard days"
-              sub="So the app can help from your first week. Your own logs take over later."
-            >
-              <div className="flex flex-col gap-7">
-                <div>
-                  <p className="type-subhead mb-2 font-semibold text-text-1">
-                    Which days are usually hardest?
-                  </p>
-                  <ChoiceRow
-                    label="Hardest days"
-                    options={(Object.keys(HARD_DAY_LABEL) as HardDay[]).map((v) => ({
-                      value: v,
-                      label: HARD_DAY_LABEL[v],
-                    }))}
-                    value={hard}
-                    onToggle={(v) =>
-                      setHard((x) =>
-                        v === 'none'
-                          ? x.includes('none')
-                            ? []
-                            : ['none']
-                          : x.includes(v)
-                            ? x.filter((y) => y !== v)
-                            : [...x.filter((y) => y !== 'none'), v],
-                      )
-                    }
-                  />
-                </div>
-                <div>
-                  <p className="type-subhead mb-2 font-semibold text-text-1">
-                    What usually bothers you most?
-                  </p>
-                  <ChoiceRow
-                    label="What bothers you most"
-                    options={[
-                      ...USUAL.map((v) => ({ value: v as string, label: SYMPTOM_LABEL[v] })),
-                      { value: 'heavy_flow', label: 'Heavy flow' },
-                      { value: 'nothing', label: 'Nothing much' },
-                    ]}
-                    value={usual}
-                    onToggle={(v) =>
-                      setUsual((x) =>
-                        v === 'nothing'
-                          ? x.includes('nothing')
-                            ? []
-                            : ['nothing']
-                          : x.includes(v)
-                            ? x.filter((y) => y !== v)
-                            : [...x.filter((y) => y !== 'nothing'), v],
-                      )
-                    }
-                  />
-                </div>
-                <div>
-                  <p className="type-subhead mb-2 font-semibold text-text-1">What do you use?</p>
-                  <ChoiceRow
-                    label="What you use"
-                    options={(Object.keys(PRODUCT_LABEL) as Product[]).map((v) => ({
-                      value: v,
-                      label: PRODUCT_LABEL[v],
-                    }))}
-                    value={products}
-                    onToggle={(v) =>
-                      setProducts((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]))
-                    }
-                  />
-                  <p className="type-meta mt-2 text-text-3">
-                    This sets how you log flow. You can change it any time.
-                  </p>
-                </div>
-              </div>
-            </Question>
-          ) : null}
-
-          {step === 'privacy' ? (
-            <Question title="Private, in plain words">
-              <ul className="flex flex-col gap-4">
-                <Pledge icon={<Lock />} title="Only you can read it">
-                  Saved to your account so it is on every device you sign in on. Nobody else can
-                  read it, including other members.
-                </Pledge>
-                <Pledge icon={<ShieldCheck />} title="Never shared">
-                  Never in Community, groups, leaderboards, share cards or your weekly report, and
-                  never sent to Macrotrophy AI.
-                </Pledge>
-                <Pledge icon={<Sparkles />} title="Delete any time">
-                  One tap on the page deletes all of it, on every device.
-                </Pledge>
-              </ul>
-              <div className="mt-8 flex items-center gap-3 rounded-card bg-surface px-4 py-3.5">
-                <EyeOff className="size-5 shrink-0 text-text-2" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span id="discreet-label" className="type-headline block text-text-1">
-                    Discreet mode
-                  </span>
-                  <span className="type-meta block text-text-2">
-                    Nothing about periods on Home, and the page is called “Health” in More.
-                  </span>
-                </span>
-                <Switch
-                  checked={discreet}
-                  onChange={setDiscreet}
-                  aria-labelledby="discreet-label"
+        {step === 'hard' ? (
+          <Question
+            title="Your usual hard days"
+            sub="So the app can help from your first week. Your own logs take over later."
+          >
+            <div className="flex flex-col gap-7">
+              <div>
+                <p className="type-subhead mb-2 font-semibold text-text-1">
+                  Which days are usually hardest?
+                </p>
+                <ChoiceRow
+                  label="Hardest days"
+                  options={(Object.keys(HARD_DAY_LABEL) as HardDay[]).map((v) => ({
+                    value: v,
+                    label: HARD_DAY_LABEL[v],
+                  }))}
+                  value={hard}
+                  onToggle={(v) =>
+                    setHard((x) =>
+                      v === 'none'
+                        ? x.includes('none')
+                          ? []
+                          : ['none']
+                        : x.includes(v)
+                          ? x.filter((y) => y !== v)
+                          : [...x.filter((y) => y !== 'none'), v],
+                    )
+                  }
                 />
               </div>
-            </Question>
-          ) : null}
+              <div>
+                <p className="type-subhead mb-2 font-semibold text-text-1">
+                  What usually bothers you most?
+                </p>
+                <ChoiceRow
+                  label="What bothers you most"
+                  options={[
+                    ...USUAL.map((v) => ({ value: v as string, label: SYMPTOM_LABEL[v] })),
+                    { value: 'heavy_flow', label: 'Heavy flow' },
+                    { value: 'nothing', label: 'Nothing much' },
+                  ]}
+                  value={usual}
+                  onToggle={(v) =>
+                    setUsual((x) =>
+                      v === 'nothing'
+                        ? x.includes('nothing')
+                          ? []
+                          : ['nothing']
+                        : x.includes(v)
+                          ? x.filter((y) => y !== v)
+                          : [...x.filter((y) => y !== 'nothing'), v],
+                    )
+                  }
+                />
+              </div>
+              <div>
+                <p className="type-subhead mb-2 font-semibold text-text-1">What do you use?</p>
+                <ChoiceRow
+                  label="What you use"
+                  options={(Object.keys(PRODUCT_LABEL) as Product[]).map((v) => ({
+                    value: v,
+                    label: PRODUCT_LABEL[v],
+                  }))}
+                  value={products}
+                  onToggle={(v) =>
+                    setProducts((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]))
+                  }
+                />
+                <p className="type-meta mt-2 text-text-3">
+                  This sets how you log flow. You can change it any time.
+                </p>
+              </div>
+            </div>
+          </Question>
+        ) : null}
 
-          <div className="sticky bottom-0 z-10 mt-auto flex flex-col gap-2 bg-bg pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            {footer}
-          </div>
-        </main>
-      </div>
+        {step === 'privacy' ? (
+          <Question title="Private, in plain words">
+            <ul className="flex flex-col gap-4">
+              <Pledge icon={<Lock />} title="Only you can read it">
+                Saved to your account so it is on every device you sign in on. Nobody else can read
+                it, including other members.
+              </Pledge>
+              <Pledge icon={<ShieldCheck />} title="Never shared">
+                Never in Community, groups, leaderboards, share cards or your weekly report, and
+                never sent to Macrotrophy AI.
+              </Pledge>
+              <Pledge icon={<Sparkles />} title="Delete any time">
+                One tap on the page deletes all of it, on every device.
+              </Pledge>
+            </ul>
+            <div className="mt-8 flex items-center gap-3 rounded-card bg-surface px-4 py-3.5">
+              <EyeOff className="size-5 shrink-0 text-text-2" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span id="discreet-label" className="type-headline block text-text-1">
+                  Discreet mode
+                </span>
+                <span className="type-meta block text-text-2">
+                  Nothing about periods on Home, and the page is called “Health” in More.
+                </span>
+              </span>
+              <Switch checked={discreet} onChange={setDiscreet} aria-labelledby="discreet-label" />
+            </div>
+          </Question>
+        ) : null}
+      </ObScreen>
     </div>
   );
 }

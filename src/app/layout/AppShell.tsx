@@ -1,5 +1,6 @@
 import { WhatsNew } from './WhatsNew';
 import { SetupGate } from './SetupGate';
+import { AppGuideGate } from '@/features/onboarding/AppGuideGate';
 import { RestoreExpired } from '@/features/brain/RestoreExpired';
 import { Suspense, useEffect, useRef, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
@@ -54,6 +55,7 @@ export function AppShell() {
           <WhatsNew />
           <SetupGate />
           <RestoreExpired />
+          <AppGuideGate />
           <StartWorkoutProvider>
             <Suspense fallback={null}>
               <div key={pathname} className="page-in">
@@ -184,6 +186,7 @@ function SidebarLink({ item }: { item: NavItem }) {
       to={item.to}
       end={item.to === '/'}
       onClick={(e) => tap(item.to, e)}
+      data-tab={item.to}
       className={({ isActive }) =>
         cn(
           'pressable chrome type-body flex h-11 items-center gap-3 rounded-field px-3 font-medium',
@@ -283,6 +286,7 @@ function BottomNav() {
                   tap(item.to, e);
                 }}
                 aria-current={active ? 'page' : undefined}
+                data-tab={item.to}
                 className={cn(
                   'pressable type-caption flex flex-1 flex-col items-center justify-center gap-0.5',
                   active ? 'font-semibold text-lime' : 'text-text-2',

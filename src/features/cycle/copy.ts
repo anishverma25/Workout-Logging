@@ -67,9 +67,9 @@ export const HARD_DAY_LABEL: Record<(typeof HARD_DAYS)[number], string> = {
 };
 
 export const LENGTH_LABEL: Record<(typeof STATED_LENGTHS)[number], string> = {
-  '21_25': 'About 21 to 25 days',
-  '26_30': 'About 26 to 30 days',
-  '31_35': 'About 31 to 35 days',
+  '21_25': '21 to 25 days',
+  '26_30': '26 to 30 days',
+  '31_35': '31 to 35 days',
   varies: 'It varies',
   unknown: 'I don’t know',
 };
@@ -80,7 +80,7 @@ export const MODULE_LABEL: Record<
   { label: string; later?: boolean }
 > = {
   tracking: { label: 'Track my period and symptoms' },
-  hard_days: { label: 'Better sessions on hard days', later: true },
+  hard_days: { label: 'Better sessions on hard days' },
   weight: { label: 'Stop my period from messing up my weight and calories' },
   heavy: { label: 'Heavy periods' },
   nutrients: { label: 'Iron and calcium from my food', later: true },
@@ -92,9 +92,9 @@ export const CONTEXT_OPTIONS: { value: CycleContext; label: string; detail?: str
   { value: 'regular', label: METHOD_RULES.regular.label },
   { value: 'irregular', label: METHOD_RULES.irregular.label },
   { value: 'pill', label: METHOD_RULES.pill.label },
-  { value: 'hormonal_coil', label: METHOD_RULES.hormonal_coil.label, detail: 'For example Mirena' },
+  { value: 'hormonal_coil', label: 'Hormonal IUD (for example Mirena)' },
   { value: 'implant_injection', label: METHOD_RULES.implant_injection.label },
-  { value: 'copper_coil', label: METHOD_RULES.copper_coil.label },
+  { value: 'copper_coil', label: 'Copper IUD (Copper-T)' },
   { value: 'no_periods', label: METHOD_RULES.no_periods.label },
   { value: 'pregnant', label: METHOD_RULES.pregnant.label },
   { value: 'not_say', label: METHOD_RULES.not_say.label },

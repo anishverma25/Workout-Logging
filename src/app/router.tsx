@@ -58,11 +58,28 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     lazy: page(() => import('@/features/legal/LegalPage'), 'ContactPage'),
   },
+  // How to delete an account, readable without one (Google Play, December 2026).
+  {
+    path: 'delete-account',
+    errorElement: <RouteError />,
+    lazy: page(() => import('@/features/legal/LegalPage'), 'DeleteAccountPage'),
+  },
   // A routine someone sent as a link: readable without an account, added with one.
   {
     path: 'r',
     errorElement: <RouteError />,
     lazy: page(() => import('@/features/routines/SharedRoutinePage'), 'SharedRoutinePage'),
+  },
+  // The new onboarding (December 2026): the plan first, without an account, then saving it.
+  {
+    path: 'start',
+    errorElement: <RouteError />,
+    lazy: page(() => import('@/features/onboarding/OnboardingPage'), 'OnboardingPage'),
+  },
+  {
+    path: 'start/save',
+    errorElement: <RouteError />,
+    lazy: page(() => import('@/features/onboarding/SavePlanPage'), 'SavePlanPage'),
   },
   // Getting into an account, reachable without one.
   {
@@ -112,6 +129,19 @@ export const router = createBrowserRouter([
       {
         path: 'cycle/setup',
         lazy: page(() => import('@/features/cycle/CycleSetupPage'), 'CycleSetupPage'),
+      },
+      // Onboarding, once the account exists: the plan moves in, the Pro screen, the import question.
+      {
+        path: 'start/finish',
+        lazy: page(() => import('@/features/onboarding/FinishPage'), 'FinishPage'),
+      },
+      {
+        path: 'plan-ready',
+        lazy: page(() => import('@/features/pro/paywall/PlanReadyPage'), 'PlanReadyPage'),
+      },
+      {
+        path: 'start/import',
+        lazy: page(() => import('@/features/onboarding/ImportQuestionPage'), 'ImportQuestionPage'),
       },
       // Bringing history over from any other app: setup's first step, More and Settings.
       {

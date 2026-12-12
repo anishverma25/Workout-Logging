@@ -8,7 +8,7 @@ export interface LegalSection {
 }
 
 export interface LegalDocument {
-  slug: 'terms' | 'privacy' | 'refunds' | 'contact';
+  slug: 'terms' | 'privacy' | 'refunds' | 'contact' | 'delete-account';
   title: string;
   /** Short name for footer links. */
   label: string;
@@ -35,6 +35,15 @@ export const TERMS: LegalDocument = {
         'An account needs a real email address. You are responsible for keeping your password safe and for what happens under your account.',
         'If you are under 18, use Macrotrophy with the permission of a parent or guardian.',
         'Do not misuse the app: no attempts to break it, scrape it, resell it or get around its limits.',
+      ],
+    },
+    // Added December 2026, for the app stores (Apple 1.2, Google user-generated content).
+    {
+      heading: 'Community and what you post',
+      paragraphs: [
+        'Community, groups and leaderboards are for members helping each other. There is zero tolerance for objectionable content or abusive users: no harassment, threats, hate, sexual or violent content, nudity, sharing other people’s photos or private details, dangerous advice, drug sourcing, scams or spam. You agree to these rules before your first post.',
+        'You can report any post, reply, photo or member, and block any member, from the post or their name. We review reports within 24 hours. We remove content that breaks these rules and can mute or remove the account that posted it, including posts made anonymously. Photos from accounts in their first 7 days are checked before others see them.',
+        'You keep ownership of what you post and let us show it in Macrotrophy. You can delete your posts at any time.',
       ],
     },
     {
@@ -124,6 +133,7 @@ export const PRIVACY: LegalDocument = {
         'Technical error reports when something in the app breaks, and which first steps you reached (finished the tour, set up, first workout, first food day): the screen, the app version and the error text. Never your food, notes, Macrotrophy AI messages or email.',
         'Your Pro status and the plan you chose.',
         // Added December 2026.
+        'Your answers to the first questions before you create an account (goal, why, what gets in the way, experience, days, equipment, body, food). They stay on your phone until you create the account and are then saved with your profile. While you answer, the app also records which question screens were reached, with a random number for that visit and no name, email or answers, to see where people stop. That record is joined to your account once you create it and kept for 90 days.',
         "Where you first came from when you signed up: the kind of source (for example a search engine, an AI assistant, Instagram or another website), the website's name without the page, any campaign tag in the link (utm_source, utm_medium, utm_campaign) and the first page you opened. It is kept on your phone until you sign up and then sent once with your new account.",
       ],
     },
@@ -294,4 +304,48 @@ export const CONTACT: LegalDocument = {
   ],
 };
 
-export const LEGAL_DOCUMENTS: LegalDocument[] = [TERMS, PRIVACY, REFUNDS, CONTACT];
+// December 2026: a public page for deleting an account, as Google Play asks for.
+export const DELETE_ACCOUNT: LegalDocument = {
+  slug: 'delete-account',
+  title: 'Delete your account',
+  label: 'Delete account',
+  summary: 'How to delete your Macrotrophy account and the data stored with it.',
+  sections: [
+    {
+      heading: 'Delete it in the app',
+      items: [
+        'Open Macrotrophy and sign in.',
+        'Go to More, then Account.',
+        'Tap Delete my account, type DELETE and confirm.',
+      ],
+      paragraphs: [
+        'If you pay with autopay, it is stopped first, so you are not charged again. Export your data from Settings first if you want a copy.',
+      ],
+    },
+    {
+      heading: 'Cannot sign in?',
+      paragraphs: [
+        `Email ${SUPPORT_EMAIL} from the address you signed up with and ask us to delete your account. We delete it within 7 days and reply when it is done.`,
+      ],
+    },
+    {
+      heading: 'What is deleted',
+      items: [
+        'Your account, profile and profile photo.',
+        'Your workouts, routines, food log, body weight, measurements, goals, cycle log, plans and weekly reports.',
+        'Your username, group memberships, leaderboard history, Community posts, replies and photos.',
+        'Your Macrotrophy AI chat lives only on your phone and goes when you sign out.',
+      ],
+    },
+    {
+      heading: 'What we keep',
+      items: [
+        'Limited payment records, for as long as the law requires.',
+        'Reports about Community content that are still being dealt with, without your account.',
+        'Error reports (technical details only) for up to 30 days.',
+      ],
+    },
+  ],
+};
+
+export const LEGAL_DOCUMENTS: LegalDocument[] = [TERMS, PRIVACY, REFUNDS, CONTACT, DELETE_ACCOUNT];

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { signUpFresh } from './session';
+import { ageAccount, signInAgain, signUpFresh } from './session';
 
 /**
  * Community (November 2026, migration 0040) with two real accounts: the rules and a username
@@ -35,6 +35,10 @@ async function joinCommunity(page: Page, username: string) {
   await expect(form.getByText(`@${username} is free.`)).toBeVisible();
   await form.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('[data-rules]')).toBeVisible();
+  // An explicit yes to the rules and the Terms comes first (app store rules, December 2026).
+  await expect(page.locator('[data-zero-tolerance]')).toContainText('zero tolerance');
+  await expect(page.locator('[data-accept-rules]')).toBeDisabled();
+  await page.locator('[data-rules-agree] input').check();
   await page.locator('[data-accept-rules]').click();
   await expect(page.locator('[data-composer]')).toBeVisible();
 }
@@ -48,7 +52,10 @@ test('ask anonymously, answer as a verified creator, best answer, block and repo
 }) => {
   test.setTimeout(120_000);
   // The asker.
-  await signUpFresh(page, { tag: 'asker' });
+  const askerEmail = await signUpFresh(page, { tag: 'asker' });
+  // Anonymous posts need an account over 7 days old (December 2026).
+  await ageAccount(askerEmail);
+  await signInAgain(page, askerEmail);
   const askerName = name('asker');
   await joinCommunity(page, askerName);
   const title = `Protein on a veg diet ${Date.now()}`;
@@ -210,6 +217,8 @@ test('photos and fonts: remove before posting, a font on the post, then X, Escap
   const postUrl = page.url();
   await expect(page.locator('[data-post-title]')).toHaveAttribute('data-font', 'marker');
   await expect(page.locator('[data-photos] button')).toHaveCount(2);
+  // A new account's photos wait for review: the author sees them marked, others do not.
+  await expect(page.locator('[data-photos]')).toContainText('Under review');
 
   // X closes, even with two photos (the next-photo area used to sit on top of it).
   await page.locator('[data-photos] button').first().click();

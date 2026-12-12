@@ -64,7 +64,8 @@ export function NowCard({
   wrappedMonth?: string | null;
 }) {
   const pro = useFeature('adaptive_plan');
-  const macros = useFeature('macro_tracking');
+  // Macros are free for everyone (December 2026).
+  const macros = true;
   const createdAt = useAccount().user?.createdAt ?? null;
   const food = useFoodContextFrom(now, training);
   const active = useActiveWorkout();

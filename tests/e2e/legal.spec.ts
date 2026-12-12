@@ -6,6 +6,7 @@ const PAGES = [
   { path: '/privacy', title: 'Privacy policy' },
   { path: '/refunds', title: 'Cancellation and refund policy' },
   { path: '/contact', title: 'Contact us' },
+  { path: '/delete-account', title: 'Delete your account' },
 ];
 
 for (const { path, title } of PAGES) {
@@ -15,7 +16,7 @@ for (const { path, title } of PAGES) {
     await expect(page.getByText(/Last updated/)).toBeVisible();
     // The other legal pages are one tap away.
     const legal = page.getByRole('navigation', { name: 'Legal' });
-    await expect(legal.getByRole('link')).toHaveCount(4);
+    await expect(legal.getByRole('link')).toHaveCount(5);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
@@ -47,7 +48,7 @@ test('the refund policy says plainly that payments are not refunded', async ({ p
 });
 
 test('sign up and the Pro page link to the policies', async ({ page }) => {
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   // The welcome screen carries both policies.
   await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeVisible();
   await page.getByRole('link', { name: 'Terms of service' }).click();

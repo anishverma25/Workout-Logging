@@ -40,6 +40,9 @@ async function setUp(
   await page.getByRole('radio', { name: method }).click();
   await shot(page, 'setup-cycle');
   await page.locator('[data-cycle-continue]').click();
+  // Part B, her cycle details, follows a method with periods (December 2026).
+  if (await page.locator('[data-cycle-setup="details"]').isVisible())
+    await page.locator('[data-cycle-continue]').click();
   if (await page.locator('[data-cycle-setup="hard"]').isVisible()) {
     await page.getByRole('button', { name: 'Day 1', exact: true }).click();
     await page.getByRole('button', { name: 'Cramps', exact: true }).click();
@@ -66,7 +69,7 @@ test('a woman sets it up, logs a period with pad counts, and sees the calendar a
   await page.goto('/');
   await expect(page.locator('[data-new-cycle-card]')).toBeVisible();
 
-  await setUp(page, /^Copper coil/);
+  await setUp(page, /^Copper IUD/);
   await shot(page, 'page-start');
   // The copper coil note, and nothing predicted yet.
   await expect(page.locator('[data-method-note]')).toContainText('copper coil');

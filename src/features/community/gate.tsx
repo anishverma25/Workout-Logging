@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { ShieldCheck, UsersRound } from 'lucide-react';
 import { acceptRules, type Me } from '@/app/forum';
 import { InlineNotice, PrimaryButton } from '@/components/kit';
@@ -9,6 +10,7 @@ import { RULES } from './rules';
 /** The rules, accepted once. */
 export function RulesCard({ onAccepted }: { onAccepted: () => void }) {
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <section
@@ -41,6 +43,26 @@ export function RulesCard({ onAccepted }: { onAccepted: () => void }) {
         Posting anonymously hides your username from members, not from Macrotrophy. Breaking the
         rules can end your access to Community, whichever way you posted.
       </p>
+      <p className="type-subhead mt-3 font-medium text-text-1" data-zero-tolerance>
+        There is zero tolerance for abusive members or objectionable content. Report or block anyone
+        from their post; reports are reviewed within 24 hours.
+      </p>
+      {/* An explicit yes, as the app stores ask for user-generated content (December 2026). */}
+      <label className="mt-4 flex cursor-pointer items-start gap-3" data-rules-agree>
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--lime)]"
+        />
+        <span className="type-subhead text-text-2">
+          I agree to the Community rules and the{' '}
+          <Link to="/terms" className="font-medium text-text-1 underline underline-offset-4">
+            Terms
+          </Link>
+          .
+        </span>
+      </label>
       {error ? (
         <InlineNotice tone="warning" className="mt-3">
           {error}
@@ -48,8 +70,9 @@ export function RulesCard({ onAccepted }: { onAccepted: () => void }) {
       ) : null}
       <PrimaryButton
         className="mt-5 w-full"
-        disabled={busy}
+        disabled={busy || !agreed}
         onClick={async () => {
+          if (!agreed) return;
           setBusy(true);
           setError(null);
           try {

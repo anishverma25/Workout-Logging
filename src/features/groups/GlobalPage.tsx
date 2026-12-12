@@ -1,3 +1,4 @@
+import { anyGuidePending } from '@/features/onboarding/guideState';
 import { useState } from 'react';
 import { VerifiedBadge } from '@/features/community/VerifiedBadge';
 import { ChevronDown, Dumbbell, Globe2 } from 'lucide-react';
@@ -79,7 +80,8 @@ export function GlobalPage() {
   const b = board.data ?? null;
   const nameStyle = style ?? b?.nameStyle ?? 'name';
   // Asked once: the first time the board opens for someone who has never chosen.
-  const firstAsk = !!b && !b.styleChosen && style === null && !askedOnce;
+  // Never on top of the app guide: the board asks the next time it opens.
+  const firstAsk = !!b && !b.styleChosen && style === null && !askedOnce && !anyGuidePending();
   const shareRoutine = routineShown ?? b?.shareRoutine ?? true;
   const podium = b && offset === 0 && b.rows.length >= 3 ? b.rows.slice(0, 3) : null;
   const listRows = b ? (podium ? b.rows.slice(3) : b.rows) : [];

@@ -374,15 +374,15 @@ test('signing up with an email that has an account says so and offers sign in', 
 }) => {
   // As in production: email confirmation is on (the fake does this for +confirm addresses).
   const email = uniqueEmail('taken+confirm');
-  await page.goto('/sign-up');
+  await page.goto('/sign-up?next=/');
   await emailStep(page);
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(/We sent a 6-digit code to/)).toBeVisible();
+  await expect(page.getByText(/Enter the 6-digit code sent to/)).toBeVisible();
 
   const again = await (await browser.newContext()).newPage();
-  await again.goto('/sign-up');
+  await again.goto('/sign-up?next=/');
   await emailStep(again);
   await again.getByRole('textbox', { name: 'Email' }).fill(email);
   await again.getByLabel('Password', { exact: true }).fill(PASSWORD);
@@ -390,7 +390,7 @@ test('signing up with an email that has an account says so and offers sign in', 
   await expect(
     again.getByText('There is already an account with this email. Sign in instead.'),
   ).toBeVisible();
-  await expect(again.getByText(/We sent a 6-digit code to/)).toHaveCount(0);
+  await expect(again.getByText(/Enter the 6-digit code sent to/)).toHaveCount(0);
   await again.getByRole('link', { name: 'Sign in with this email' }).click();
   await expect(again).toHaveURL(/sign-in/);
   await expect(again.getByRole('textbox', { name: 'Email' })).toHaveValue(email);

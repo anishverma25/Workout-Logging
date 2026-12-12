@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../account';
+import { useAppFlags } from '../flags';
 import { LANDING_ATTR, wantsLanding } from '../landing';
 import { hasSeenTour } from '../seenTour';
 import { BrandMark } from './BrandMark';
@@ -17,6 +18,7 @@ import { Landing } from './Landing';
  */
 export function RequireAccount() {
   const account = useAccount();
+  const flags = useAppFlags();
   const { pathname, search } = useLocation();
   // Signed out (or about to find out) at the home address, on a device that has not seen the
   // tour: the public home page. Everyone else gets the app as before.
@@ -35,7 +37,10 @@ export function RequireAccount() {
   if (account.status === 'signedOut') {
     const from = `${pathname}${search}`;
     const next = from === '/' ? '' : `?next=${encodeURIComponent(from)}`;
-    return <Navigate to={`${hasSeenTour() ? '/sign-in' : '/welcome'}${next}`} replace />;
+    // A device that has signed in before goes to sign in; a new one to the onboarding's Welcome
+    // (December 2026), which offers both, or the old tour while that switch is off.
+    if (hasSeenTour()) return <Navigate to={`/sign-in${next}`} replace />;
+    return <Navigate to={flags.onboarding_v2 ? `/start${next}` : `/welcome${next}`} replace />;
   }
   return <Outlet />;
 }

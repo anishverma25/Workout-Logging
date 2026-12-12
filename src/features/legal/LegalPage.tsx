@@ -5,7 +5,15 @@ import { BrandMark } from '@/app/layout/BrandMark';
 import { APP_NAME } from '@/app/navigation';
 import { usePageMeta } from '@/app/usePageMeta';
 import { cn } from '@/lib/cn';
-import { CONTACT, LEGAL_DOCUMENTS, PRIVACY, REFUNDS, TERMS, type LegalDocument } from './documents';
+import {
+  CONTACT,
+  DELETE_ACCOUNT,
+  LEGAL_DOCUMENTS,
+  PRIVACY,
+  REFUNDS,
+  TERMS,
+  type LegalDocument,
+} from './documents';
 import {
   LAST_UPDATED,
   OWNER_NAME,
@@ -99,6 +107,7 @@ function DocumentPage({ doc }: { doc: LegalDocument }) {
 export const TermsPage = () => <DocumentPage doc={TERMS} />;
 export const PrivacyPage = () => <DocumentPage doc={PRIVACY} />;
 export const RefundsPage = () => <DocumentPage doc={REFUNDS} />;
+export const DeleteAccountPage = () => <DocumentPage doc={DELETE_ACCOUNT} />;
 
 export function ContactPage() {
   return (

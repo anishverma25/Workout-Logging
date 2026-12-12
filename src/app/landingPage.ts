@@ -144,7 +144,7 @@ export const CARDS: PhotoCard[] = [
       avail: 'Free',
       h: 'Track the food you actually eat.',
       p: 'From homemade dal and roti to your favourite protein-rich meals, track your nutrition with an India-first food database, practical serving sizes and intelligent food logging tools.',
-      note: 'Calories are free. Protein, carbs and fat against your targets come with Pro. The numbers on the card are a sample day, not this plate.',
+      note: 'Calories, protein, carbs and fat are free. The detailed day analysis comes with Pro. The numbers on the card are a sample day, not this plate.',
       rev: 'shayaz',
     },
   },
@@ -391,11 +391,11 @@ export const LANDING_FAQ: LandingFaq[] = [
   },
   {
     q: 'Is Macrotrophy free to use?',
-    a: `Yes. Workout logging, your full history, every personal record, ${FREE_ROUTINES} routines and Indian food logging with calories are free forever. Every new account also gets ${TRIAL_DAYS} days of Pro free, with no card needed.`,
+    a: `Yes. Workout logging, your full history, every personal record, ${FREE_ROUTINES} routines and Indian food logging with calories and macros are free forever. Every new account also gets ${TRIAL_DAYS} days of Pro free, with no card needed.`,
   },
   {
     q: 'What is included in Macrotrophy Pro?',
-    a: 'Macrotrophy Brain, Macrotrophy AI, protein, carbs and fat against your targets, the recipe builder, longer Progress with plateaus and strength levels, the weekly report, unlimited routines, gym tools, and more groups and duels. Pro is ₹149 a month, ₹399 for 3 months or ₹1,499 a year.',
+    a: 'Macrotrophy Brain, Macrotrophy AI, the detailed day analysis and Eat next, the recipe builder, longer Progress with plateaus and strength levels, the weekly report, unlimited routines, gym tools, and more groups and duels. Pro is ₹149 a month, ₹399 for 3 months or ₹1,499 a year.',
   },
   {
     q: 'Can I track Indian food?',

@@ -321,6 +321,8 @@ export function forumMessage(error: { message?: string; code?: string } | null):
       return 'Your account is muted in Community for now.';
     case 'username':
       return 'Choose a username first.';
+    case 'anonymous':
+      return 'Posting anonymously opens 7 days after you join. Post with your username for now.';
     case 'rules':
       return 'Please accept the Community rules first.';
     case 'minor':
@@ -550,6 +552,7 @@ export async function createPost(p: {
     },
     str,
   );
+  if (p.photos.length) nudgeModeration();
   if (p.font && p.font !== 'default') {
     try {
       await setPostFont(id, p.font);
@@ -640,18 +643,33 @@ export const REPORT_REASONS: { id: ReportReason; label: string; hint: string }[]
   { id: 'other', label: 'Something else', hint: 'Tell us in a note' },
 ];
 
-export const report = (
+export const report = async (
   kind: 'post' | 'reply' | 'media' | 'member',
   id: string | null,
   reason: ReportReason,
   note: string,
   username?: string,
-) =>
-  call(
+) => {
+  const ok = await call(
     'forum_report',
     { p_kind: kind, p_id: id, p_username: username ?? null, p_reason: reason, p_note: note },
     () => true,
   );
+  nudgeModeration();
+  return ok;
+};
+
+/**
+ * Asks the server to email the team about new reports and photos waiting for review (the
+ * `moderation` function, December 2026). Fire and forget: a failure is tried on the next one.
+ */
+export function nudgeModeration(): void {
+  try {
+    void supabase?.functions.invoke('moderation', { body: {} }).catch(() => undefined);
+  } catch {
+    // Nothing to do: the next report or photo asks again.
+  }
+}
 
 export const getKarma = () =>
   call('forum_my_karma', {}, (v): Karma => {

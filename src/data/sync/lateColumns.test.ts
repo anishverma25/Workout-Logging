@@ -7,14 +7,34 @@ describe('columns added after release', () => {
     expect(LATE_COLUMNS.sets).toEqual(['reps_left', 'reps_right']);
     expect(LATE_COLUMNS.workout_exercises).toEqual(['by_side']);
     expect(LATE_COLUMNS.routine_exercises).toEqual(['by_side']);
-    expect(LATE_COLUMNS.profiles).toEqual(['avatar']);
+    expect(LATE_COLUMNS.profiles).toEqual([
+      'avatar',
+      'motivation',
+      'obstacles',
+      'event_date',
+      'committed_at',
+      'reminder_prefs',
+      'onboarding_id',
+      'paywall_variant',
+      'guide_done_at',
+    ]);
     expect(LATE_COLUMNS.custom_foods).toEqual(['recipe_lines']);
     expect(LATE_COLUMNS.user_exercises).toEqual(['primary_group', 'secondary_groups']);
     // The profile photo and recipe lines may be left behind (the row's numbers still sync);
     // side reps and by-side wait for the migration.
     expect(DROPPABLE_COLUMNS).toEqual({
       user_exercises: ['primary_group', 'secondary_groups'],
-      profiles: ['avatar'],
+      profiles: [
+        'avatar',
+        'motivation',
+        'obstacles',
+        'event_date',
+        'committed_at',
+        'reminder_prefs',
+        'onboarding_id',
+        'paywall_variant',
+        'guide_done_at',
+      ],
       custom_foods: ['recipe_lines'],
     });
   });

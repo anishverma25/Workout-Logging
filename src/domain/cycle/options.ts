@@ -44,6 +44,8 @@ export interface CheckIn {
   level: Level;
   symptoms: CycleSymptom[];
   heavyFlow: boolean;
+  /** Each symptom's own level; without it every symptom takes `level`. */
+  levels?: Partial<Record<CycleSymptom, 'mild' | 'strong'>>;
 }
 
 /** Heavy flow with dizziness or breathlessness needs care today: no suggestions (section 8.7). */
@@ -64,7 +66,7 @@ export function offersFor(c: CheckIn, past: SessionOption | null = null): Offer[
   const keepFirst = s.has('bloating') || s.has('breast_tenderness') || c.heavyFlow;
   if (keepFirst) add('keep');
   if (s.has('cramps') || s.has('back_pain')) add('gentler');
-  if (s.has('cramps') && c.level === 'strong') add('movement');
+  if (s.has('cramps') && (c.levels?.cramps ?? c.level) === 'strong') add('movement');
   if (s.has('tiredness') || s.has('poor_sleep') || s.has('low_mood')) add('shorter');
   if (s.has('headache') || s.has('dizziness') || s.has('breathlessness')) add('lighter');
   if (c.heavyFlow) add('shorter');

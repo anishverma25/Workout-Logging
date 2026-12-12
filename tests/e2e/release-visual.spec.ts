@@ -237,7 +237,7 @@ for (const [name, w, h] of [
 ] as const) {
   test(`welcome screen fits on ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
-    for (const path of ['/sign-up', '/sign-in']) {
+    for (const path of ['/sign-up?next=/', '/sign-in']) {
       await page.goto(path);
       const welcome = page.locator('[data-auth-welcome]');
       await expect(welcome).toBeVisible();
@@ -256,7 +256,7 @@ for (const [name, w, h] of [
           problems.push(`${path}: orbit under ${sel}`);
       }
       expect(problems).toEqual([]);
-      await shot(page, `${name}-welcome${path.replace('/', '-')}`);
+      await shot(page, `${name}-welcome${path.replace(/[/?=]/g, '-')}`);
     }
   });
 }
