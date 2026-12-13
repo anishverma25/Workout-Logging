@@ -1,3 +1,4 @@
+import { useSignUpPath } from '@/features/account/signUpPath';
 import { FREE_PROGRESS_DAYS } from '@/domain/entitlement/limits';
 import { useMemo, type ReactNode } from 'react';
 import {
@@ -143,6 +144,7 @@ function Hero({
   signedIn: boolean;
   unavailable: boolean;
 }) {
+  const signUpTo = useSignUpPath('/pro');
   return (
     <section aria-labelledby="pro-hero-title" className="flex flex-col gap-5">
       <Badge tone="lime" icon={<Crown />} className="w-fit">
@@ -167,7 +169,7 @@ function Hero({
 
       {hasPro ? null : unavailable ? null : !signedIn ? (
         <div className="flex flex-col gap-3">
-          <ButtonLink to="/sign-up?next=/pro" size="lg" block className="tab:w-fit">
+          <ButtonLink to={signUpTo} size="lg" block className="tab:w-fit">
             Try Pro free for {TRIAL_DAYS} days
           </ButtonLink>
           <p className="type-meta text-text-2">

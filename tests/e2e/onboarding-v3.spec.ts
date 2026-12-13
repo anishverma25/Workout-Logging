@@ -208,3 +208,19 @@ for (const [label, w, h] of [
     await check('why');
   });
 }
+
+test('Create an account from sign in opens the onboarding, never a bare sign-up', async ({
+  page,
+}) => {
+  await page.goto('/start');
+  await page.locator('[data-ob-signin]').click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.locator('[data-ob-new]')).toBeVisible();
+  // The email step's own link goes there too.
+  await page.goto('/sign-in?next=/');
+  await page.locator('[data-continue-email]').click();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page).toHaveURL(/\/start$/);
+});

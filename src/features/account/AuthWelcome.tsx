@@ -1,3 +1,4 @@
+import { useSignUpPath } from './signUpPath';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Brain, Dumbbell, Flame, Mail, Trophy, Utensils, Zap, type LucideIcon } from 'lucide-react';
@@ -22,6 +23,7 @@ export function AuthWelcome({
 }) {
   const google = useGoogleAvailable();
   const signup = kind === 'signup';
+  const createPath = useSignUpPath(next);
   return (
     <div className="auth-welcome relative isolate" data-auth-welcome={kind}>
       <div aria-hidden className="auth-calm pointer-events-none fixed inset-0 -z-10" />
@@ -62,7 +64,7 @@ export function AuthWelcome({
           <p className="auth-welcome-in auth-welcome-in-3 type-body mt-6 text-center text-text-2">
             {signup ? 'Already have an account? ' : 'New here? '}
             <Link
-              to={`${signup ? '/sign-in' : '/sign-up'}?next=${encodeURIComponent(next)}`}
+              to={signup ? `/sign-in?next=${encodeURIComponent(next)}` : createPath}
               className="font-semibold text-text-1 underline-offset-4 hover:underline"
             >
               {signup ? 'Sign in' : 'Create an account'}
