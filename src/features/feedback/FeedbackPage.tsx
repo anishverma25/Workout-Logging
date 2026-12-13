@@ -1,3 +1,4 @@
+import { useSignUpPath } from '@/features/account/signUpPath';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { Check, Clock, MessageSquareHeart, Star } from 'lucide-react';
@@ -30,6 +31,7 @@ const SOURCES: FeedbackSource[] = ['more', 'prompt', 'error', 'pro'];
 export function FeedbackPage() {
   const account = useAccount();
   const signedIn = account.status === 'signedIn';
+  const signUpTo = useSignUpPath('/feedback');
   return (
     <>
       <PageHeader
@@ -59,7 +61,7 @@ export function FeedbackPage() {
                   your name. Creating one is free.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <ButtonLink to="/sign-up?next=/feedback">Create a free account</ButtonLink>
+                  <ButtonLink to={signUpTo}>Create a free account</ButtonLink>
                   <ButtonLink to="/sign-in?next=/feedback" variant="ghost">
                     Sign in
                   </ButtonLink>

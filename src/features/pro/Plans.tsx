@@ -1,3 +1,4 @@
+import { useSignUpPath } from '@/features/account/signUpPath';
 import { useEffect, useState } from 'react';
 import { useAppFlags } from '@/app/flags';
 import { AlertTriangle, ShieldCheck, Tag } from 'lucide-react';
@@ -478,6 +479,7 @@ function BuyPlan({
   /** The person has Pro time left: this adds to it. */
   extend?: boolean;
 }) {
+  const signUpTo = useSignUpPath('/pro');
   const {
     mode,
     pick,
@@ -593,7 +595,7 @@ function BuyPlan({
 
       <div className="mt-5">
         {!signedIn ? (
-          <ButtonLink to="/sign-up?next=/pro" size="lg" block>
+          <ButtonLink to={signUpTo} size="lg" block>
             Start {TRIAL_DAYS} days free
           </ButtonLink>
         ) : open ? (
