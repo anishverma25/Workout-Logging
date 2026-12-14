@@ -52,6 +52,17 @@ export function AccountPage() {
 function AccountContent() {
   const account = useAccount();
   const email = account.user?.email ?? undefined;
+  // Unknown (an account restored offline) counts as email, as before.
+  const providers = account.user?.providers ?? [];
+  const usesEmail = providers.length === 0 || providers.includes('email');
+  const other = providers.includes('apple')
+    ? 'Apple'
+    : providers.includes('google')
+      ? 'Google'
+      : null;
+  const description = usesEmail
+    ? 'Your account is protected by your password. Nobody else can see your training data.'
+    : `You sign in with ${other ?? 'another account'}, so there is no Macrotrophy password. Nobody else can see your training data.`;
   return (
     <div className="mx-auto flex w-full max-w-180 flex-col">
       <PushedHeader backLabel="More" backTo="/more" title="Account" />
@@ -62,7 +73,7 @@ function AccountContent() {
           <SectionHeader
             id="security-title"
             title="Sign-in and security"
-            description="Your account is protected by your password. Nobody else can see your training data."
+            description={description}
           />
           <ListGroup>
             {email ? (
@@ -70,14 +81,25 @@ function AccountContent() {
                 <ListRow leading={<IconTile icon={<Mail />} />} title="Email" subtitle={email} />
               </li>
             ) : null}
-            <li>
-              <ListRow
-                to="/reset-password"
-                leading={<IconTile icon={<KeyRound />} />}
-                title="Change password"
-                chevron
-              />
-            </li>
+            {!usesEmail && other ? (
+              <li data-sign-in-method>
+                <ListRow
+                  leading={<IconTile icon={<KeyRound />} />}
+                  title="Sign-in"
+                  subtitle={`With ${other}`}
+                />
+              </li>
+            ) : null}
+            {usesEmail ? (
+              <li>
+                <ListRow
+                  to="/reset-password"
+                  leading={<IconTile icon={<KeyRound />} />}
+                  title="Change password"
+                  chevron
+                />
+              </li>
+            ) : null}
             <li>
               <SignOutRow />
             </li>

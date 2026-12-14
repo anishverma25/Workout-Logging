@@ -161,6 +161,15 @@ export const PRIVACY: LegalDocument = {
       paragraphs: ['Progress photos stay on your phone. They are never uploaded to our servers.'],
     },
     {
+      heading: 'Apple Health (iPhone app, only if you connect it)',
+      items: [
+        'If you tap Connect Apple Health, Macrotrophy reads your steps, active calories, workouts and weight from Apple Health. It never writes anything to Apple Health.',
+        'Steps, active calories and workouts are read on your phone when a screen shows them, to work out the calories you burned. They are not stored on our server.',
+        'Weigh-ins from Apple Health are saved in your account like a weight you type, marked "From Apple Health", and only for days with no weigh-in of your own. They count in your weight trend and targets, and in Macrotrophy AI answers if you use it.',
+        'Apple Health data is never used for advertising or sold. To stop, turn it off on the Activity page, or in Settings, Health, Data Access and Devices, Macrotrophy.',
+      ],
+    },
+    {
       heading: 'Payments',
       paragraphs: [
         'Payments are processed by Razorpay. Razorpay collects your card, UPI or bank details directly. We never see or store them. We receive only the plan, the payment status and Razorpay reference numbers for your subscription and payments.',

@@ -1,5 +1,5 @@
 import { requestPersistentStorage } from '@/data/storage';
-import { initAccount } from './account';
+import { getAccountState, initAccount, subscribeAccount } from './account';
 import { startAcquisition } from './acquisitionSync';
 import { startEntitlement } from './entitlement';
 import { startErrorReports } from './errorReport';
@@ -18,6 +18,8 @@ export async function bootstrap(): Promise<void> {
   startAcquisition();
   // Store apps: confirm App Store purchases paid but not yet confirmed (never in the website).
   startStore();
+  // Store apps: weigh-ins from Apple Health, when the person connected it on this phone.
+  startHealth();
   // Ask the browser not to evict local data. Silently ignored where unsupported.
   void requestPersistentStorage();
 }
@@ -28,4 +30,12 @@ function startStore() {
   void import('./storePurchases')
     .then((m) => m.startStorePurchases())
     .catch((err: unknown) => console.error('Store purchases did not start', err));
+}
+
+function startHealth() {
+  // `__NATIVE__` itself, so the website's build drops the import entirely.
+  if (!__NATIVE__) return;
+  void import('./health')
+    .then((m) => m.startHealthSync({ get: getAccountState, subscribe: subscribeAccount }))
+    .catch((err: unknown) => console.error('Apple Health did not start', err));
 }

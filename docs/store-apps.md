@@ -79,7 +79,7 @@ Icons and launch screens come from the brand mark: `node scripts/generate-store-
 - iOS: iPhone only (no iPad), portrait, minimum iOS 15, dark interface, Swift Package Manager
   (no CocoaPods), `ITSAppUsesNonExemptEncryption` false (HTTPS only), camera and photo library
   descriptions for the photo features.
-- Android: minimum Android 7 (API 24), target 36, portrait, dark theme, edge to edge with
+- Android: minimum Android 8 (API 26, needed by Health Connect), target 36, portrait, dark theme, edge to edge with
   `env(safe-area-inset-*)` (`SystemBars.insetsHandling: 'native'`), camera permission.
 
 ## Pro in the iPhone app (App Store purchases)
@@ -128,3 +128,30 @@ app falls back to the database call. The delete card tells App Store and Google 
 that deleting does not cancel the store subscription. Secrets: `APPLE_SIWA_KEY_ID`,
 `APPLE_SIWA_PRIVATE_KEY` (the AuthKey .p8 text), optional `APPLE_TEAM_ID`, `APPLE_SIWA_CLIENT_ID`.
 Tests: `src/data/sync/appleAccount.test.ts`.
+
+## Apple Health (iPhone app)
+
+`@capgo/capacitor-health` 8.14.1 (HealthKit; Health Connect on Android later), loaded only in the
+store build (`app/health.ts` behind `__NATIVE__`). Read only: steps, active calories
+(`calories` = active energy), workouts and weight; nothing is written. Entitlement
+`com.apple.developer.healthkit` and `NSHealthShareUsageDescription` in `ios/App/App`.
+
+- Connect on Activity (`HealthCard`); "connected" is a per-phone setting
+  (`overload.health.connected`), because Apple never says whether reading was refused.
+- Steps, active calories and workouts are read live for a day (`useHealthDay`), never stored.
+  `domain/activity/health.ts` (`healthBurn`): the day's burn is Health's active calories plus
+  Macrotrophy's own weight workouts, except one a Health workout covers for at least half its
+  time (`COVERED_SHARE`), counted once inside Health. Cardio and steps typed into Macrotrophy on
+  a day Health covers are shown and left out. `burnView` feeds Home's today card and Activity;
+  `BurnSources` ("Where from?") lists each number's source.
+- Weight: the last 30 days of Health weigh-ins become ordinary synced weigh-ins
+  (`data/repositories/healthImport.ts`), one a day, only on days with none typed, ids from
+  `stableId` so a sample is added once (never again after the person deletes it), note
+  "From Apple Health". Owner's decision (15 December): these count like typed weigh-ins,
+  AI answers included; the privacy policy says so. Synced on sign-in and when the app comes
+  back to the front, at most hourly (`startHealthSync`), and at once on connecting.
+- Android: Health Connect needs API 26, so the app's minimum is Android 8; the plugin's extra
+  Health Connect permissions are removed in the app manifest (`tools:node="remove"`), keeping
+  read steps, active calories, exercise and weight.
+- Tests: `domain/activity/health.test.ts`, `features/activity/burnView.test.ts`, and the store
+  Playwright tests with `fakeHealthKit` (Capacitor's bridge).

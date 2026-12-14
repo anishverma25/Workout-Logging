@@ -4,8 +4,10 @@ import { Link, useSearchParams } from 'react-router';
 import { Dumbbell, Footprints, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
+  BottomSheet,
   Card,
   ErrorState,
+  TextButton,
   ListRow,
   PrimaryButton,
   SecondaryButton,
@@ -15,7 +17,7 @@ import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { useActivityData } from '@/data/hooks';
 import { deleteActivity, restoreActivity } from '@/data/repositories/activity';
-import { dayBurn, kindOf, workoutKcalOn } from '@/domain/activity/burn';
+import { kindOf, workoutKcalOn } from '@/domain/activity/burn';
 import type { ActivityLog } from '@/domain/models/schemas';
 import { useNow } from '@/lib/useNow';
 import { DayNav } from '../food/DayNav';
@@ -25,6 +27,10 @@ import { EvidenceLink } from '../science/EvidenceLink';
 import { CardioSheet } from './CardioSheet';
 import { EstimateNote } from './EstimateNote';
 import { StepsSheet } from './StepsSheet';
+import { burnView } from './burnView';
+import { BurnSources } from './BurnSources';
+import { HealthCard } from './HealthCard';
+import { useHealthDay } from './useHealthDay';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-GB');
 
@@ -43,6 +49,7 @@ export function ActivityPage() {
   const walk = params.get('add') === 'walk';
   const [cardio, setCardio] = useState(walk);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const toast = useToast();
 
   const weightKg = ctx.snapshot?.weightKg ?? null;
@@ -60,7 +67,9 @@ export function ActivityPage() {
       ctx.training ? workoutKcalOn(ctx.training, date) : { kcal: 0, sessions: 0, estimated: false },
     [ctx.training, date],
   );
-  const burn = dayBurn({ logs, date, workoutKcal: weights.kcal });
+  const health = useHealthDay(date);
+  const burn = burnView({ logs, date, training: ctx.training, health: health.day });
+  const fromHealth = burn.health;
 
   const remove = async (l: ActivityLog, name: string) => {
     await deleteActivity(db, [l.id]);
@@ -113,22 +122,36 @@ export function ActivityPage() {
             </p>
             {/* Three zero tiles say nothing; one line says what adds to this (UI v3, F12). */}
             {burn.total > 0 ? (
-              <dl className="mt-3 grid grid-cols-3 gap-3">
-                <Part label="Weights" value={burn.workoutKcal} />
-                <Part label="Cardio" value={burn.cardioKcal} />
-                <Part label="Steps" value={burn.stepsKcal} />
+              <dl
+                className={cn(
+                  'mt-3 grid gap-3',
+                  burn.parts.length === 3 ? 'grid-cols-3' : 'grid-cols-2',
+                )}
+              >
+                {burn.parts.map((p) => (
+                  <Part key={p.label} label={p.label} value={p.value} />
+                ))}
               </dl>
             ) : (
               <p className="type-subhead mt-2 text-text-2" data-burn-empty>
                 Nothing yet for this day. Workouts, cardio and steps add up here.
               </p>
             )}
+            {burn.total > 0 ? (
+              <div className="mt-3">
+                <TextButton small onClick={() => setSourcesOpen(true)} data-burn-sources-open>
+                  Where these numbers come from
+                </TextButton>
+              </div>
+            ) : null}
             <p className="type-caption mt-3 text-text-2">
               Active calories are the ones above what your body burns at rest, so they add to your
               daily target rather than replace it.
             </p>
             <EstimateNote className="mt-3" />
           </Card>
+
+          <HealthCard state={health} />
 
           <Card as="section" aria-labelledby="steps-title" data-steps-card>
             <div className="flex items-center justify-between gap-3">
@@ -139,6 +162,16 @@ export function ActivityPage() {
                 {steps ? 'Change' : 'Add steps'}
               </SecondaryButton>
             </div>
+            {fromHealth && fromHealth.steps !== null ? (
+              <div className="mt-2" data-health-steps>
+                <ListRow
+                  title={`${n(fromHealth.steps)} steps`}
+                  subtitle="From Apple Health"
+                  leading={<Footprints className="size-5 text-text-2" aria-hidden />}
+                  className="px-1"
+                />
+              </div>
+            ) : null}
             {steps ? (
               <ul className="mt-2">
                 <li>
@@ -159,15 +192,17 @@ export function ActivityPage() {
                   />
                 </li>
               </ul>
-            ) : (
+            ) : fromHealth && fromHealth.steps !== null ? null : (
               <p className="type-meta mt-2 text-text-2">
                 No steps for this day. Type the count from Apple Health, Google Fit or your watch.
               </p>
             )}
-            <p className="type-caption mt-3 text-text-2" data-pedometer-note>
-              Macrotrophy cannot count steps by itself. A web app cannot read your phone&apos;s step
-              counter reliably, and guessing from motion would give wrong numbers.
-            </p>
+            {health.offered ? null : (
+              <p className="type-caption mt-3 text-text-2" data-pedometer-note>
+                Macrotrophy cannot count steps by itself. A web app cannot read your phone&apos;s
+                step counter reliably, and guessing from motion would give wrong numbers.
+              </p>
+            )}
           </Card>
 
           <Card as="section" aria-labelledby="cardio-title" data-cardio-card>
@@ -273,6 +308,15 @@ export function ActivityPage() {
         weightKg={weightKg}
         start={walk ? 'walk_outdoor' : undefined}
       />
+      <BottomSheet
+        open={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        title="Where these numbers come from"
+      >
+        {sourcesOpen ? (
+          <BurnSources view={burn} workouts={weights} typedSteps={steps?.steps ?? null} />
+        ) : null}
+      </BottomSheet>
       <StepsSheet
         open={stepsOpen}
         onClose={() => setStepsOpen(false)}

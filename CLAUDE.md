@@ -865,3 +865,11 @@ Read README.md for setup, architecture and calculation rules.
   and `apple-notify` routes with the App Store Server API (`_shared/storeBilling.ts`), written by
   `billing_store_apply` into `pro_expires_at` (never shortening other Pro). `Entitlement.store`
   and `storeRenews`; the website shows store-billed Pro as managed in the store.
+- Sign in with Apple link and Apple Health (December 2026, migration
+  `20261215000051_apple_sign_in_tokens.sql`, Dexie unchanged, `docs/store-apps.md`): the `account`
+  Edge Function keeps the Apple refresh token after an Apple sign-in and revokes it when the
+  account is deleted (`account/delete`, used by the website and the apps, falling back to
+  `delete_my_account` where not deployed); Apple and Google accounts show their sign-in method,
+  not Change password. Apple Health (iPhone, read only): live steps, active calories and workouts
+  in the day's burn (`domain/activity/health.ts`, `burnView`, `BurnSources`), weigh-ins imported
+  once into empty days (`healthImport.ts`). Android minimum is API 26.

@@ -378,3 +378,35 @@ export function workoutKcalOn(
   }
   return { kcal, sessions, estimated };
 }
+
+/** Each weight session finished on a day with its time and calories (for Apple Health overlap). */
+export function ownWorkoutsOn(
+  data: { workouts: Workout[]; sets: WorkoutSet[]; bodyWeights: BodyWeightEntry[] },
+  date: string,
+): { id: string; startedAt: string; endedAt: string; kcal: number; estimated: boolean }[] {
+  const out: {
+    id: string;
+    startedAt: string;
+    endedAt: string;
+    kcal: number;
+    estimated: boolean;
+  }[] = [];
+  for (const w of data.workouts) {
+    if (
+      w.deletedAt !== null ||
+      w.status !== 'completed' ||
+      toDateKey(new Date(w.startedAt)) !== date
+    )
+      continue;
+    const burn = workoutBurn(w, data.sets, data.bodyWeights);
+    if (!burn) continue;
+    out.push({
+      id: w.id,
+      startedAt: w.startedAt,
+      endedAt: w.endedAt ?? w.startedAt,
+      kcal: burn.kcal,
+      estimated: burn.source === 'estimated',
+    });
+  }
+  return out;
+}

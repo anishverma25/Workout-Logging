@@ -24,6 +24,8 @@ export interface AccountUser {
   email: string | null;
   /** When the account was made (from the server), so new accounts can be told apart. */
   createdAt?: string | null;
+  /** How the person can sign in: email (with a password or code), apple, google. */
+  providers?: string[];
 }
 
 export interface AccountState {
@@ -73,10 +75,18 @@ export function useSyncStatus(): SyncState {
   return useSyncExternalStore(syncController.subscribe, syncController.getState);
 }
 
+function providersOf(user: Session['user']): string[] {
+  const listed = (user.app_metadata as { providers?: unknown } | undefined)?.providers;
+  if (Array.isArray(listed)) return listed.filter((p): p is string => typeof p === 'string');
+  const one = (user.app_metadata as { provider?: unknown } | undefined)?.provider;
+  return typeof one === 'string' ? [one] : [];
+}
+
 const userOf = (session: Session): AccountUser => ({
   id: session.user.id,
   email: session.user.email ?? null,
   createdAt: session.user.created_at ?? null,
+  providers: providersOf(session.user),
 });
 
 /**

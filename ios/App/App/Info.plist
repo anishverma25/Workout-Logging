@@ -59,6 +59,8 @@
 	<string>Dark</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Macrotrophy reads your steps, active calories, workouts and weight from Apple Health to show the calories you burned and keep your weight trend up to date. It never writes to Apple Health and never uses this data for advertising.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Macrotrophy uses the camera when you take a photo of a meal, a food label, a menu or a progress photo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

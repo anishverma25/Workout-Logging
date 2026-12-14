@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
 import { answerQuestions, reachSavePage } from './onboardingSteps';
 
@@ -308,4 +308,138 @@ test('deleting in the iPhone app says the App Store subscription must be cancell
   await expect(page.locator('[data-store-cancel-note]')).toContainText(
     'does not cancel a subscription bought in the App Store',
   );
+});
+
+/** A set-up person (setup done, Home shows today's food and activity). */
+async function newPerson(page: Page, tag: string) {
+  test.setTimeout(120_000);
+  await signUpFresh(page, { at: '/setup?next=/', tag });
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Meera Shah');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: /^Hypertrophy/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: /^Beginner/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: '5', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: /Full gym/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: 'Female', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Birth date, day' }).click();
+  await page.keyboard.type('14031996');
+  await page.getByLabel('Height in centimetres').fill('163');
+  await page.getByLabel(/^Weight/).fill('58');
+  await page.getByLabel(/^Weight/).blur();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: /Mostly sitting/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  // How they eat (optional), then the plan is built.
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Create my routine' }).click();
+  await page.locator('[data-trial-start]').click();
+  // Women are invited once to Cycle and health; Not now goes on to the app.
+  await expect(page.locator('[data-cycle-setup="invite"]')).toBeVisible();
+  await page.locator('[data-cycle-not-now]').click();
+  await expect(page).toHaveURL(/\/routines\/[\w-]+$/);
+}
+
+/** Stands in for Apple Health through Capacitor's bridge: a day of steps, calories and a weigh-in. */
+const fakeHealthKit = () => {
+  const w = window as unknown as Record<string, unknown>;
+  const yesterday = new Date(Date.now() - 86_400_000);
+  yesterday.setHours(7, 30, 0, 0);
+  const answers: Record<string, (o: Record<string, unknown>) => unknown> = {
+    isAvailable: () => ({ available: true, platform: 'ios' }),
+    requestAuthorization: () => ({
+      readAuthorized: [],
+      readDenied: [],
+      writeAuthorized: [],
+      writeDenied: [],
+    }),
+    queryAggregated: (o) => ({
+      samples: [
+        {
+          startDate: o.startDate,
+          endDate: o.endDate,
+          value: o.dataType === 'steps' ? 8214 : 410,
+          values: { sum: o.dataType === 'steps' ? 8214 : 410 },
+          unit: o.dataType === 'steps' ? 'count' : 'kilocalorie',
+        },
+      ],
+    }),
+    queryWorkouts: () => ({ workouts: [] }),
+    readSamples: () => ({
+      samples: [
+        {
+          dataType: 'weight',
+          value: 80.4,
+          unit: 'kilogram',
+          startDate: yesterday.toISOString(),
+          endDate: yesterday.toISOString(),
+          platformId: 'hk-weight-1',
+          sourceName: 'Scale',
+        },
+      ],
+    }),
+  };
+  w.Capacitor = {
+    getPlatform: () => 'ios',
+    PluginHeaders: [
+      { name: 'Health', methods: Object.keys(answers).map((name) => ({ name, rtype: 'promise' })) },
+    ],
+    nativePromise: (_plugin: string, method: string, options: Record<string, unknown>) =>
+      Promise.resolve(answers[method]!(options ?? {})),
+  };
+  w.CapacitorCustomPlatform = { name: 'ios' };
+};
+
+test('Apple Health: connect, today burned is Health plus Macrotrophy, with where each number came from', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(fakeHealthKit);
+  await newPerson(page, 'health');
+  await page.goto('/activity');
+  const card = page.locator('[data-health-card]');
+  await expect(card).toBeVisible();
+  await expect(page.locator('[data-pedometer-note]')).toHaveCount(0);
+  await card.locator('[data-health-connect]').click();
+  await expect(card.locator('[data-health-connected]')).toBeVisible();
+
+  const total = async (locator: Locator) =>
+    Number((await locator.innerText()).replace(/[^0-9]/g, ''));
+  await expect(page.locator('[data-health-steps]')).toContainText('8,214 steps');
+  // Health's 410 plus any Macrotrophy workout today: never less than Health alone.
+  await expect.poll(() => total(page.locator('[data-burn-total]'))).toBeGreaterThanOrEqual(410);
+  await page.locator('[data-burn-sources-open]').click();
+  const sources = page.getByRole('dialog', { name: 'Where these numbers come from' });
+  await expect(sources).toContainText('Apple Health');
+  await expect(sources).toContainText('410 kcal');
+  expect(await total(sources.locator('[data-burn-sources-total]'))).toBe(
+    await total(page.locator('[data-burn-total]')),
+  );
+  await page.keyboard.press('Escape');
+
+  // Home's today numbers use the same sources.
+  await page.goto('/');
+  const home = page.locator('[data-activity-card]');
+  await expect(home.locator('[data-activity-steps]')).toHaveText('8,214');
+  await expect(home.locator('[data-home-add-steps]')).toHaveCount(0);
+  await home.locator('[data-burn-sources-open]').click();
+  const today = page.getByRole('dialog', { name: "Where today's numbers come from" });
+  await expect(today).toContainText('Apple Health');
+  await expect(today).toContainText('410 kcal');
+});
+
+test('Apple Health weigh-ins fill days with none, once', async ({ page }) => {
+  await page.addInitScript(fakeHealthKit);
+  await signUpFresh(page);
+  await page.goto('/activity');
+  await page.locator('[data-health-connect]').click();
+  await expect(page.getByText('1 weigh-in added from Apple Health')).toBeVisible();
+  // Connecting again adds nothing new.
+  await page.locator('[data-health-stop]').click();
+  await page.locator('[data-health-connect]').click();
+  await expect(page.locator('[data-health-connected]')).toBeVisible();
+  await expect(page.getByText('weigh-ins added from Apple Health')).toHaveCount(0);
 });
