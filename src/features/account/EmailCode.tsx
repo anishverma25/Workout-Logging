@@ -270,7 +270,15 @@ function useNativeButton(next: string, run: (m: NativeSignIn) => Promise<void>, 
       .catch((err: unknown) => {
         setBusy(false);
         if (native?.isCancelled(err)) return;
-        console.error('Native sign-in failed', err);
+        const cap = (
+          window as {
+            Capacitor?: { PluginHeaders?: { name: string }[]; getPlatform?: () => string };
+          }
+        ).Capacitor;
+        console.error('Native sign-in failed', err, {
+          platform: cap?.getPlatform?.(),
+          plugins: cap?.PluginHeaders?.map((h) => h.name),
+        });
         setError(err instanceof AccountError ? err.message : `${failed} ${nativeReason(err)}`);
       });
   };
