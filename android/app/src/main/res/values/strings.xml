@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Macrotrophy</string>
+    <string name="title_activity_main">Macrotrophy</string>
+    <string name="package_name">in.macrotrophy.app</string>
+    <string name="custom_url_scheme">in.macrotrophy.app</string>
+</resources>

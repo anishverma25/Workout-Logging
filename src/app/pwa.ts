@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { IS_NATIVE } from './platform';
 
 /**
  * Service worker registration, update notice and install prompt.
@@ -69,6 +70,11 @@ function watch(registration: ServiceWorkerRegistration) {
 }
 
 export function registerServiceWorker() {
+  // The store apps carry their own files and update through the store: no worker, no prompt.
+  if (IS_NATIVE) {
+    set({ installed: true });
+    return;
+  }
   set({ installed: isStandalone() });
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();

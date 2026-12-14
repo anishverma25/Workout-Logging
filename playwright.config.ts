@@ -30,11 +30,11 @@ export default defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /pwa\.spec\.ts/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /(pwa|store)\.spec\.ts/ },
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-      testIgnore: /pwa\.spec\.ts/,
+      testIgnore: /(pwa|store)\.spec\.ts/,
     },
     {
       // The production build (service worker, security headers), served by `vite preview`.
@@ -44,6 +44,16 @@ export default defineConfig({
         ...devices['Pixel 7'],
         baseURL: 'http://localhost:4175',
         storageState: seenAnnouncement('http://localhost:4175'),
+      },
+    },
+    {
+      // The App Store and Play Store apps' files (pnpm build:store), served as Capacitor does.
+      name: 'store',
+      testMatch: /store\.spec\.ts/,
+      use: {
+        ...devices['Pixel 7'],
+        baseURL: 'http://localhost:4185',
+        storageState: seenAnnouncement('http://localhost:4185'),
       },
     },
   ],
@@ -64,6 +74,12 @@ export default defineConfig({
       command:
         'pnpm exec vite build --mode e2e --outDir dist-e2e --emptyOutDir && pnpm exec vite preview --mode e2e --outDir dist-e2e --port 4175 --strictPort',
       url: 'http://localhost:4175',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: 'node tests/store/serve.mjs',
+      url: 'http://localhost:4185',
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

@@ -10,6 +10,7 @@ import {
   signInWithGoogle,
 } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
+import { IS_NATIVE } from '@/app/platform';
 import { InlineNotice, PrimaryButton, TextField } from '@/components/kit';
 
 /**
@@ -208,10 +209,14 @@ function GoogleMark() {
   );
 }
 
-/** Whether Continue with Google can be offered here (the owner's switch, not an iPhone home-screen app). */
+/**
+ * Whether Continue with Google can be offered here (the owner's switch, not an iPhone
+ * home-screen app). Not in the store apps yet: Google refuses sign-in inside an app's web view,
+ * so they get the native sign-in (Apple and Google) in a later step.
+ */
 export function useGoogleAvailable(): boolean {
   const flags = useAppFlags();
-  return Boolean(flags.google_sign_in) && !isIosHomeScreenApp();
+  return Boolean(flags.google_sign_in) && !isIosHomeScreenApp() && !IS_NATIVE;
 }
 
 /**

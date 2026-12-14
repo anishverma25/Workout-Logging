@@ -12,3 +12,8 @@ src/data/library/additions/rows.json
 src/data/library/additions/aliases.json
 scripts/food-additions/report.json
 scripts/food-additions/source.csv
+# The store apps: native projects made by Capacitor (docs/store-apps.md) and their built files.
+ios
+android
+dist-store
+dist-store-e2e

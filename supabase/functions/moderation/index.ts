@@ -26,7 +26,11 @@ const configured = env('APP_ORIGIN')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
-const allowed = configured.length ? configured : DEFAULT_ORIGINS;
+// The App Store and Play Store apps (Capacitor) send these origins. Always allowed, whatever
+// APP_ORIGIN says, so the store apps work without changing a secret. Access still needs the
+// person's own sign-in token; this only lets their app read the answer.
+const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost'];
+const allowed = [...(configured.length ? configured : DEFAULT_ORIGINS), ...NATIVE_ORIGINS];
 
 function cors(origin: string | null): Record<string, string> {
   return {

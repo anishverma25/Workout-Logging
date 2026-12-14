@@ -844,3 +844,12 @@ Read README.md for setup, architecture and calculation rules.
     (`features/community/anonymous.ts`), the `moderation` Edge Function emails reports and held
     photos (Brevo, `_shared/moderation.ts`, marks only after sending), public `/delete-account`.
     Community search is a round icon by the bell. `CACHE_EPOCH` `ui-27`.
+- Store apps, spike (December 2026, branch `store-apps`, no migration, Dexie unchanged,
+  `docs/store-apps.md`): Capacitor 8.6.3 wraps the app for the App Store and Play Store
+  (`capacitor.config.ts`, `in.macrotrophy.app`, `ios/` with Swift Package Manager, `android/`).
+  `pnpm build:store` (`vite build --mode store`, `build/native.ts`, `scripts/build-store.mjs`)
+  makes `dist-store/`; `pnpm cap:sync` copies it in. `IS_NATIVE` (`app/platform.ts`) is a
+  build-time constant: no service worker, home page, install card or reload note in the apps,
+  email and share links use `publicOrigin()`, Continue with Google hidden. Edge Functions always
+  allow `NATIVE_ORIGINS`. Icons and launch screens: `scripts/generate-store-assets.mjs`. Tests:
+  `nativeShell.test.ts` and the Playwright project `store` (`tests/store/serve.mjs`).

@@ -7,6 +7,7 @@ import { ensureSystemExercises } from '@/data/repositories/training';
 import { syncController, type SyncState } from '@/data/sync/controller';
 import { cloudEnabled, supabase, SupabaseRemote } from '@/data/sync/supabase';
 import { markStage, startupFailed, withTimeout } from './startup';
+import { publicOrigin } from './platform';
 
 /**
  * Who is using the app, and which local database is open.
@@ -296,7 +297,7 @@ export function cleanCode(raw: string): string {
  * same address confirmation links have always used, so the project's allowed redirect list
  * needs nothing new for it.
  */
-const linkTarget = () => `${window.location.origin}/account`;
+const linkTarget = () => `${publicOrigin()}/account`;
 
 /**
  * Checks a code from the email and signs in. `signup` confirms a new account; `signin` is the
@@ -418,7 +419,7 @@ export function isExistingAccount(user: { identities?: unknown[] | null } | null
 
 export async function requestPasswordReset(email: string): Promise<void> {
   const { error } = await requireClient().auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
+    redirectTo: `${publicOrigin()}/reset-password`,
   });
   // Rate limits are worth reporting; "no such user" is not, so accounts cannot be probed.
   if (error && /rate limit|too many|failed to fetch|network/i.test(error.message))

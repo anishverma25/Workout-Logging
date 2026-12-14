@@ -1,0 +1,62 @@
+# Store apps (App Store and Play Store)
+
+The iPhone and Android apps are the same web app wrapped with Capacitor 8 (`capacitor.config.ts`,
+bundle ID `in.macrotrophy.app`). Each app carries its own copy of the web files, built by
+`pnpm build:store`, so it opens instantly and offline, and changes only through a store release.
+The website (`pnpm build`, Cloudflare Pages) is not affected by any of this.
+
+## What is different in the store apps
+
+`IS_NATIVE` (`src/app/platform.ts`) is a build-time constant, true only in `vite build --mode store`.
+
+- No service worker, no update prompt, no install card, no "reload the app" note
+  (`registerServiceWorker`, Settings, More). New versions come from the store.
+- No public home page: `index.html` loses the landing block and its head script
+  (`build/native.ts`), and `wantsLanding` is false. A first open goes to the tour or sign in.
+- Links that leave the phone use `https://macrotrophy.in` (`publicOrigin()`): sign-in and reset
+  emails, shared routines. The app's own address (`capacitor://localhost` on iPhone,
+  `https://localhost` on Android) means nothing outside the phone.
+- Continue with Google is hidden: Google refuses sign-in inside an app's web view. Native Google
+  and Sign in with Apple come in the sign-in step.
+- The Edge Functions (`coach`, `billing`, `moderation`) always allow the two app origins
+  (`NATIVE_ORIGINS`), whatever `APP_ORIGIN` says. Redeploy them before testing AI in the apps.
+- Website-only files are left out (`scripts/build-store.mjs`): the home page's pictures, share
+  images, robots.txt, llms.txt, the manifest. The tour's creator photos (`landing/v4/r`) stay.
+
+## Build on the Mac
+
+One time:
+
+1. `pnpm install`
+2. Create `.env.store.local` in the project folder (git ignores it) with the two public values
+   from Supabase, Project Settings, API: `VITE_SUPABASE_URL=...` and `VITE_SUPABASE_ANON_KEY=...`
+   (the anon or publishable key, never the service role or secret key). The store build stops
+   if they are missing.
+
+Every build:
+
+1. `pnpm cap:sync` (builds `dist-store/`, checks it, copies it into `ios/` and `android/`).
+2. iPhone: `pnpm exec cap open ios`, choose the team in Signing & Capabilities, pick the phone,
+   press Run.
+3. Android: `pnpm exec cap open android` in Android Studio, then Run.
+
+Icons and launch screens come from the brand mark: `node scripts/generate-store-assets.mjs`.
+
+## Checks
+
+- `pnpm build:store` fails on a missing Supabase address, a service worker, website files,
+  secret keys, source maps, or a page linking a missing file.
+- `src/app/nativeShell.test.ts` checks the store page against the real `index.html`.
+- `tests/e2e/store.spec.ts` (Playwright project `store`) serves the store build the way
+  Capacitor does (`tests/store/serve.mjs`): first open, sign up, pages opened directly, website
+  prompts gone, opening with the server unreachable, signing in again.
+- Things only a real phone can check are listed in the spike report (Project doc
+  `claude/store-launch-plan.md`).
+
+## Settings chosen
+
+- iOS: iPhone only (no iPad), portrait, minimum iOS 15, dark interface, Swift Package Manager
+  (no CocoaPods), `ITSAppUsesNonExemptEncryption` false (HTTPS only), camera and photo library
+  descriptions for the photo features.
+- Android: minimum Android 7 (API 24), target 36, portrait, dark theme, edge to edge with
+  `env(safe-area-inset-*)` (`SystemBars.insetsHandling: 'native'`), camera permission.

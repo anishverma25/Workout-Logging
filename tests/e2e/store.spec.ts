@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test';
+import { FAKE_SUPABASE, PASSWORD, signUpFresh } from './session';
+
+/**
+ * The App Store and Play Store apps' web files (`pnpm build:store`, docs/store-apps.md), served
+ * the way Capacitor serves them on the phone (tests/store/serve.mjs). They must open straight
+ * into the app, with no website home page, no service worker and no install or reload prompts,
+ * and keep working from the phone's own copy when the server cannot be reached.
+ */
+
+test('a first open goes straight into the app, with no home page or service worker', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/(start|welcome)/);
+  await expect(page.locator('#landing')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-landing'))).toBe(
+    false,
+  );
+  await expect(page.locator('#boot')).toHaveClass(/out/);
+  expect(await page.locator('link[rel="manifest"]').count()).toBe(0);
+  const workers = await page.evaluate(async () =>
+    'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0,
+  );
+  expect(workers).toBe(0);
+});
+
+test('sign up, open pages directly, and keep working when the server is unreachable', async ({
+  page,
+}) => {
+  const email = await signUpFresh(page);
+
+  // A path typed or restored on the phone opens the app at that page (Capacitor serves the app).
+  await page.goto('/food');
+  await expect(page).toHaveURL(/\/food/);
+  await expect(page.locator('main h1').first()).toBeVisible();
+
+  // Website-only prompts are gone: no install card, no "reload the app" note.
+  await page.goto('/settings');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.getByText('Install the app')).toHaveCount(0);
+  await page.goto('/more');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.locator('[data-reload-note]')).toHaveCount(0);
+
+  // The phone keeps its own copy of the files and the account's data: with the server cut off,
+  // the app still opens signed in.
+  await page.route(`${FAKE_SUPABASE}/**`, (route) => route.abort('internetdisconnected'));
+  await page.goto('/');
+  await expect(page).not.toHaveURL(/sign-in|start|welcome/);
+  await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+  await page.unroute(`${FAKE_SUPABASE}/**`);
+
+  // And signing in again works from the store build.
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
+  await page.waitForURL(/\/sign-in/);
+  const button = page.locator('[data-continue-email]');
+  if (await button.isVisible()) await button.click();
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).not.toHaveURL(/sign-in/);
+});

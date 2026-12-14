@@ -15,6 +15,7 @@ import { useCycle } from '@/features/cycle/useCycle';
 import { useAccount } from '@/app/account';
 import { useEntitlement } from '@/app/entitlement';
 import { applyUpdate, usePwa } from '@/app/pwa';
+import { IS_NATIVE } from '@/app/platform';
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from '@/app/navigation';
 import { PageHeader } from '@/app/layout/PageHeader';
 import { ListGroup, ListRow } from '@/components/ui/List';
@@ -52,7 +53,7 @@ export function MorePage() {
           {/* Pro sits right under the person, with its price (owner request, UI v3 A2). */}
           <ProRow />
         </div>
-        <ReloadNote />
+        {IS_NATIVE ? null : <ReloadNote />}
         {GROUPS.map((g) => (
           <ListGroup key={g.key} title={g.title}>
             {MORE_NAV.filter(

@@ -9,6 +9,7 @@ import {
 } from '@/app/devEntitlement';
 import { CalendarPlus, Download, FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
 import { isIosSafari, promptInstall, usePwa } from '@/app/pwa';
+import { IS_NATIVE } from '@/app/platform';
 import { PageHeader } from '@/app/layout/PageHeader';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { DEMO_AUTOLOAD, useAccount } from '@/app/account';
@@ -52,7 +53,7 @@ export function SettingsPage() {
         <CoachSection />
         <RemindersSection />
         <ExportSection />
-        <InstallSection />
+        {IS_NATIVE ? null : <InstallSection />}
         <StorageSection />
         <DemoSection />
         {import.meta.env.DEV ? <DeveloperSection /> : null}

@@ -16,3 +16,6 @@ interface ImportMeta {
 
 /** Short commit of the build (see vite.config.ts). */
 declare const __APP_VERSION__: string;
+
+/** True only in the App Store and Play Store build (vite --mode store). Use `IS_NATIVE`. */
+declare const __NATIVE__: boolean;

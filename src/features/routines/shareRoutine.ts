@@ -1,6 +1,7 @@
 import { db } from '@/data/db';
 import { routineToShare } from '@/data/repositories/routineShare';
 import { shareLink } from '@/domain/routines/share';
+import { publicOrigin } from '@/app/platform';
 
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | { link: string };
 
@@ -10,7 +11,7 @@ export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | { link: string };
  */
 export async function shareRoutine(routineId: string): Promise<ShareOutcome> {
   const shared = await routineToShare(db, routineId);
-  const link = shareLink(window.location.origin, shared);
+  const link = shareLink(publicOrigin(), shared);
   const text = `My ${shared.name} routine on Macrotrophy. Open the link to add it to yours.`;
   if (typeof navigator.share === 'function') {
     try {

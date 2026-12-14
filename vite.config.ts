@@ -5,12 +5,19 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv } from 'vite';
 import { FILE_NAMES, pwa, securityHeaders } from './build/pwa.ts';
 import { landingContent, seo } from './build/seo.ts';
+import { nativeShell, STORE_MODE, STORE_OUT_DIR } from './build/native.ts';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
+  // The App Store and Play Store apps (`pnpm build:store`, docs/store-apps.md): their own copy of
+  // the files, so no service worker, no public home page and no public pages.
+  const native = mode === STORE_MODE;
   return {
-    plugins: [react(), tailwindcss(), pwa(env), landingContent(), seo()],
+    plugins: native
+      ? [react(), tailwindcss(), nativeShell()]
+      : [react(), tailwindcss(), pwa(env), landingContent(), seo()],
     define: {
+      __NATIVE__: JSON.stringify(native),
       // Which build sent a piece of feedback: the commit on Cloudflare Pages, else "local".
       __APP_VERSION__: JSON.stringify(process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7) ?? 'local'),
     },
@@ -35,6 +42,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2022',
+      ...(native ? { outDir: STORE_OUT_DIR } : {}),
       // Hidden: maps are made for reading error reports, but the files never ship (verify-build
       // moves them out of dist) and no bundle points to them.
       sourcemap: 'hidden',

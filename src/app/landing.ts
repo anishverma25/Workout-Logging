@@ -1,3 +1,4 @@
+import { IS_NATIVE } from './platform';
 import { hasSeenTour } from './seenTour';
 
 /**
@@ -32,5 +33,7 @@ export function hasStoredSession(storage?: KeyedStorage): boolean {
 }
 
 export function wantsLanding(pathname: string): boolean {
+  // The store apps never show the website's home page: the app itself is the welcome.
+  if (IS_NATIVE) return false;
   return pathname === '/' && !hasSeenTour() && !hasStoredSession();
 }
