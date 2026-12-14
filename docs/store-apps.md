@@ -24,7 +24,10 @@ The website (`pnpm build`, Cloudflare Pages) is not affected by any of this.
   viewport by `build/native.ts`): iOS zoomed in on text boxes under 16 px and left the app
   zoomed and cut off at the side (owner's iPhone, 14 Dec 2026).
 - A swipe from the left edge goes back a page on iPhone (`ios/App/App/MainViewController.swift`,
-  `allowsBackForwardNavigationGestures`, used by `Main.storyboard`).
+  used by `Main.storyboard`). WebKit's own back swipe did nothing for the app's pages, so it is
+  our own edge gesture: the page follows the finger, and it goes back only within the app
+  (`history.state.idx` above 0) and never while a `dialog` is open. The page-side check is
+  tested in `store.spec.ts`, read from the Swift file.
 - The policies show a Back button instead of "Open the app" (`NativeBack` in `LegalPage.tsx`).
 - Haptics use the phone's own engine (`@capacitor/haptics` in `src/lib/haptics.ts`), so iPhones
   feel them; the website keeps the Vibration API and never loads the plugin.

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { FAKE_SUPABASE, PASSWORD, signUpFresh } from './session';
 
@@ -74,4 +75,34 @@ test('the policies have their own Back, since the apps have no browser buttons',
   await expect(page.getByText('Open the app')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/\/more/);
+});
+
+/**
+ * The iPhone back swipe (ios/App/App/MainViewController.swift) asks the page whether it may go
+ * back with this script. Read from the Swift file itself, so the two can never drift apart.
+ */
+const backSwipeCheck = (() => {
+  const swift = readFileSync('ios/App/App/MainViewController.swift', 'utf8');
+  const m = /checkScript = """\n([\s\S]*?)\n\s*"""/.exec(swift);
+  if (!m?.[1]) throw new Error('checkScript not found in MainViewController.swift');
+  return m[1];
+})();
+
+test('the back swipe goes back only inside the app, and never under an open sheet', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/(start|welcome)/);
+  // The first page the app opens on: nowhere to go back to.
+  expect(await page.evaluate(backSwipeCheck)).toBe(false);
+
+  await signUpFresh(page);
+  await page.locator('[data-tab="/food"]:visible').first().click();
+  await expect(page).toHaveURL(/\/food/);
+  expect(await page.evaluate(backSwipeCheck)).toBe(true);
+
+  // With a sheet open the swipe does nothing (the sheet has its own close button).
+  await page.locator('[data-add-food]').first().click();
+  await expect(page.locator('dialog[open]').first()).toBeVisible();
+  expect(await page.evaluate(backSwipeCheck)).toBe(false);
 });
