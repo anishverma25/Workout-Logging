@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { FAKE_SUPABASE, PASSWORD, signUpFresh } from './session';
+import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
+import { answerQuestions, reachSavePage } from './onboardingSteps';
 
 /**
  * The App Store and Play Store apps' web files (`pnpm build:store`, docs/store-apps.md), served
@@ -18,7 +19,8 @@ test('a first open goes straight into the app, with no home page or service work
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-landing'))).toBe(
     false,
   );
-  await expect(page.locator('#boot')).toHaveClass(/out/);
+  // The start-up mark has faded out (or is already gone).
+  await expect(page.locator('#boot:not(.out)')).toHaveCount(0);
   expect(await page.locator('link[rel="manifest"]').count()).toBe(0);
   const workers = await page.evaluate(async () =>
     'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0,
@@ -109,7 +111,10 @@ test('the back swipe goes back only inside the app, and never under an open shee
 
 /** What the native app puts on the page (window.Capacitor), faked for one platform. */
 const fakePlatform = (platform: string) => {
-  (window as unknown as { Capacitor: unknown }).Capacitor = { getPlatform: () => platform };
+  const w = window as unknown as { Capacitor: unknown; CapacitorCustomPlatform: unknown };
+  w.Capacitor = { getPlatform: () => platform };
+  // Once @capacitor/core loads (haptics), it rebuilds window.Capacitor and asks this instead.
+  w.CapacitorCustomPlatform = { name: platform };
 };
 
 test('Sign in with Apple shows on iPhone only, first, and never on Android', async ({ page }) => {
@@ -131,4 +136,25 @@ test('Sign in with Apple shows on iPhone only, first, and never on Android', asy
   await android.goto('/sign-in');
   await expect(android.locator('[data-continue-email]')).toBeVisible();
   await expect(android.locator('[data-apple-sign-in]')).toHaveCount(0);
+});
+
+test('saving a plan on iPhone offers Apple and email as equal buttons; email opens the form', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePlatform, 'ios');
+  await answerQuestions(page);
+  await reachSavePage(page);
+  await expect(page.locator('[data-apple-sign-in] button')).toBeVisible();
+  const email = page.locator('[data-continue-email]');
+  await expect(email).toBeVisible();
+  await expect(page.locator('[data-save-plan]')).toHaveCount(0);
+  await expect(page.getByText(/By saving your plan you agree/)).toBeVisible();
+
+  await email.click();
+  await expect(page.locator('[data-save-plan]')).toBeVisible();
+  await expect(email).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('store-save'));
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.locator('[data-save-submit]').click();
+  await expect(page).not.toHaveURL(/\/start\/save/, { timeout: 20_000 });
 });

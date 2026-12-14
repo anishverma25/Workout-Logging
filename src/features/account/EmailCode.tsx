@@ -245,6 +245,14 @@ function loadNativeSignIn(): Promise<NativeSignIn> {
   return import('@/app/nativeSignIn');
 }
 
+/** The phone's own reason (code and words), so a failed sign-in can be told apart. */
+function nativeReason(err: unknown): string {
+  const e = (err ?? {}) as { code?: unknown; message?: unknown };
+  const code = typeof e.code === 'string' && e.code ? e.code : null;
+  const message = typeof e.message === 'string' ? e.message.slice(0, 160) : String(err);
+  return code ? `(${code}: ${message})` : `(${message})`;
+}
+
 function useNativeButton(next: string, run: (m: NativeSignIn) => Promise<void>, failed: string) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -262,7 +270,8 @@ function useNativeButton(next: string, run: (m: NativeSignIn) => Promise<void>, 
       .catch((err: unknown) => {
         setBusy(false);
         if (native?.isCancelled(err)) return;
-        setError(err instanceof AccountError ? err.message : failed);
+        console.error('Native sign-in failed', err);
+        setError(err instanceof AccountError ? err.message : `${failed} ${nativeReason(err)}`);
       });
   };
   return { busy, error, start };

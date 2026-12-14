@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Mail } from 'lucide-react';
 import {
   AccountError,
   AccountExistsError,
@@ -51,6 +51,9 @@ export function SavePlanPage() {
   const [error, setError] = useState<string | null>(null);
   const [exists, setExists] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // Apple, Google and email as three equal buttons; the email form opens on its own button.
+  const [emailOpen, setEmailOpen] = useState(false);
+  const showEmail = emailOpen || !(google || apple);
   useEffect(() => {
     if (draft) recordStep(draft.id, 'save_viewed', draft.variant ?? '');
   }, [draft]);
@@ -123,65 +126,82 @@ export function SavePlanPage() {
           <ContinueWithApple next={FINISH} />
         </div>
       ) : null}
-      {google || apple ? (
+      {google ? (
         <div
-          className="mb-6"
+          className="mb-3"
           onClickCapture={() => recordStep(draft.id, 'save_google', draft.variant ?? '')}
         >
-          {google ? <ContinueWithGoogle next={FINISH} /> : null}
-          <div className="mt-6 flex items-center gap-3" aria-hidden>
-            <span className="h-px flex-1 bg-divider" />
-            <span className="type-meta text-text-2">or with email</span>
-            <span className="h-px flex-1 bg-divider" />
-          </div>
+          <ContinueWithGoogle next={FINISH} />
         </div>
       ) : null}
-      <form className="flex flex-col" onSubmit={submit} data-save-plan>
-        <TextField
-          look="auth"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder="name@example.com"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <PasswordField
-          look="auth"
-          label="Password"
-          autoComplete="new-password"
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-5"
-        />
-        {error ? (
-          <div className="mt-4 flex flex-col gap-3">
-            <InlineNotice tone="warning">
-              {exists ? 'This email already has an account. Sign in to save this plan.' : error}
-            </InlineNotice>
-            {exists ? (
-              <Link
-                to={`/sign-in?next=${encodeURIComponent(FINISH)}&email=${encodeURIComponent(email.trim())}`}
-                className="pressable chrome inline-flex h-13 w-full items-center justify-center rounded-[0.75rem] text-[0.9375rem] font-semibold text-text-1 ring-1 ring-border-strong ring-inset"
-                data-save-sign-in
-              >
-                Sign in to save this plan
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
-        <ObPrimary type="submit" loading={busy} className="mt-6" data-save-submit>
-          {busy ? 'Saving your plan...' : 'Save my plan'}
-        </ObPrimary>
+      {showEmail ? null : (
+        <button
+          type="button"
+          onClick={() => setEmailOpen(true)}
+          className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-surface-2 font-semibold text-text-1 ring-1 ring-divider ring-inset"
+          data-continue-email
+        >
+          <Mail className="size-5" aria-hidden />
+          Continue with email
+        </button>
+      )}
+      {showEmail && (google || apple) ? (
+        <div className="mt-3 mb-6 flex items-center gap-3" aria-hidden>
+          <span className="h-px flex-1 bg-divider" />
+          <span className="type-meta text-text-2">or with email</span>
+          <span className="h-px flex-1 bg-divider" />
+        </div>
+      ) : null}
+      {showEmail ? (
+        <form className="flex flex-col" onSubmit={submit} data-save-plan>
+          <TextField
+            look="auth"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="name@example.com"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <PasswordField
+            look="auth"
+            label="Password"
+            autoComplete="new-password"
+            required
+            minLength={MIN_PASSWORD_LENGTH}
+            hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-5"
+          />
+          {error ? (
+            <div className="mt-4 flex flex-col gap-3">
+              <InlineNotice tone="warning">
+                {exists ? 'This email already has an account. Sign in to save this plan.' : error}
+              </InlineNotice>
+              {exists ? (
+                <Link
+                  to={`/sign-in?next=${encodeURIComponent(FINISH)}&email=${encodeURIComponent(email.trim())}`}
+                  className="pressable chrome inline-flex h-13 w-full items-center justify-center rounded-[0.75rem] text-[0.9375rem] font-semibold text-text-1 ring-1 ring-border-strong ring-inset"
+                  data-save-sign-in
+                >
+                  Sign in to save this plan
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+          <ObPrimary type="submit" loading={busy} className="mt-6" data-save-submit>
+            {busy ? 'Saving your plan...' : 'Save my plan'}
+          </ObPrimary>
+          <LegalLine action="saving your plan" />
+        </form>
+      ) : (
         <LegalLine action="saving your plan" />
-      </form>
+      )}
       <p className="mt-6 text-center text-[0.9375rem] text-text-2">
         Already have an account?{' '}
         <Link

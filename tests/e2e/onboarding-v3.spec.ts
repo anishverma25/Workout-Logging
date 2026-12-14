@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { audit } from './layoutAudit';
 import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
+import { answerQuestions, reachSavePage } from './onboardingSteps';
 
 /**
  * Onboarding v3 (December 2026): questions first, saved with an account, the plan applied once,
@@ -8,50 +9,8 @@ import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
  * any of it.
  */
 
-async function answerQuestions(page: Page, { name = 'Arjun' } = {}) {
-  await page.goto('/start');
-  await page.locator('[data-ob-new]').click();
-  await page.locator('[data-choice=fat_loss]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-choice=confidence]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-choice=food_hard]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-ob-name]').fill(name);
-  await page.locator('[data-segment=male]').click();
-  await page.getByLabel('Birth date, day').fill('14');
-  await page.getByLabel('Birth date, month').fill('03');
-  await page.getByLabel('Birth date, year').fill('1999');
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-choice=beginner]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-days="4"]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-choice=full_gym]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-ob-height]').fill('176');
-  await page.locator('[data-ob-weight]').fill('84');
-  await page.locator('[data-target-weight]').fill('76');
-  await page.locator('[data-ob-weight]').blur();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-choice=mixed]').click();
-  await page.locator('[data-segment=nonveg]').click();
-  await page.locator('[data-ob-continue]').click();
-  await expect(page.locator('[data-plan-reveal]')).toBeVisible({ timeout: 15_000 });
-}
-
 async function commitAndSave(page: Page, email: string) {
-  await page.locator('[data-ob-continue]').click();
-  const ring = page.locator('[data-hold-commit]');
-  const box = (await ring.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(1400);
-  await page.mouse.up();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-ob-continue]').click();
-  await page.locator('[data-ob-continue]').click();
+  await reachSavePage(page);
   await expect(page.locator('[data-save-plan]')).toBeVisible();
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
