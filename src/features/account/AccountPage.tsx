@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Download, HardDriveUpload, KeyRound, LogOut, Mail, RefreshCw, Trash2 } from 'lucide-react';
 import { deleteAccount, signOut, useAccount, useSyncStatus } from '@/app/account';
+import { useEntitlement } from '@/app/entitlement';
+import { IS_NATIVE } from '@/app/platform';
 import {
   BottomSheet,
   Card,
@@ -317,6 +319,14 @@ function DeleteAccountCard() {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const e = useEntitlement();
+  // Apple and Google bill their own subscriptions: deleting here cannot stop them.
+  const storeNote =
+    e.store === 'play'
+      ? 'Deleting your account does not cancel a subscription bought in Google Play. Cancel it in Google Play, Payments and subscriptions.'
+      : e.store === 'app_store' || IS_NATIVE
+        ? 'Deleting your account does not cancel a subscription bought in the App Store. Cancel it in Settings on your iPhone: your name, then Subscriptions.'
+        : null;
   return (
     <Card as="section" aria-labelledby="delete-title">
       <h2 id="delete-title" className="type-title text-text-1">
@@ -327,6 +337,11 @@ function DeleteAccountCard() {
         and from this device. Any autopay is stopped first, so nothing is charged again. Export your
         data first if you want a copy (Settings). Photos on this device are not affected.
       </p>
+      {storeNote ? (
+        <p className="type-meta mt-2 text-text-1" data-store-cancel-note>
+          {storeNote}
+        </p>
+      ) : null}
       <DestructiveButton
         compact
         className="mt-4"
@@ -362,6 +377,7 @@ function DeleteAccountCard() {
           </DestructiveButton>
         }
       >
+        {storeNote ? <p className="type-meta mb-3 text-text-2">{storeNote}</p> : null}
         <TextField
           label="Type DELETE to confirm"
           value={typed}

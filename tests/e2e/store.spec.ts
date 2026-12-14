@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { FAKE_SUPABASE, PASSWORD, signUpFresh, uniqueEmail } from './session';
 import { answerQuestions, reachSavePage } from './onboardingSteps';
 
@@ -166,13 +166,14 @@ test('saving a plan on iPhone offers Apple and email as equal buttons; email ope
 const fakeStoreKit = () => {
   const w = window as unknown as Record<string, unknown>;
   // Kept in sessionStorage so calls made just before a reload can still be read after it.
-  let saved: [string, unknown][] = [];
-  try {
-    saved = JSON.parse(sessionStorage.getItem('fake-storekit') ?? '[]') as [string, unknown][];
-  } catch {
-    saved = [];
-  }
-  const calls = saved;
+  const read = (): [string, unknown][] => {
+    try {
+      return JSON.parse(sessionStorage.getItem('fake-storekit') ?? '[]') as [string, unknown][];
+    } catch {
+      return [];
+    }
+  };
+  const calls = read();
   w.__storeCalls = calls;
   const product = (plan: string, price: number) => ({
     identifier: `in.macrotrophy.app.pro.${plan}`,
@@ -219,7 +220,7 @@ const fakeStoreKit = () => {
   w.CapacitorCustomPlatform = { name: 'ios' };
 };
 
-const storeCalls = (page: import('@playwright/test').Page) =>
+const storeCalls = (page: Page) =>
   page.evaluate(() => (window as unknown as { __storeCalls: [string, unknown][] }).__storeCalls);
 
 test('Pro in the iPhone app is sold by the App Store, with its prices, terms and Restore', async ({
@@ -296,4 +297,15 @@ test('the plan screen after onboarding sells with App Store prices in the iPhone
   await expect(page.locator('[data-store-terms]')).toContainText('Apple ID');
   await page.locator('[data-continue-free]').click();
   await expect(page).not.toHaveURL(/plan-ready/);
+});
+
+test('deleting in the iPhone app says the App Store subscription must be cancelled there', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePlatform, 'ios');
+  await signUpFresh(page);
+  await page.goto('/account');
+  await expect(page.locator('[data-store-cancel-note]')).toContainText(
+    'does not cancel a subscription bought in the App Store',
+  );
 });

@@ -87,29 +87,40 @@ export function pemBody(pem: string): Uint8Array<ArrayBuffer> {
   return fromBase64url(body.replace(/\+/g, '-').replace(/\//g, '_'));
 }
 
-export async function appleToken(config: AppleConfig, now: Date): Promise<string> {
+/** A JWT signed with an Apple .p8 key (ES256), as Apple's APIs ask for. */
+export async function signEs256Jwt(
+  privateKeyPem: string,
+  header: Record<string, unknown>,
+  payload: Record<string, unknown>,
+): Promise<string> {
   const key = await crypto.subtle.importKey(
     'pkcs8',
-    pemBody(config.privateKey),
+    pemBody(privateKeyPem),
     { name: 'ECDSA', namedCurve: 'P-256' },
     false,
     ['sign'],
   );
-  const iat = Math.floor(now.getTime() / 1000);
-  const header = { alg: 'ES256', kid: config.keyId, typ: 'JWT' };
-  const payload = {
-    iss: config.issuerId,
-    iat,
-    exp: iat + 15 * 60,
-    aud: 'appstoreconnect-v1',
-    bid: config.bundleId,
-  };
   const input = `${base64url(utf8(JSON.stringify(header)))}.${base64url(utf8(JSON.stringify(payload)))}`;
   // WebCrypto returns r || s (64 bytes), which is exactly what ES256 in a JWS uses.
   const sig = new Uint8Array(
     await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8(input)),
   );
   return `${input}.${base64url(sig)}`;
+}
+
+export async function appleToken(config: AppleConfig, now: Date): Promise<string> {
+  const iat = Math.floor(now.getTime() / 1000);
+  return signEs256Jwt(
+    config.privateKey,
+    { alg: 'ES256', kid: config.keyId, typ: 'JWT' },
+    {
+      iss: config.issuerId,
+      iat,
+      exp: iat + 15 * 60,
+      aud: 'appstoreconnect-v1',
+      bid: config.bundleId,
+    },
+  );
 }
 
 /** The payload of a JWS (Apple's signed data). Only used on data fetched from Apple itself. */

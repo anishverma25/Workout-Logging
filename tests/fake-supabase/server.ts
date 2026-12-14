@@ -25,6 +25,7 @@ import {
   hmacSha256Hex,
   type BillingDeps,
 } from '../../supabase/functions/_shared/billing.ts';
+import { handleDeleteAccount } from '../../supabase/functions/_shared/appleAccount.ts';
 import {
   FOOD_LABEL_PROMPT,
   FOOD_MENU_PROMPT,
@@ -979,6 +980,30 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === '/functions/v1/coach') {
       return await handleCoachRoute(req, res);
+    }
+    // Account deletion through the real handler (no Apple key here, so nothing to revoke).
+    if (url.pathname === '/functions/v1/account/delete') {
+      const claims = bearerClaims(req);
+      const userId = claims?.role === 'authenticated' ? String(claims.sub) : null;
+      if (!userId) return send(res, 401, { error: 'Sign in first.' });
+      const r = await handleDeleteAccount(
+        {
+          apple: null,
+          applePost: async () => ({ status: 500, body: null }),
+          rpc: billingDeps.rpc,
+          appleSubs: async () => [],
+          deleteAsUser: async () => {
+            try {
+              await asRequester(req, (tx) => tx.query('select public.delete_my_account()'));
+              return null;
+            } catch (err) {
+              return (err as Error).message;
+            }
+          },
+        },
+        userId,
+      );
+      return send(res, r.status, r.body);
     }
     if (url.pathname.startsWith('/functions/v1/billing/')) {
       return await handleBilling(req, res, url.pathname.slice('/functions/v1/billing/'.length));

@@ -113,3 +113,18 @@ bought, so every server check (AI, community, limits) works unchanged.
   `domain/entitlement/storePlans.test.ts`, and the `store` Playwright project, which fakes
   StoreKit through Capacitor's own bridge (`fakeStoreKit` in `tests/e2e/store.spec.ts`).
 - Android (Play Billing) is not built yet: the Android build would show App Store wording.
+
+## Sign in with Apple and account deletion
+
+Apple requires an app with Sign in with Apple to end that link when the account is deleted
+(guideline 5.1.1(v)). After an Apple sign-in, the iPhone app sends Apple's one-time code to
+`account/apple-link`; the `account` function trades it for a refresh token (client secret signed
+with the Sign in with Apple key), checks the Apple account is the one this Macrotrophy account
+signs in with, and keeps the token in `apple_sign_in_tokens` (migration 0051, service role only).
+Deleting goes through `account/delete` on the website and in the apps: it deletes as the person
+(`delete_my_account`, so the autopay rule still applies), then revokes the token with Apple. If
+Apple cannot be reached the account is still deleted. Where `account` is not deployed (404) the
+app falls back to the database call. The delete card tells App Store and Google Play subscribers
+that deleting does not cancel the store subscription. Secrets: `APPLE_SIWA_KEY_ID`,
+`APPLE_SIWA_PRIVATE_KEY` (the AuthKey .p8 text), optional `APPLE_TEAM_ID`, `APPLE_SIWA_CLIENT_ID`.
+Tests: `src/data/sync/appleAccount.test.ts`.

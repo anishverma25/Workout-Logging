@@ -1,5 +1,6 @@
 import { registerPlugin } from '@capacitor/core';
 import { randomNonce, sha256Hex } from '@/lib/sha256';
+import { supabase } from '@/data/sync/supabase';
 import { finishAuthRedirect, googleSignInUrl, signInWithIdToken } from './account';
 
 /**
@@ -15,7 +16,9 @@ import { finishAuthRedirect, googleSignInUrl, signInWithIdToken } from './accoun
  */
 
 interface NativeAuthPlugin {
-  appleSignIn(options: { nonce: string }): Promise<{ identityToken: string }>;
+  appleSignIn(options: {
+    nonce: string;
+  }): Promise<{ identityToken: string; authorizationCode?: string }>;
   webAuth(options: { url: string; scheme: string }): Promise<{ url: string }>;
 }
 
@@ -34,8 +37,21 @@ export function isCancelled(err: unknown): boolean {
 
 export async function signInWithApple(): Promise<void> {
   const nonce = randomNonce();
-  const { identityToken } = await NativeAuth.appleSignIn({ nonce: sha256Hex(nonce) });
+  const { identityToken, authorizationCode } = await NativeAuth.appleSignIn({
+    nonce: sha256Hex(nonce),
+  });
   await signInWithIdToken('apple', identityToken, nonce);
+  // So deleting the account can end the Apple sign-in link (Apple's rule). Never holds up
+  // signing in: if it fails, the next Apple sign-in tries again.
+  if (authorizationCode) void linkAppleAccount(authorizationCode);
+}
+
+async function linkAppleAccount(code: string): Promise<void> {
+  try {
+    await supabase?.functions.invoke('account/apple-link', { body: { code } });
+  } catch {
+    // Tried again at the next Apple sign-in.
+  }
 }
 
 export async function signInWithGoogleNative(): Promise<void> {

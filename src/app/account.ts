@@ -549,6 +549,32 @@ function forgetDeviceKeys(userId: string) {
 }
 
 /**
+ * Deletes through the `account` function, which also ends a Sign in with Apple link (Apple's
+ * rule). Where that function is not deployed yet (404) it falls back to the database call, which
+ * deletes the same way, without the Apple step. Any other failure is reported, never retried
+ * another way, so an account is never deleted twice or half-way.
+ */
+async function deleteOnServer(
+  client: ReturnType<typeof requireClient>,
+): Promise<{ error: { message: string } | null }> {
+  const { error } = await client.functions.invoke('account/delete', { body: {} });
+  if (!error) return { error: null };
+  const ctx = (error as { context?: Response }).context;
+  if (ctx && typeof ctx.status === 'number') {
+    if (ctx.status === 404) return client.rpc('delete_my_account');
+    let message = 'Something went wrong. Try again.';
+    try {
+      const json = (await ctx.json()) as { error?: string };
+      if (json?.error) message = json.error;
+    } catch {
+      // Keep the general message.
+    }
+    return { error: { message } };
+  }
+  return { error: { message: 'Could not reach the server. Check your connection and try again.' } };
+}
+
+/**
  * Deletes the account on the server (every row it owns goes with it) and then this device's
  * copy. Autopay is stopped at Razorpay first: the server refuses to delete an account that can
  * still be charged, so a deleted account never keeps paying. Photos and guest data on the
@@ -558,7 +584,7 @@ export async function deleteAccount(): Promise<void> {
   const client = requireClient();
   const user = state.user;
   if (!user) throw new AccountError('Sign in first.');
-  let { error } = await client.rpc('delete_my_account');
+  let { error } = await deleteOnServer(client);
   if (error && /cancel_autopay_first/.test(error.message)) {
     try {
       const { cancelPlan } = await import('./billing');
@@ -568,7 +594,7 @@ export async function deleteAccount(): Promise<void> {
         'Your autopay could not be stopped, so your account was not deleted. Check your connection and try again.',
       );
     }
-    ({ error } = await client.rpc('delete_my_account'));
+    ({ error } = await deleteOnServer(client));
   }
   if (error)
     throw new AccountError(
