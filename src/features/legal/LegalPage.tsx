@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router';
-import { AtSign, Mail, MapPin } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { AtSign, ChevronLeft, Mail, MapPin } from 'lucide-react';
 import { BrandMark } from '@/app/layout/BrandMark';
 import { APP_NAME } from '@/app/navigation';
+import { IS_NATIVE } from '@/app/platform';
 import { usePageMeta } from '@/app/usePageMeta';
 import { cn } from '@/lib/cn';
 import {
@@ -35,6 +36,25 @@ export function LegalLinks({ className }: { className?: string }) {
   );
 }
 
+/**
+ * The store apps have no browser Back button: the policies offer their own, back to the page
+ * that opened them (or Home when one was opened directly).
+ */
+function NativeBack() {
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  return (
+    <button
+      type="button"
+      onClick={() => (key === 'default' ? navigate('/') : navigate(-1))}
+      className="chrome tap-target type-meta flex items-center gap-1 rounded-field text-text-2"
+    >
+      <ChevronLeft className="size-4" aria-hidden />
+      Back
+    </button>
+  );
+}
+
 function LegalLayout({ doc, children }: { doc: LegalDocument; children: React.ReactNode }) {
   usePageMeta(`/${doc.slug}`);
   useEffect(() => {
@@ -44,13 +64,16 @@ function LegalLayout({ doc, children }: { doc: LegalDocument; children: React.Re
   return (
     <div className="min-h-dvh bg-bg">
       <header className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-safe pb-2">
+        {IS_NATIVE ? <NativeBack /> : null}
         <Link to="/" className="chrome tap-target flex items-center gap-2 rounded-field">
           <BrandMark className="size-8" />
           <span className="type-headline text-text-1">{APP_NAME}</span>
         </Link>
-        <Link to="/" className="chrome tap-target type-meta rounded-field text-text-2 underline">
-          Open the app
-        </Link>
+        {IS_NATIVE ? null : (
+          <Link to="/" className="chrome tap-target type-meta rounded-field text-text-2 underline">
+            Open the app
+          </Link>
+        )}
       </header>
       <main id="main" className="mx-auto max-w-2xl px-4 pt-6 pb-12">
         <h1 className="type-display text-text-1">{doc.title}</h1>

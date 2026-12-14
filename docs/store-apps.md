@@ -20,6 +20,14 @@ The website (`pnpm build`, Cloudflare Pages) is not affected by any of this.
   and Sign in with Apple come in the sign-in step.
 - The Edge Functions (`coach`, `billing`, `moderation`) always allow the two app origins
   (`NATIVE_ORIGINS`), whatever `APP_ORIGIN` says. Redeploy them before testing AI in the apps.
+- The page never zooms (`minimum-scale`, `maximum-scale` and `user-scalable=no` added to the
+  viewport by `build/native.ts`): iOS zoomed in on text boxes under 16 px and left the app
+  zoomed and cut off at the side (owner's iPhone, 14 Dec 2026).
+- A swipe from the left edge goes back a page on iPhone (`ios/App/App/MainViewController.swift`,
+  `allowsBackForwardNavigationGestures`, used by `Main.storyboard`).
+- The policies show a Back button instead of "Open the app" (`NativeBack` in `LegalPage.tsx`).
+- Haptics use the phone's own engine (`@capacitor/haptics` in `src/lib/haptics.ts`), so iPhones
+  feel them; the website keeps the Vibration API and never loads the plugin.
 - Website-only files are left out (`scripts/build-store.mjs`): the home page's pictures, share
   images, robots.txt, llms.txt, the manifest. The tour's creator photos (`landing/v4/r`) stay.
 

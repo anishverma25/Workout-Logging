@@ -34,4 +34,12 @@ describe('store app page', () => {
     );
     expect(scripts(html).length).toBe(scripts(page).length - landingOnly.length);
   });
+
+  it('never zooms in the app, while the website keeps zoom', () => {
+    const viewport = (s: string) => /name="viewport"\s+content="([^"]*)"/.exec(s)?.[1] ?? '';
+    expect(viewport(html)).toContain('maximum-scale=1.0');
+    expect(viewport(html)).toContain('user-scalable=no');
+    expect(viewport(html)).toContain('viewport-fit=cover');
+    expect(viewport(page)).not.toContain('maximum-scale');
+  });
 });

@@ -63,3 +63,15 @@ test('sign up, open pages directly, and keep working when the server is unreacha
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 });
+
+test('the policies have their own Back, since the apps have no browser buttons', async ({
+  page,
+}) => {
+  await signUpFresh(page);
+  await page.goto('/more');
+  await page.getByRole('navigation', { name: 'Legal' }).getByRole('link').first().click();
+  await expect(page).not.toHaveURL(/\/more/);
+  await expect(page.getByText('Open the app')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/more/);
+});

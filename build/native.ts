@@ -25,8 +25,20 @@ const FONT_PRELOADS = ['inter-400', 'inter-600']
   )
   .join('\n    ');
 
+/**
+ * The page never zooms in the apps. iOS zooms in on a text box whose text is under 16 px and
+ * then leaves the whole app zoomed and cut off at the side (owner's iPhone, 14 Dec 2026); an
+ * app, unlike a website, never zooms. The web build keeps zoom for people who need it.
+ */
+const VIEWPORT = /(<meta\s+name="viewport"\s+content=")([^"]*)(")/;
+const NO_ZOOM = 'minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
+
 export function nativeHtml(html: string): string {
+  if (!VIEWPORT.test(html)) throw new Error('store build: index.html has no viewport tag');
   const out = html
+    .replace(VIEWPORT, (_m, a: string, content: string, b: string) =>
+      content.includes('maximum-scale') ? `${a}${content}${b}` : `${a}${content}, ${NO_ZOOM}${b}`,
+    )
     .replace(LANDING_BLOCK, '')
     .replace(INLINE_SCRIPT, (script) =>
       script.includes('overload.seenTour') && script.includes('data-landing')
