@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
+import type * as NativeSignInModule from '@/app/nativeSignIn';
 import {
   AccountError,
+  GOOGLE_RETURN,
   CODE_MAX,
   CODE_MIN,
   cleanCode,
@@ -10,7 +13,7 @@ import {
   signInWithGoogle,
 } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
-import { IS_NATIVE } from '@/app/platform';
+import { IS_NATIVE, nativePlatform } from '@/app/platform';
 import { InlineNotice, PrimaryButton, TextField } from '@/components/kit';
 
 /**
@@ -210,13 +213,59 @@ function GoogleMark() {
 }
 
 /**
- * Whether Continue with Google can be offered here (the owner's switch, not an iPhone
- * home-screen app). Not in the store apps yet: Google refuses sign-in inside an app's web view,
- * so they get the native sign-in (Apple and Google) in a later step.
+ * Whether Continue with Google can be offered here: the owner's switch, never in an iPhone
+ * home-screen app (Google's page would keep the sign-in). In the store apps only on iPhone so
+ * far, where it opens in the phone's secure sign-in browser (Android follows with its own step).
  */
 export function useGoogleAvailable(): boolean {
   const flags = useAppFlags();
-  return Boolean(flags.google_sign_in) && !isIosHomeScreenApp() && !IS_NATIVE;
+  if (!flags.google_sign_in) return false;
+  if (IS_NATIVE) return nativePlatform() === 'ios';
+  return !isIosHomeScreenApp();
+}
+
+/** Sign in with Apple: in the iPhone app only (Apple's rule 4.8, beside Google). */
+export function useAppleAvailable(): boolean {
+  return nativePlatform() === 'ios';
+}
+
+/**
+ * After a native sign-in the app goes through the same page a return from Google on the website
+ * reaches, so a brand new account counts as a sign-up and goes on to setup (AuthPages).
+ */
+function afterNativeSignIn(next: string) {
+  return `/sign-in?${GOOGLE_RETURN}&next=${encodeURIComponent(next)}`;
+}
+
+type NativeSignIn = typeof NativeSignInModule;
+
+/** The store build's sign-in code, loaded on the first tap (never part of the website). */
+function loadNativeSignIn(): Promise<NativeSignIn> {
+  if (!__NATIVE__) return Promise.reject(new Error('Not in the store app'));
+  return import('@/app/nativeSignIn');
+}
+
+function useNativeButton(next: string, run: (m: NativeSignIn) => Promise<void>, failed: string) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const start = () => {
+    setBusy(true);
+    setError(null);
+    let native: NativeSignIn | null = null;
+    loadNativeSignIn()
+      .then((m) => {
+        native = m;
+        return run(m);
+      })
+      .then(() => navigate(afterNativeSignIn(next), { replace: true }))
+      .catch((err: unknown) => {
+        setBusy(false);
+        if (native?.isCancelled(err)) return;
+        setError(err instanceof AccountError ? err.message : failed);
+      });
+  };
+  return { busy, error, start };
 }
 
 /**
@@ -226,13 +275,24 @@ export function useGoogleAvailable(): boolean {
 export function ContinueWithGoogle({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const native = useNativeButton(
+    next,
+    (m) => m.signInWithGoogleNative(),
+    'Could not sign in with Google. Try again.',
+  );
+  const shownBusy = IS_NATIVE ? native.busy : busy;
+  const shownError = IS_NATIVE ? native.error : error;
   return (
     <div className="flex flex-col gap-3" data-google-sign-in>
       <button
         type="button"
         className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-text-1 font-semibold text-bg disabled:opacity-60"
-        disabled={busy}
+        disabled={shownBusy}
         onClick={() => {
+          if (IS_NATIVE) {
+            native.start();
+            return;
+          }
           setBusy(true);
           setError(null);
           signInWithGoogle(next).catch((err: unknown) => {
@@ -244,7 +304,47 @@ export function ContinueWithGoogle({ next }: { next: string }) {
         }}
       >
         <GoogleMark />
-        {busy ? 'Opening Google...' : 'Continue with Google'}
+        {shownBusy ? 'Opening Google...' : 'Continue with Google'}
+      </button>
+      {shownError ? <InlineNotice tone="warning">{shownError}</InlineNotice> : null}
+    </div>
+  );
+}
+
+/**
+ * Apple's logo for its sign-in button, as Apple's guidelines ask: the system font's own Apple
+ * character (U+F8FF), drawn by iOS itself. The button only shows in the iPhone app, where that
+ * character always is the logo.
+ */
+function AppleMark() {
+  return (
+    <span
+      aria-hidden
+      className="text-[1.375rem] leading-none"
+      style={{ fontFamily: '-apple-system' }}
+    >
+      {'\uF8FF'}
+    </span>
+  );
+}
+
+/** Continue with Apple (iPhone app): Apple's white button style, first in the list. */
+export function ContinueWithApple({ next }: { next: string }) {
+  const { busy, error, start } = useNativeButton(
+    next,
+    (m) => m.signInWithApple(),
+    'Could not sign in with Apple. Try again.',
+  );
+  return (
+    <div className="flex flex-col gap-3" data-apple-sign-in>
+      <button
+        type="button"
+        className="pressable chrome type-headline flex h-[3.375rem] w-full items-center justify-center gap-3 rounded-full bg-text-1 font-semibold text-bg disabled:opacity-60"
+        disabled={busy}
+        onClick={start}
+      >
+        <AppleMark />
+        {busy ? 'Opening Apple...' : 'Continue with Apple'}
       </button>
       {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
     </div>

@@ -856,4 +856,6 @@ Read README.md for setup, architecture and calculation rules.
   first iPhone test: no zoom in the apps (viewport), left-edge swipe back
   (`MainViewController.swift`), a Back button on the policies, native haptics
   (`@capacitor/haptics`, imported behind `__NATIVE__` so the website never ships it). File names
-  must never differ only by letter case (`src/fileNames.test.ts`; Macs mix them up).
+  must never differ only by letter case (`src/fileNames.test.ts`; Macs mix them up). iPhone
+  sign-in: `ContinueWithApple` and native `ContinueWithGoogle` (`app/nativeSignIn.ts`,
+  `NativeAuthPlugin.swift`, `parseAuthRedirect`), details in `docs/store-apps.md`.

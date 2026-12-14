@@ -20,7 +20,13 @@ import { markTourSeen } from '@/app/seenTour';
 import { usePageMeta } from '@/app/usePageMeta';
 import { InlineNotice, PasswordField, TextField } from '@/components/kit';
 import { LegalLine, TrialRow } from '@/features/account/AuthPages';
-import { CodeEntry, ContinueWithGoogle, useGoogleAvailable } from '@/features/account/EmailCode';
+import {
+  CodeEntry,
+  ContinueWithApple,
+  ContinueWithGoogle,
+  useAppleAvailable,
+  useGoogleAvailable,
+} from '@/features/account/EmailCode';
 import { firstGap } from './steps';
 import { ObPrimary } from './ui';
 
@@ -37,6 +43,7 @@ export function SavePlanPage() {
   const flags = useAppFlags();
   const navigate = useNavigate();
   const google = useGoogleAvailable();
+  const apple = useAppleAvailable();
   const [draft] = useState(() => loadDraft());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -111,12 +118,17 @@ export function SavePlanPage() {
       <div className="mt-6">
         <TrialRow />
       </div>
-      {google ? (
+      {apple ? (
+        <div className="mb-3">
+          <ContinueWithApple next={FINISH} />
+        </div>
+      ) : null}
+      {google || apple ? (
         <div
           className="mb-6"
           onClickCapture={() => recordStep(draft.id, 'save_google', draft.variant ?? '')}
         >
-          <ContinueWithGoogle next={FINISH} />
+          {google ? <ContinueWithGoogle next={FINISH} /> : null}
           <div className="mt-6 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-divider" />
             <span className="type-meta text-text-2">or with email</span>

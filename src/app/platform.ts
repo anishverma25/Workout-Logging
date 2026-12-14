@@ -22,3 +22,14 @@ export const PUBLIC_ORIGIN = 'https://macrotrophy.in';
 export function publicOrigin(): string {
   return IS_NATIVE ? PUBLIC_ORIGIN : window.location.origin;
 }
+
+/**
+ * Which store app this is: 'ios', 'android', or null on the website. Read from the object the
+ * native app puts on the page (`window.Capacitor`), so the website never loads Capacitor.
+ */
+export function nativePlatform(): 'ios' | 'android' | null {
+  if (!IS_NATIVE || typeof window === 'undefined') return null;
+  const cap = (window as { Capacitor?: { getPlatform?: () => string } }).Capacitor;
+  const platform = cap?.getPlatform?.();
+  return platform === 'ios' || platform === 'android' ? platform : null;
+}

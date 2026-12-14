@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { cleanCode, isBrandNew, isIosHomeScreenApp, storedUser } from './account';
+import {
+  cleanCode,
+  isBrandNew,
+  isIosHomeScreenApp,
+  parseAuthRedirect,
+  storedUser,
+} from './account';
 
 function storage(items: Record<string, string>) {
   const keys = Object.keys(items);
@@ -43,5 +49,40 @@ describe('email codes and Google', () => {
     expect(isIosHomeScreenApp({ standalone: true } as unknown as Navigator)).toBe(true);
     expect(isIosHomeScreenApp({} as Navigator)).toBe(false);
     expect(isIosHomeScreenApp(undefined)).toBe(false);
+  });
+});
+
+describe('parseAuthRedirect (store apps: the address the sign-in page returns to)', () => {
+  it('reads tokens from the hash', () => {
+    expect(
+      parseAuthRedirect(
+        'in.macrotrophy.app://auth#access_token=a.b.c&expires_in=3600&refresh_token=r1&token_type=bearer',
+      ),
+    ).toEqual({ kind: 'tokens', accessToken: 'a.b.c', refreshToken: 'r1' });
+  });
+
+  it('reads a code from the query', () => {
+    expect(parseAuthRedirect('in.macrotrophy.app://auth?code=xyz')).toEqual({
+      kind: 'code',
+      code: 'xyz',
+    });
+  });
+
+  it('reports an error from either place, in plain words', () => {
+    expect(
+      parseAuthRedirect(
+        'in.macrotrophy.app://auth#error=access_denied&error_description=User+denied',
+      ),
+    ).toEqual({ kind: 'error', message: 'User denied' });
+    expect(parseAuthRedirect('in.macrotrophy.app://auth?error=server_error')).toEqual({
+      kind: 'error',
+      message: 'server_error',
+    });
+  });
+
+  it('never signs in from an address with nothing in it', () => {
+    expect(parseAuthRedirect('in.macrotrophy.app://auth').kind).toBe('error');
+    expect(parseAuthRedirect('in.macrotrophy.app://auth#access_token=only').kind).toBe('error');
+    expect(parseAuthRedirect('not a url').kind).toBe('error');
   });
 });

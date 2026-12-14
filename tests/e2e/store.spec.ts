@@ -106,3 +106,29 @@ test('the back swipe goes back only inside the app, and never under an open shee
   await expect(page.locator('dialog[open]').first()).toBeVisible();
   expect(await page.evaluate(backSwipeCheck)).toBe(false);
 });
+
+/** What the native app puts on the page (window.Capacitor), faked for one platform. */
+const fakePlatform = (platform: string) => {
+  (window as unknown as { Capacitor: unknown }).Capacitor = { getPlatform: () => platform };
+};
+
+test('Sign in with Apple shows on iPhone only, first, and never on Android', async ({ page }) => {
+  await page.addInitScript(fakePlatform, 'ios');
+  await page.goto('/sign-in');
+  const apple = page.locator('[data-apple-sign-in] button');
+  await expect(apple).toHaveText(/Continue with Apple/);
+  await expect(page.locator('[data-continue-email]')).toBeVisible();
+  // Apple comes before email (and before Google when the owner's switch shows it).
+  const order = await page.evaluate(() => {
+    const a = document.querySelector('[data-apple-sign-in]');
+    const e = document.querySelector('[data-continue-email]');
+    return !!(a && e && a.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+
+  const android = await page.context().newPage();
+  await android.addInitScript(fakePlatform, 'android');
+  await android.goto('/sign-in');
+  await expect(android.locator('[data-continue-email]')).toBeVisible();
+  await expect(android.locator('[data-apple-sign-in]')).toHaveCount(0);
+});

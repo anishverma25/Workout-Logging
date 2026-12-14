@@ -374,6 +374,75 @@ export async function signInWithGoogle(next: string): Promise<void> {
   if (error) throw new AccountError(friendly(error.message));
 }
 
+// ---------------------------------------------------------------------------------------------
+// Store apps (docs/store-apps.md): Sign in with Apple and Google, finished here with Supabase.
+// The native parts live in nativeSignIn.ts, loaded only in the store build.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Signs in with a token from the phone's own sign-in (Apple). `nonce` is the original one; the
+ * token carries its SHA-256, which Supabase checks.
+ */
+export async function signInWithIdToken(
+  provider: 'apple' | 'google',
+  token: string,
+  nonce: string,
+): Promise<void> {
+  const { data, error } = await requireClient().auth.signInWithIdToken({ provider, token, nonce });
+  if (error) throw new AccountError(friendly(error.message));
+  await applySession(data.session);
+}
+
+/** The Google sign-in page (through Supabase) that returns to `redirectTo` in the app. */
+export async function googleSignInUrl(redirectTo: string): Promise<string> {
+  const { data, error } = await requireClient().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+  });
+  if (error || !data.url)
+    throw new AccountError(friendly(error?.message ?? 'Could not open Google.'));
+  return data.url;
+}
+
+export type AuthRedirect =
+  | { kind: 'tokens'; accessToken: string; refreshToken: string }
+  | { kind: 'code'; code: string }
+  | { kind: 'error'; message: string };
+
+/** What a sign-in page sent back: tokens (in the hash), a code (in the query) or an error. */
+export function parseAuthRedirect(url: string): AuthRedirect {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return { kind: 'error', message: 'Sign-in did not finish. Try again.' };
+  }
+  const hash = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+  const query = parsed.searchParams;
+  const read = (key: string) => hash.get(key) ?? query.get(key);
+  const failure = read('error_description') ?? read('error');
+  if (failure) return { kind: 'error', message: failure.replace(/\+/g, ' ') };
+  const accessToken = read('access_token');
+  const refreshToken = read('refresh_token');
+  if (accessToken && refreshToken) return { kind: 'tokens', accessToken, refreshToken };
+  const code = query.get('code');
+  if (code) return { kind: 'code', code };
+  return { kind: 'error', message: 'Sign-in did not finish. Try again.' };
+}
+
+/** Finishes a sign-in from the address the sign-in page returned to. */
+export async function finishAuthRedirect(url: string): Promise<void> {
+  const back = parseAuthRedirect(url);
+  const auth = requireClient().auth;
+  if (back.kind === 'error') throw new AccountError(friendly(back.message));
+  const { data, error } =
+    back.kind === 'tokens'
+      ? await auth.setSession({ access_token: back.accessToken, refresh_token: back.refreshToken })
+      : await auth.exchangeCodeForSession(back.code);
+  if (error) throw new AccountError(friendly(error.message));
+  await applySession(data.session);
+}
+
 /** An account made in the last few minutes: someone who just signed up through Google. */
 export function isBrandNew(createdAt: string | null | undefined, now = Date.now()): boolean {
   if (!createdAt) return false;

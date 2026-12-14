@@ -4,7 +4,12 @@ import { Link } from 'react-router';
 import { Brain, Dumbbell, Flame, Mail, Trophy, Utensils, Zap, type LucideIcon } from 'lucide-react';
 import { APP_NAME } from '@/app/navigation';
 import { BrandMark } from '@/app/layout/BrandMark';
-import { ContinueWithGoogle, useGoogleAvailable } from './EmailCode';
+import {
+  ContinueWithApple,
+  ContinueWithGoogle,
+  useAppleAvailable,
+  useGoogleAvailable,
+} from './EmailCode';
 
 /**
  * The first screen of sign up and sign in (December 2026, second version): a calm black page
@@ -22,6 +27,7 @@ export function AuthWelcome({
   onEmail: () => void;
 }) {
   const google = useGoogleAvailable();
+  const apple = useAppleAvailable();
   const signup = kind === 'signup';
   const createPath = useSignUpPath(next);
   return (
@@ -49,6 +55,7 @@ export function AuthWelcome({
           </div>
 
           <div className="auth-welcome-in auth-welcome-in-2 mt-10 flex flex-col gap-3">
+            {apple ? <ContinueWithApple next={next} /> : null}
             {google ? <ContinueWithGoogle next={next} /> : null}
             <button
               type="button"

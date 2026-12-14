@@ -27,6 +27,8 @@ class MainViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        // Sign in with Apple and Google (NativeAuthPlugin.swift, src/app/nativeSignIn.ts).
+        bridge?.registerPluginInstance(NativeAuthPlugin())
         guard let webView = webView else { return }
         webView.allowsBackForwardNavigationGestures = false
         let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgePan(_:)))

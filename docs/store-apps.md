@@ -16,8 +16,18 @@ The website (`pnpm build`, Cloudflare Pages) is not affected by any of this.
 - Links that leave the phone use `https://macrotrophy.in` (`publicOrigin()`): sign-in and reset
   emails, shared routines. The app's own address (`capacitor://localhost` on iPhone,
   `https://localhost` on Android) means nothing outside the phone.
-- Continue with Google is hidden: Google refuses sign-in inside an app's web view. Native Google
-  and Sign in with Apple come in the sign-in step.
+- Sign-in on iPhone (`src/app/nativeSignIn.ts`, `ios/App/App/NativeAuthPlugin.swift`, no
+  third-party SDK): Continue with Apple first (the system sheet; the token carries the SHA-256 of
+  a nonce made on the phone, `src/lib/sha256.ts`, and goes to Supabase `signInWithIdToken`),
+  then Continue with Google when the owner's `google_sign_in` switch is on (Supabase's Google
+  page in the phone's secure sign-in browser, `ASWebAuthenticationSession`, back to
+  `in.macrotrophy.app://auth`, read by `parseAuthRedirect`). Both then pass through
+  `/sign-in?via=google`, so a brand new account goes to setup as on the website. Entitlement in
+  `ios/App/App/App.entitlements`. Android sign-in with Google comes with the Play setup.
+  Supabase needs: Apple provider on with client ID `in.macrotrophy.app`, and
+  `in.macrotrophy.app://auth` in Authentication, URL Configuration, Redirect URLs.
+  Still to build: revoking Apple's tokens when an account that used Apple is deleted (Apple
+  asks for it; needs a Sign in with Apple key on the server).
 - The Edge Functions (`coach`, `billing`, `moderation`) always allow the two app origins
   (`NATIVE_ORIGINS`), whatever `APP_ORIGIN` says. Redeploy them before testing AI in the apps.
 - The page never zooms (`minimum-scale`, `maximum-scale` and `user-scalable=no` added to the
