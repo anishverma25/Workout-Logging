@@ -408,7 +408,11 @@ test('Apple Health: connect, today burned is Health plus Macrotrophy, with where
 
   const total = async (locator: Locator) =>
     Number((await locator.innerText()).replace(/[^0-9]/g, ''));
-  await expect(page.locator('[data-health-steps]')).toContainText('8,214 steps');
+  await expect(page.locator('[data-steps-count]')).toHaveText('8,214');
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/activity.png`, fullPage: true });
+  await expect(page.locator('[data-steps-card]')).toContainText('from Apple Health');
+  await expect(page.locator('[data-add-steps]')).toHaveCount(0);
   // Health's 410 plus any Macrotrophy workout today: never less than Health alone.
   await expect.poll(() => total(page.locator('[data-burn-total]'))).toBeGreaterThanOrEqual(410);
   await page.locator('[data-burn-sources-open]').click();
@@ -424,6 +428,7 @@ test('Apple Health: connect, today burned is Health plus Macrotrophy, with where
   await page.goto('/');
   const home = page.locator('[data-activity-card]');
   await expect(home.locator('[data-activity-steps]')).toHaveText('8,214');
+  if (process.env.SHOTS) await home.screenshot({ path: `${process.env.SHOTS}/home-activity.png` });
   await expect(home.locator('[data-home-add-steps]')).toHaveCount(0);
   await home.locator('[data-burn-sources-open]').click();
   const today = page.getByRole('dialog', { name: "Where today's numbers come from" });
@@ -442,4 +447,50 @@ test('Apple Health weigh-ins fill days with none, once', async ({ page }) => {
   await page.locator('[data-health-connect]').click();
   await expect(page.locator('[data-health-connected]')).toBeVisible();
   await expect(page.getByText('weigh-ins added from Apple Health')).toHaveCount(0);
+});
+
+test('after the plan, the iPhone app offers Apple Health right after the import question', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeHealthKit);
+  await answerQuestions(page);
+  await reachSavePage(page);
+  await page.locator('[data-continue-email]').click();
+  await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('store-health-ob'));
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.locator('[data-save-submit]').click();
+  await expect(page.locator('[data-plan-ready]')).toBeVisible({ timeout: 30_000 });
+  await page.locator('[data-continue-free]').click();
+  // Women are asked about the cycle first; whoever sees it says not now.
+  const notNow = page.locator('[data-cycle-not-now]');
+  if (await notNow.isVisible().catch(() => false)) await notNow.click();
+  await page.getByRole('radio', { name: /starting here/ }).click();
+  await page.locator('[data-ob-continue]').click();
+  await expect(
+    page.getByRole('heading', { name: 'Let your iPhone do the counting' }),
+  ).toBeVisible();
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${process.env.SHOTS}/health-onboarding.png` });
+  }
+  await page.locator('[data-ob-health-connect]').click();
+  await expect(page).not.toHaveURL(/start\/import/, { timeout: 15_000 });
+  await page.goto('/activity');
+  await expect(page.locator('[data-health-connected]')).toBeVisible();
+});
+
+test('members from before the app see a one-time Apple Health card on Home, closed with the X', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeHealthKit);
+  await newPerson(page, 'health-home');
+  await page.goto('/');
+  const card = page.locator('[data-health-home-card]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('img')).toBeVisible();
+  await card.locator('[data-health-home-close]').click();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#today-title, [data-food-card]').first()).toBeVisible();
+  await expect(page.locator('[data-health-home-card]')).toHaveCount(0);
 });

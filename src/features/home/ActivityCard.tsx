@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Flame, Footprints, Plus } from 'lucide-react';
-import { BottomSheet, TextButton } from '@/components/kit';
+import { BottomSheet, CapsuleButton, TextButton } from '@/components/kit';
 import type { QueryState } from '@/data/hooks';
 import { useActivityData } from '@/data/hooks';
 import { workoutKcalOn } from '@/domain/activity/burn';
@@ -16,10 +16,13 @@ import { useFoodContextFrom } from '../food/useFoodContext';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-GB');
 
+const tile =
+  'flex size-[1.875rem] shrink-0 items-center justify-center rounded-[0.5rem] bg-fill text-text-1';
+
 /**
- * Today's activity inside the Home food card: calories burned (Apple Health plus Macrotrophy's
- * own workouts in the iPhone app, else weights, cardio and steps), the net against what was
- * eaten, the day's steps, and where each number came from. The full day is on Activity.
+ * Today's steps and calories burned on Home, as two rows of the numbers card: each number big,
+ * one action beside it, and "Where from?" under the calories (Apple Health, your workouts, and
+ * what was left out so nothing counts twice). The full day is on Activity.
  */
 export function ActivitySection({
   training,
@@ -50,97 +53,100 @@ export function ActivitySection({
   const burn = burnView({ logs, date: today, training: ctx.training, health: health.day });
   const typedSteps =
     logs.find((l) => l.deletedAt === null && l.date === today && l.kind === 'steps') ?? null;
-  const stepCount = burn.health?.steps ?? typedSteps?.steps ?? null;
+  const healthSteps = burn.health?.steps ?? null;
+  const stepCount = healthSteps ?? typedSteps?.steps ?? null;
   const weightKg = ctx.snapshot?.weightKg ?? null;
   const tilde = burn.total > 0 && burn.estimated ? '~' : '';
-  const any = burn.total > 0 || (stepCount ?? 0) > 0;
-  // With Apple Health counting steps, typing them here would only be left out.
-  const offerSteps = !burn.health || burn.health.steps === null;
+  const net = eatenKcal - burn.total;
 
   return (
-    <section aria-labelledby="activity-card-title" className="py-3" data-activity-card>
-      <div className="flex items-center gap-3">
+    <div data-activity-card>
+      <div className="flex items-center gap-3 py-3" data-home-steps>
         <Link to="/activity" className="pressable chrome flex min-w-0 flex-1 items-center gap-3">
-          <span className="flex size-[1.875rem] shrink-0 items-center justify-center rounded-[0.5rem] bg-fill text-text-1">
-            <Flame className="size-4" aria-hidden />
+          <span className={tile}>
+            <Footprints className="size-4" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <h3 id="activity-card-title" className="type-headline text-text-1">
-              {any ? (
-                <>
-                  <span className="type-metric-sm" data-activity-burned>
-                    {tilde}
-                    {n(burn.total)}
-                  </span>{' '}
-                  <span className="font-normal text-text-2">kcal burned</span>
-                </>
-              ) : (
-                'Activity'
-              )}
-            </h3>
+            <span className="type-headline block text-text-1">
+              <span className="type-metric-sm tabular" data-activity-steps>
+                {n(stepCount ?? 0)}
+              </span>{' '}
+              <span className="font-normal text-text-2">steps</span>
+            </span>
             <span className="type-subhead block truncate text-text-2">
-              {any ? (
-                <>
-                  net{' '}
-                  <span className="tabular" data-activity-net>
-                    {eatenKcal - burn.total < 0 ? '−' : ''}
-                    {n(Math.abs(eatenKcal - burn.total))}
-                  </span>
-                  {stepCount ? (
-                    <>
-                      {' · '}
-                      <span className="tabular" data-activity-steps>
-                        {n(stepCount)}
-                      </span>{' '}
-                      steps
-                    </>
-                  ) : null}
-                </>
-              ) : health.offered && !health.connected ? (
-                'Connect Apple Health on Activity'
-              ) : (
-                'None today'
-              )}
+              {healthSteps !== null
+                ? 'From Apple Health'
+                : typedSteps
+                  ? 'Typed by you'
+                  : health.offered && !health.connected
+                    ? 'Connect Apple Health on Activity'
+                    : 'None yet today'}
             </span>
           </span>
         </Link>
-        {offerSteps ? (
-          <button
-            type="button"
+        {healthSteps === null ? (
+          <CapsuleButton
+            icon={<Footprints aria-hidden />}
             onClick={() => setStepsOpen(true)}
-            className="pressable chrome tap-target type-subhead inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-fill px-3 font-semibold text-text-1"
             aria-label={typedSteps?.steps ? 'Edit steps' : 'Add steps'}
             data-home-add-steps
           >
-            <Footprints className="size-4" aria-hidden />
             Steps
-          </button>
+          </CapsuleButton>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setCardio(true)}
-          className="pressable chrome tap-target type-subhead inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-fill px-3 font-semibold text-text-1"
-          aria-label="Add cardio"
-          data-home-add-cardio
-        >
-          <Plus className="size-4" aria-hidden />
-          Cardio
-        </button>
       </div>
-      {burn.total > 0 ? (
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 pl-[2.625rem]">
-          <p className="type-caption min-w-0 text-text-2" data-estimate-note>
-            {burn.parts
-              .filter((p) => p.value > 0)
-              .map((p) => `${p.label} ${n(p.value)}`)
-              .join(' · ')}
-            {burn.health ? '' : '. Rough estimates, can be wrong.'}
-          </p>
-          <TextButton small onClick={() => setSourcesOpen(true)} data-burn-sources-open>
-            Where from?
-          </TextButton>
+
+      <section
+        aria-labelledby="activity-card-title"
+        className="border-t-[0.5px] border-divider py-3"
+        data-home-burned
+      >
+        <div className="flex items-center gap-3">
+          <Link to="/activity" className="pressable chrome flex min-w-0 flex-1 items-center gap-3">
+            <span className={tile}>
+              <Flame className="size-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <h3 id="activity-card-title" className="type-headline text-text-1">
+                <span className="type-metric-sm tabular" data-activity-burned>
+                  {tilde}
+                  {n(burn.total)}
+                </span>{' '}
+                <span className="font-normal text-text-2">kcal burned</span>
+              </h3>
+              <span className="type-subhead block truncate text-text-2">
+                net{' '}
+                <span className="tabular" data-activity-net>
+                  {net < 0 ? '−' : ''}
+                  {n(Math.abs(net))}
+                </span>{' '}
+                kcal
+              </span>
+            </span>
+          </Link>
+          <CapsuleButton
+            icon={<Plus aria-hidden />}
+            onClick={() => setCardio(true)}
+            aria-label="Add cardio"
+            data-home-add-cardio
+          >
+            Cardio
+          </CapsuleButton>
         </div>
-      ) : null}
+        {burn.total > 0 ? (
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 pl-[2.625rem]">
+            {burn.health ? null : (
+              <span className="type-caption text-text-2" data-estimate-note>
+                Estimated, can be wrong
+              </span>
+            )}
+            <TextButton small onClick={() => setSourcesOpen(true)} data-burn-sources-open>
+              Where from?
+            </TextButton>
+          </div>
+        ) : null}
+      </section>
+
       <BottomSheet
         open={sourcesOpen}
         onClose={() => setSourcesOpen(false)}
@@ -172,6 +178,6 @@ export function ActivitySection({
             : null
         }
       />
-    </section>
+    </div>
   );
 }

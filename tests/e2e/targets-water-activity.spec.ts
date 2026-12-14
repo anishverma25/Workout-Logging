@@ -157,11 +157,16 @@ test('activity: cardio and steps with estimates, typed numbers and the warning',
   await newPerson(page, 'activity');
   await page.goto('/activity');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Activity');
-  await expect(page.locator('[data-burn-summary] [data-estimate-note]')).toContainText(
-    'can be wrong',
-  );
+  // The warning sits behind the (i) by Calories burned, out of the way of the numbers.
+  await page.locator('[data-burn-info]').click();
+  const about = page.getByRole('dialog', { name: 'Calories burned' });
+  await expect(about.locator('[data-estimate-note]')).toContainText('can be wrong');
+  await page.keyboard.press('Escape');
+  await expect(about).toHaveCount(0);
   // Macrotrophy says plainly that it does not count steps itself.
+  await page.locator('[data-steps-info]').click();
   await expect(page.locator('[data-pedometer-note]')).toContainText('cannot count steps');
+  await page.keyboard.press('Escape');
 
   // Cardio: a treadmill walk, estimated from speed and minutes.
   await page.locator('[data-add-cardio]').click();

@@ -1,17 +1,79 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Flame, Footprints, Lock, Watch, Weight, type LucideIcon } from 'lucide-react';
+import appleHealthIcon from '@/assets/apple-health.webp';
 import { ImportOffer } from '@/features/setup/ImportOffer';
-import { ChoiceList, ObPrimary, ObScreen, ObTitle } from './ui';
+import { useConnectHealth } from '@/features/activity/HealthCard';
+import { healthOffered } from '@/features/activity/useHealthDay';
+import { ChoiceList, ObPrimary, ObScreen, ObSecondary, ObTitle } from './ui';
 
 /**
  * After the plan, the Pro screen and (for women who said yes) the cycle questions: one screen
  * asking whether they come from another app. Yes shows the apps we import from; No goes on into
- * the app (owner, 12 Dec 2026).
+ * the app (owner, 12 Dec 2026). In the iPhone app, the next screen offers Apple Health
+ * (owner, 15 Dec 2026), then the apps list or the app.
  */
 export function ImportQuestionPage() {
   const navigate = useNavigate();
   const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
   const [apps, setApps] = useState(false);
+  const [askHealth, setAskHealth] = useState<'yes' | 'no' | null>(null);
+  const { connect, busy } = useConnectHealth();
+  const onward = (a: 'yes' | 'no') => {
+    if (a === 'no') navigate('/', { replace: true });
+    else setApps(true);
+  };
+  if (askHealth) {
+    const next = () => {
+      const a = askHealth;
+      setAskHealth(null);
+      onward(a);
+    };
+    return (
+      <ObScreen
+        footer={
+          <>
+            <ObPrimary
+              loading={busy}
+              onClick={() => void connect().then(next)}
+              data-ob-health-connect
+            >
+              Connect Apple Health
+            </ObPrimary>
+            <ObSecondary onClick={next} data-ob-health-skip>
+              Not now
+            </ObSecondary>
+          </>
+        }
+      >
+        <HealthHero />
+        <ObTitle
+          title="Let your iPhone do the counting"
+          sub="Connect Apple Health and your day fills itself in."
+        />
+        <ul className="mt-6 flex flex-col gap-4" data-ob-health-benefits>
+          {HEALTH_BENEFITS.map((b) => (
+            <li key={b.title} className="flex items-start gap-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-surface text-lime">
+                <b.icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[1rem] font-semibold text-text-1">{b.title}</span>
+                <span className="block text-[0.9375rem] leading-[1.375rem] text-text-2">
+                  {b.detail}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 flex items-start gap-2 text-[0.8125rem] leading-5 text-text-2">
+          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          Read only. Macrotrophy never writes to Apple Health or uses it for ads. You choose what to
+          share on the next screen, and can change it any time in Settings.
+        </p>
+      </ObScreen>
+    );
+  }
   if (apps) {
     return (
       <ObScreen
@@ -36,8 +98,9 @@ export function ImportQuestionPage() {
         <ObPrimary
           disabled={answer === null}
           onClick={() => {
-            if (answer === 'no') navigate('/', { replace: true });
-            else if (answer === 'yes') setApps(true);
+            if (answer === null) return;
+            if (healthOffered()) setAskHealth(answer);
+            else onward(answer);
           }}
           data-ob-continue
         >
@@ -60,5 +123,64 @@ export function ImportQuestionPage() {
         ]}
       />
     </ObScreen>
+  );
+}
+
+const HEALTH_BENEFITS: { icon: LucideIcon; title: string; detail: string }[] = [
+  {
+    icon: Footprints,
+    title: 'Steps, counted for you',
+    detail: 'No typing. Your iPhone counts them, Home shows them.',
+  },
+  {
+    icon: Flame,
+    title: 'Calories burned, measured',
+    detail: 'By your iPhone or Apple Watch, so what is left to eat is real.',
+  },
+  {
+    icon: Watch,
+    title: 'Nothing counted twice',
+    detail: 'A workout your watch also recorded is counted once.',
+  },
+  {
+    icon: Weight,
+    title: 'Weight that keeps up',
+    detail: 'Smart scale weigh-ins fill the days you did not log one.',
+  },
+];
+
+/** Apple Health (its icon, unchanged, as Apple allows for apps that read it) with the four data types it brings. */
+function HealthHero() {
+  const around = [Footprints, Flame, Watch, Weight];
+  return (
+    <div className="relative mb-8 h-36 w-full" aria-hidden data-ob-health-hero>
+      <img
+        src={appleHealthIcon}
+        alt=""
+        width={88}
+        height={88}
+        className="absolute top-1/2 left-1/2 size-[5.5rem] -translate-x-1/2 -translate-y-1/2 rounded-[22.5%] shadow-[0_0_48px_-6px_rgba(255,80,120,0.55)]"
+        data-apple-health-icon
+      />
+      {around.map((Icon, k) => {
+        const angle = (k / around.length) * Math.PI * 2 - Math.PI / 4;
+        const x = Math.cos(angle) * 132;
+        const y = Math.sin(angle) * 50;
+        return (
+          <span
+            key={k}
+            className="absolute top-1/2 left-1/2"
+            style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
+          >
+            <span
+              className="ob-in flex size-11 items-center justify-center rounded-full bg-surface text-text-1"
+              style={{ animationDelay: `${120 + k * 90}ms` }}
+            >
+              <Icon className="size-5" />
+            </span>
+          </span>
+        );
+      })}
+    </div>
   );
 }

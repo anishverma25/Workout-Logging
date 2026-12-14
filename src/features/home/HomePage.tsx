@@ -6,7 +6,9 @@ import { useAccount } from '@/app/account';
 import { wrappedSeen } from '../wrapped/seen';
 import { NowCard } from './NowCard';
 import { BrainButton } from './BrainButton';
+import { toDateKey } from '@/lib/dates';
 import { ReportReadyBanner } from './ReportReadyBanner';
+import { HealthHomeCard } from './HealthHomeCard';
 import { useBrain } from '../brain/useBrain';
 import { useMemo, useState } from 'react';
 import { CalendarRange, Dumbbell, FileUp, Sparkles, X } from 'lucide-react';
@@ -94,6 +96,9 @@ export function HomePage() {
       {training.status === 'success' && !ownProfile ? <SetupPrompt /> : null}
       {model ? <ProNudgeCard workoutDates={workoutDates} records={model.recentPrCount} /> : null}
       {training.data ? <TrialEndingCard data={training.data} /> : null}
+      {training.status === 'success' && ownProfile ? (
+        <HealthHomeCard today={toDateKey(now)} />
+      ) : null}
 
       {training.data ? (
         <ReportReadyBanner data={training.data} weeks={brain.weeks} now={now} />

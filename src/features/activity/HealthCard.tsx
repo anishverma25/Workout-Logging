@@ -1,28 +1,24 @@
 import { useState } from 'react';
-import { HeartPulse } from 'lucide-react';
+import appleHealthIcon from '@/assets/apple-health.webp';
 import { useAccount } from '@/app/account';
-import { Card, PrimaryButton, TextButton } from '@/components/kit';
+import { CapsuleButton, Card, TextButton } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
+import { InfoButton } from './InfoButton';
 import { loadHealth, type HealthDayState } from './useHealthDay';
 
-/**
- * Apple Health on the Activity page in the iPhone app: connect, or what is being read and how to
- * stop it. Read only; nothing is written to Health.
- */
-export function HealthCard({ state }: { state: HealthDayState }) {
+/** Connects Apple Health and brings in the last 30 days of weigh-ins. Shared with onboarding. */
+export function useConnectHealth() {
   const account = useAccount();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  if (!state.offered) return null;
-
-  const connect = async () => {
+  const connect = async (): Promise<boolean> => {
     setBusy(true);
     try {
       const health = await loadHealth();
       const ok = await health.connectHealth();
       if (!ok) {
         toast('Apple Health is not available on this phone.');
-        return;
+        return false;
       }
       const userId = account.user?.id;
       if (userId) {
@@ -30,60 +26,70 @@ export function HealthCard({ state }: { state: HealthDayState }) {
         if (added)
           toast(`${added} ${added === 1 ? 'weigh-in' : 'weigh-ins'} added from Apple Health`);
       }
+      return true;
     } catch {
       toast('Could not open Apple Health. Try again.');
+      return false;
     } finally {
       setBusy(false);
     }
   };
+  return { connect, busy };
+}
 
+/** Apple Health on the Activity page (iPhone app only): one row, details behind the (i). */
+export function HealthCard({ state }: { state: HealthDayState }) {
+  const { connect, busy } = useConnectHealth();
+  if (!state.offered) return null;
   return (
     <Card as="section" aria-labelledby="health-title" data-health-card>
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-fill text-text-1">
-          <HeartPulse className="size-5" aria-hidden />
-        </span>
-        <h2 id="health-title" className="type-title min-w-0 flex-1 text-text-1">
-          Apple Health
-        </h2>
-      </div>
-      {state.connected ? (
-        <>
-          <p className="type-meta mt-2 text-text-2" data-health-connected>
-            Reading your steps, active calories, workouts and weight. A weigh-in you type always
-            wins; Health only fills days with none.
+        <img
+          src={appleHealthIcon}
+          alt=""
+          width={36}
+          height={36}
+          className="size-9 shrink-0 rounded-[22.5%]"
+        />
+        <div className="min-w-0 flex-1">
+          <h2 id="health-title" className="type-headline text-text-1">
+            Apple Health
+          </h2>
+          <p className="type-meta text-text-2">
+            {state.connected ? (
+              <span data-health-connected>Connected</span>
+            ) : (
+              'Steps, calories, workouts, weight'
+            )}
           </p>
-          <p className="type-caption mt-2 text-text-2">
+        </div>
+        {state.connected ? (
+          <TextButton
+            small
+            onClick={() => void loadHealth().then((h) => h.disconnectHealth())}
+            data-health-stop
+          >
+            Stop
+          </TextButton>
+        ) : (
+          <CapsuleButton tone="lime" onClick={() => void connect()} data-health-connect>
+            {busy ? 'Connecting...' : 'Connect'}
+          </CapsuleButton>
+        )}
+        <InfoButton title="Apple Health" label="About Apple Health" data-health-info>
+          <p className="type-body text-text-2">
+            Macrotrophy reads your steps, active calories, workouts and weight. It never writes to
+            Apple Health or uses it for ads.
+          </p>
+          <p className="type-body text-text-2">
+            A weigh-in you type always wins; Apple Health only fills days with none.
+          </p>
+          <p className="type-body text-text-2">
             To change what Macrotrophy can read: Settings, Health, Data Access and Devices,
             Macrotrophy.
           </p>
-          <div className="mt-3">
-            <TextButton
-              onClick={() => void loadHealth().then((h) => h.disconnectHealth())}
-              data-health-stop
-            >
-              Stop reading on this phone
-            </TextButton>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="type-meta mt-2 text-text-2">
-            Bring in your steps, active calories, watch workouts and weight, so calories burned are
-            measured instead of guessed. Read only: Macrotrophy never writes to Apple Health or uses
-            it for ads.
-          </p>
-          <PrimaryButton
-            compact
-            className="mt-3"
-            loading={busy}
-            onClick={() => void connect()}
-            data-health-connect
-          >
-            Connect Apple Health
-          </PrimaryButton>
-        </>
-      )}
+        </InfoButton>
+      </div>
     </Card>
   );
 }
