@@ -73,6 +73,10 @@ export function devSnapshot(state: DevEntitlementState, now: Date): Subscription
     legacy_price: null,
     early_code: null,
     early_percent: null,
+    store: null,
+    store_product: null,
+    store_expires_at: null,
+    store_will_renew: null,
   };
   if (state === 'founding') return { ...base, early_access: true, founding_member: true };
   if (state === 'trial') return base;

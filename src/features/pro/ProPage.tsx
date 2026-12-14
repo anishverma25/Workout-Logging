@@ -18,6 +18,7 @@ import {
 import { useAccount } from '@/app/account';
 import { useEntitlement, type EntitlementView } from '@/app/entitlement';
 import { formatRupees, perMonth, usePlans, type BillingPlan } from '@/app/billing';
+import { IS_NATIVE } from '@/app/platform';
 import { LegalLinks } from '@/features/legal/LegalPage';
 import { ProMemberSection, ProNextSteps } from './ProMember';
 import { AiLimitsCompare } from './AiLimitNote';
@@ -91,7 +92,8 @@ export function ProPage() {
         <PushedHeader backLabel="More" backTo="/more" />
         <Hero
           fromMonthly={
-            plans && plans.length > 0
+            // The store apps quote only the store's own prices, in the plans below.
+            !IS_NATIVE && plans && plans.length > 0
               ? formatRupees(Math.round(Math.min(...plans.map(perMonth)) * 100) / 100)
               : null
           }
@@ -119,7 +121,7 @@ export function ProPage() {
       <Compare />
       <Evidence />
 
-      <Faq plans={plans} />
+      <Faq plans={IS_NATIVE ? null : plans} />
       {!unavailable && !entitlement.loading && signedIn ? (
         <a href="#get-pro" className={buttonClasses({ size: 'lg', block: true }, 'tab:w-fit')}>
           {entitlement.plan === 'trial' ? 'Keep Pro after your trial' : 'Choose a plan'}
@@ -574,16 +576,26 @@ function Faq({ plans }: { plans: BillingPlan[] | null }) {
       'Which plans are there?',
       priced
         ? `${priced}. Longer plans cost less per month. Every plan includes every Pro feature.`
-        : 'Monthly, 3 months and yearly. Every plan includes every Pro feature.',
+        : 'Monthly, 3 months and yearly, at the prices shown above. Every plan includes every Pro feature.',
     ],
-    [
-      'Does it renew? Can I cancel?',
-      'Choose either. Auto-renew keeps Pro going so it never stops mid-training; cancel any time on this page and you are not charged again, with Pro on until the end of what you paid for. Pay once is a single payment with no mandate: Pro runs for that period and stops by itself.',
-    ],
-    [
-      'How do I pay, and is it safe?',
-      'Through Razorpay, a regulated Indian payment gateway: UPI, UPI autopay, cards and net banking. Macrotrophy never sees your card number or UPI PIN.',
-    ],
+    IS_NATIVE
+      ? [
+          'Does it renew? Can I cancel?',
+          'Each plan renews automatically until you cancel. Cancel any time in your Apple ID subscriptions (Settings, your name, Subscriptions) at least 24 hours before it renews, and Pro stays on until the end of what you paid for.',
+        ]
+      : [
+          'Does it renew? Can I cancel?',
+          'Choose either. Auto-renew keeps Pro going so it never stops mid-training; cancel any time on this page and you are not charged again, with Pro on until the end of what you paid for. Pay once is a single payment with no mandate: Pro runs for that period and stops by itself.',
+        ],
+    IS_NATIVE
+      ? [
+          'How do I pay, and is it safe?',
+          'Through the App Store, with your Apple ID. Macrotrophy never sees your card details.',
+        ]
+      : [
+          'How do I pay, and is it safe?',
+          'Through Razorpay, a regulated Indian payment gateway: UPI, UPI autopay, cards and net banking. Macrotrophy never sees your card number or UPI PIN.',
+        ],
     [
       'Can I use Pro on more than one device?',
       'Yes. Pro belongs to your account, and your workouts sync to every device you sign in on.',

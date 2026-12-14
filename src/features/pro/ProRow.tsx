@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ChevronRight, Crown } from 'lucide-react';
 import { formatRupees, usePlans } from '@/app/billing';
 import { useEntitlement } from '@/app/entitlement';
+import { IS_NATIVE } from '@/app/platform';
 import { CapsuleButton } from '@/components/kit';
 import { cn } from '@/lib/cn';
 
@@ -19,7 +20,8 @@ export function ProRow({ className }: { className?: string }) {
   if (e.loading || e.plan === 'guest') return null;
 
   // The real monthly price, as the Pro page shows it.
-  const monthly = plans?.find((p) => p.id === 'monthly')?.priceInr ?? null;
+  // The store apps show prices only from the store, on the Pro page.
+  const monthly = IS_NATIVE ? null : (plans?.find((p) => p.id === 'monthly')?.priceInr ?? null);
   const price = monthly !== null ? `${formatRupees(monthly)} a month` : null;
 
   const member = e.pro && e.plan !== 'trial';

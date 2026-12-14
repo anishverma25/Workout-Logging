@@ -158,3 +158,142 @@ test('saving a plan on iPhone offers Apple and email as equal buttons; email ope
   await page.locator('[data-save-submit]').click();
   await expect(page).not.toHaveURL(/\/start\/save/, { timeout: 20_000 });
 });
+
+/**
+ * Stands in for the iPhone's StoreKit through Capacitor's own bridge: plugin calls go to
+ * `nativePromise`, as they do on the phone. Calls are recorded in `window.__storeCalls`.
+ */
+const fakeStoreKit = () => {
+  const w = window as unknown as Record<string, unknown>;
+  // Kept in sessionStorage so calls made just before a reload can still be read after it.
+  let saved: [string, unknown][] = [];
+  try {
+    saved = JSON.parse(sessionStorage.getItem('fake-storekit') ?? '[]') as [string, unknown][];
+  } catch {
+    saved = [];
+  }
+  const calls = saved;
+  w.__storeCalls = calls;
+  const product = (plan: string, price: number) => ({
+    identifier: `in.macrotrophy.app.pro.${plan}`,
+    price,
+    priceString: `₹${price.toLocaleString('en-IN')}.00`,
+    currencyCode: 'INR',
+    currencySymbol: '₹',
+    title: plan,
+    description: '',
+    isFamilyShareable: false,
+    subscriptionGroupIdentifier: '1',
+    discounts: [],
+  });
+  const answers: Record<string, (o: Record<string, unknown>) => unknown> = {
+    configure: () => ({}),
+    getUnfinishedTransactions: () => ({ transactions: [] }),
+    getProducts: () => ({
+      products: [product('monthly', 199), product('quarterly', 499), product('yearly', 1799)],
+    }),
+    purchaseProduct: (o) => ({
+      transactionId: '2000000123456',
+      productIdentifier: o.productIdentifier,
+    }),
+    finishTransaction: () => ({}),
+    restorePurchases: () => ({}),
+    getPurchases: () => ({ purchases: [] }),
+    manageSubscriptions: () => ({}),
+    presentOfferCodeRedeemSheet: () => ({}),
+  };
+  w.Capacitor = {
+    getPlatform: () => 'ios',
+    PluginHeaders: [
+      {
+        name: 'NativePurchases',
+        methods: Object.keys(answers).map((name) => ({ name, rtype: 'promise' })),
+      },
+    ],
+    nativePromise: (_plugin: string, method: string, options: Record<string, unknown>) => {
+      calls.push([method, options]);
+      sessionStorage.setItem('fake-storekit', JSON.stringify(calls));
+      return Promise.resolve(answers[method]!(options ?? {}));
+    },
+  };
+  w.CapacitorCustomPlatform = { name: 'ios' };
+};
+
+const storeCalls = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window as unknown as { __storeCalls: [string, unknown][] }).__storeCalls);
+
+test('Pro in the iPhone app is sold by the App Store, with its prices, terms and Restore', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeStoreKit);
+  await signUpFresh(page);
+  await page.goto('/pro');
+  const plans = page.locator('[data-store-plans]');
+  await expect(plans).toBeVisible();
+  await expect(plans.getByRole('radio')).toHaveCount(3);
+  await expect(plans).toContainText('₹1,799.00');
+  await expect(plans).toContainText('Save 24%');
+  await expect(page.locator('[data-store-terms]')).toContainText('renews automatically');
+  await expect(
+    page.locator('[data-store-terms]').getByRole('link', { name: 'Terms of use' }),
+  ).toBeVisible();
+  await expect(page.locator('[data-restore-purchases]')).toBeVisible();
+  // No website checkout anywhere: no Razorpay, codes or pay once.
+  await expect(page.getByText(/Razorpay/)).toHaveCount(0);
+  await expect(page.getByText('Have a code?')).toHaveCount(0);
+  await expect(page.getByText('Pay once')).toHaveCount(0);
+  expect(await page.evaluate(() => 'Razorpay' in window)).toBe(false);
+
+  // Buying: the app asks our server, and finishes the purchase only after the server confirmed.
+  let verifyBody: unknown = null;
+  await page.route('**/functions/v1/billing/store-verify', async (route) => {
+    verifyBody = route.request().postDataJSON();
+    await route.fulfill({ status: 503, json: { error: 'Not now', reason: 'not_ready' } });
+  });
+  await page.locator('[data-buy-pro]').click();
+  await expect(page.locator('[data-store-message]')).toContainText('Pro turns on as soon as');
+  expect(verifyBody).toEqual({ store: 'app_store', transactionId: '2000000123456' });
+  let calls = await storeCalls(page);
+  const buy = calls.find(([m]) => m === 'purchaseProduct')![1] as Record<string, unknown>;
+  expect(buy.productIdentifier).toBe('in.macrotrophy.app.pro.yearly');
+  expect(buy.appAccountToken).toMatch(/^[0-9a-f-]{36}$/);
+  expect(calls.some(([m]) => m === 'finishTransaction')).toBe(false);
+
+  await page.unroute('**/functions/v1/billing/store-verify');
+  await page.route('**/functions/v1/billing/store-verify', (route) =>
+    route.fulfill({ status: 200, json: { active: true, pro_expires_at: null } }),
+  );
+  const reloaded = page.waitForEvent('load');
+  await page.locator('[data-buy-pro]').click();
+  // A confirmed purchase is finished with the store, then the app reloads with Pro.
+  await reloaded;
+  await expect
+    .poll(async () => (await storeCalls(page)).filter(([m]) => m === 'finishTransaction'))
+    .toEqual([['finishTransaction', { transactionId: '2000000123456' }]]);
+  calls = await storeCalls(page);
+  expect(calls.filter(([m]) => m === 'purchaseProduct')).toHaveLength(2);
+
+  // Restore with nothing to restore says so plainly.
+  await page.goto('/pro');
+  await page.locator('[data-restore-purchases]').click();
+  await expect(page.locator('[data-store-message]')).toContainText('No active Pro purchase');
+});
+
+test('the plan screen after onboarding sells with App Store prices in the iPhone app', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeStoreKit);
+  await answerQuestions(page);
+  await reachSavePage(page);
+  await page.locator('[data-continue-email]').click();
+  await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('store-paywall'));
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.locator('[data-save-submit]').click();
+  await expect(page.locator('[data-plan-ready]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-store-plans]')).toBeVisible();
+  await expect(page.locator('[data-buy-pro]')).toContainText('₹1,799.00 a year');
+  await expect(page.getByText(/Razorpay/)).toHaveCount(0);
+  await expect(page.locator('[data-store-terms]')).toContainText('Apple ID');
+  await page.locator('[data-continue-free]').click();
+  await expect(page).not.toHaveURL(/plan-ready/);
+});

@@ -33,6 +33,11 @@ const config: CapacitorConfig = {
       // Light text and icons: the app is dark only.
       style: 'DARK',
     },
+    NativePurchases: {
+      // A purchase is finished only after our server has confirmed it with Apple
+      // (src/app/storePurchases.ts), so nothing paid is ever lost.
+      autoFinishTransactions: false,
+    },
   },
 };
 

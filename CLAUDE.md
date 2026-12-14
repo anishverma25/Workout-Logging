@@ -859,3 +859,9 @@ Read README.md for setup, architecture and calculation rules.
   must never differ only by letter case (`src/fileNames.test.ts`; Macs mix them up). iPhone
   sign-in: `ContinueWithApple` and native `ContinueWithGoogle` (`app/nativeSignIn.ts`,
   `NativeAuthPlugin.swift`, `parseAuthRedirect`), details in `docs/store-apps.md`.
+- Store purchases (December 2026, migration `20261214000050_store_purchases.sql`, Dexie
+  unchanged, `docs/store-apps.md` "Pro in the iPhone app"): App Store subscriptions through
+  `@capgo/native-purchases` (native only), verified by the `billing` function's `store-verify`
+  and `apple-notify` routes with the App Store Server API (`_shared/storeBilling.ts`), written by
+  `billing_store_apply` into `pro_expires_at` (never shortening other Pro). `Entitlement.store`
+  and `storeRenews`; the website shows store-billed Pro as managed in the store.

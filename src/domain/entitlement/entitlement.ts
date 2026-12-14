@@ -46,6 +46,11 @@ export const SubscriptionSnapshot = z.object({
   cancel_at_period_end: z.boolean().optional().default(false),
   /** 1:1 coaching runs until this time (November 2026). Absent on older servers. */
   coaching_expires_at: ts.optional().default(null),
+  /** Pro bought in the App Store or Google Play (servers from 0050). */
+  store: z.enum(['app_store', 'play']).nullable().optional().default(null),
+  store_product: z.string().nullable().optional().default(null),
+  store_expires_at: ts.optional().default(null),
+  store_will_renew: z.boolean().nullable().optional().default(null),
 });
 export type SubscriptionSnapshot = z.infer<typeof SubscriptionSnapshot>;
 
@@ -84,6 +89,10 @@ export interface Entitlement {
   /** 1:1 coaching is on (it includes Pro), and when it ends. */
   coaching: boolean;
   coachingEndsAt: Date | null;
+  /** The current Pro comes from an App Store or Google Play subscription. */
+  store: 'app_store' | 'play' | null;
+  /** That store subscription renews by itself. */
+  storeRenews: boolean;
 }
 
 const GUEST: Entitlement = {
@@ -106,6 +115,8 @@ const GUEST: Entitlement = {
   earlyCode: null,
   coaching: false,
   coachingEndsAt: null,
+  store: null,
+  storeRenews: false,
 };
 
 /** `now` must already be on the server's clock (see `serverNow`). */
@@ -119,6 +130,8 @@ export function resolveEntitlement(sub: SubscriptionSnapshot | null, now: Date):
   const trialActive = !!sub.trial_expires_at && t < sub.trial_expires_at.getTime();
   // Early access comes from the server's setting; a revoked account does not get it.
   const founding = sub.early_access && !revoked;
+  const storeActive =
+    proActive && !!sub.store && !!sub.store_expires_at && t < sub.store_expires_at.getTime();
   const plan: Plan = founding ? 'founding' : proActive ? 'pro' : trialActive ? 'trial' : 'free';
   const endsAt =
     plan === 'pro' ? sub.pro_expires_at : plan === 'trial' ? sub.trial_expires_at : null;
@@ -152,6 +165,8 @@ export function resolveEntitlement(sub: SubscriptionSnapshot | null, now: Date):
         : null,
     coaching: !revoked && !!sub.coaching_expires_at && t < sub.coaching_expires_at.getTime(),
     coachingEndsAt: sub.coaching_expires_at,
+    store: storeActive ? sub.store : null,
+    storeRenews: storeActive && sub.store_will_renew === true,
   };
 }
 

@@ -1,5 +1,5 @@
 import { useSignUpPath } from '@/features/account/signUpPath';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useAppFlags } from '@/app/flags';
 import { AlertTriangle, ShieldCheck, Tag } from 'lucide-react';
 import { useAccount } from '@/app/account';
@@ -39,6 +39,10 @@ import { cn } from '@/lib/cn';
 import { formatCalendarDate } from '@/lib/format';
 
 const TRIAL_DAYS = Math.round(TRIAL_HOURS / 24);
+
+// The iPhone app sells through the App Store. `__NATIVE__` itself, so the website's build
+// leaves this file (and the purchases plugin) out entirely.
+const StorePlansSection = __NATIVE__ ? lazy(() => import('./store/StorePlans')) : null;
 
 export const PERIOD: Record<BillingPlan['id'], string> = {
   monthly: 'a month',
@@ -308,12 +312,41 @@ const PROMISES: Record<PayMode, string[]> = {
  * nothing is paid for twice.
  */
 export function PlansSection({ entitlement: e }: { entitlement: EntitlementView }) {
+  if (StorePlansSection) {
+    return (
+      <Suspense fallback={<Skeleton height="20rem" radius="panel" />}>
+        <StorePlansSection entitlement={e} />
+      </Suspense>
+    );
+  }
+  return <WebPlansSection entitlement={e} />;
+}
+
+/** Pro bought in the App Store or Google Play: managed there, never paid for twice here. */
+function StoreBilledNote({ entitlement: e }: { entitlement: EntitlementView }) {
+  const until = e.proEndsAt ? formatCalendarDate(e.proEndsAt) : null;
+  const store = e.store === 'play' ? 'Google Play' : 'the App Store';
+  return (
+    <Card as="section" aria-labelledby="manage-title" id="get-pro" data-store-billed>
+      <h2 id="manage-title" className="type-title text-text-1">
+        Your plan
+      </h2>
+      <p className="type-meta mt-1 text-text-2">
+        {`Billed by ${store}${until ? (e.storeRenews ? `. Renews on ${until}` : `. Ends on ${until}`) : ''}. To change or cancel it, open ${e.store === 'play' ? 'Google Play on your phone' : 'Settings on your iPhone, then your name, then Subscriptions'}.`}
+      </p>
+    </Card>
+  );
+}
+
+function WebPlansSection({ entitlement: e }: { entitlement: EntitlementView }) {
   const account = useAccount();
   const plans = usePlans();
   const signedIn = account.status === 'signedIn';
 
   if (signedIn && e.plan === 'founding') return null;
   const member = signedIn && e.plan === 'pro';
+  if (member && e.store && e.storeRenews && !e.billingPlan)
+    return <StoreBilledNote entitlement={e} />;
   if (member && e.billingPlan && e.renews) return <ManagePlan entitlement={e} />;
   if (plans === null) {
     return (

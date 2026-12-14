@@ -65,6 +65,16 @@ export const TERMS: LegalDocument = {
       ],
     },
     {
+      heading: 'Buying Pro in the iPhone app',
+      items: [
+        'In the iPhone app, Pro is sold through the App Store and charged to your Apple ID. The price shown in the app is set in your App Store country and currency.',
+        'It renews automatically at the same price unless you turn off auto-renew at least 24 hours before the end of the period. Apple charges your Apple ID within 24 hours before the period ends.',
+        'Manage or cancel it in Settings on your iPhone: your name, then Subscriptions. Pro stays on until the end of the period you have paid for.',
+        'Refunds for App Store purchases are decided by Apple. You can ask for one at reportaproblem.apple.com.',
+        'Pro bought in the app also works on the website and on every device you sign in on.',
+      ],
+    },
+    {
       heading: 'Cancelling and refunds',
       paragraphs: [
         'You can cancel any time from the Pro page. Pro stays on until the end of the period you have paid for. Our Cancellation and refund policy explains the details, including that payments are not refunded except where we made a mistake.',
@@ -154,6 +164,7 @@ export const PRIVACY: LegalDocument = {
       heading: 'Payments',
       paragraphs: [
         'Payments are processed by Razorpay. Razorpay collects your card, UPI or bank details directly. We never see or store them. We receive only the plan, the payment status and Razorpay reference numbers for your subscription and payments.',
+        'If you buy Pro in the iPhone app, Apple processes the payment. We receive the plan, its dates, whether it renews and Apple transaction numbers, never your payment details.',
       ],
     },
     {
@@ -182,7 +193,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Who handles it for us',
       paragraphs: [
-        'We use a small number of providers to run Macrotrophy: Supabase for the database and sign in, Cloudflare to host the app, Razorpay for payments, Brevo to send account emails, and third-party AI services for Macrotrophy AI when you turn it on. They process data to provide those services. Their servers may be in other countries.',
+        'We use a small number of providers to run Macrotrophy: Supabase for the database and sign in, Cloudflare to host the app, Razorpay and Apple for payments, Brevo to send account emails, and third-party AI services for Macrotrophy AI when you turn it on. They process data to provide those services. Their servers may be in other countries.',
       ],
     },
     {
@@ -263,6 +274,12 @@ export const REFUNDS: LegalDocument = {
       paragraphs: [
         'If you were charged twice for the same period, or charged and Pro did not turn on, write to us within 7 days at the address below. We will fix it, or refund the charge that should not have happened.',
         'Approved refunds are sent back to the same card, UPI account or bank account you paid with. They usually reach you within 5 to 7 working days, depending on your bank.',
+      ],
+    },
+    {
+      heading: 'Bought in the iPhone app',
+      paragraphs: [
+        'Pro bought in the iPhone app is billed by Apple. Cancel it in Settings on your iPhone: your name, then Subscriptions. Refunds for these purchases are decided by Apple, and you can ask for one at reportaproblem.apple.com. Nothing in this policy limits what Apple offers.',
       ],
     },
     {

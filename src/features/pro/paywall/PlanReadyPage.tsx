@@ -1,5 +1,5 @@
 import { TRIAL_DAYS } from '@/domain/entitlement/limits';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { AlertTriangle, Check, ChevronDown, Minus, ShieldCheck } from 'lucide-react';
 import { CREATORS } from '@/app/creators';
@@ -20,6 +20,10 @@ import { SHORT_COMPARE } from '../compare';
 import { CouponBox, PERIOD, PERIOD_ONCE, bestValue, useCheckout, type PayMode } from '../Plans';
 
 const DAY_MS = 86_400_000;
+
+// The iPhone app sells through the App Store: the same page with the store's plans. `__NATIVE__`
+// itself, so the website's build leaves the store code out entirely.
+const StorePaywall = __NATIVE__ ? lazy(() => import('../store/StorePaywall')) : null;
 const dateOf = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
 /**
@@ -52,6 +56,20 @@ export function PlanReadyPage() {
 
   // Members who already pay (or had Pro another way) go straight on.
   if (e.plan === 'pro' || e.plan === 'founding') return <Navigate to={onward} replace />;
+  const go = () => navigate(onward, { replace: true });
+  if (StorePaywall) {
+    const loading = (
+      <div className="min-h-dvh bg-bg px-6 pt-16" aria-busy aria-label="Loading your plan">
+        <Skeleton height="24rem" radius="panel" />
+      </div>
+    );
+    if (training.status !== 'success' || e.loading) return loading;
+    return (
+      <Suspense fallback={loading}>
+        <StorePaywall session={session} variant={variant} onFree={go} />
+      </Suspense>
+    );
+  }
   if (training.status !== 'success' || plans === null || e.loading) {
     return (
       <div className="min-h-dvh bg-bg px-6 pt-16" aria-busy aria-label="Loading your plan">
@@ -59,7 +77,6 @@ export function PlanReadyPage() {
       </div>
     );
   }
-  const go = () => navigate(onward, { replace: true });
   if (plans.length === 0) {
     return (
       <Shell footer={<ObPrimary onClick={go}>Continue with Free</ObPrimary>}>
@@ -221,7 +238,7 @@ function Paywall({
   );
 }
 
-function Shell({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+export function Shell({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg pt-safe" data-plan-ready>
       <main className="ob-in mx-auto w-full max-w-[34rem] flex-1 px-[max(1.25rem,env(safe-area-inset-left))] pt-8 pb-8 min-[375px]:px-6">
@@ -243,7 +260,7 @@ function Shell({ children, footer }: { children: ReactNode; footer: ReactNode })
   );
 }
 
-function PlanSummary() {
+export function PlanSummary() {
   const training = useTrainingData();
   const now = useMemo(() => new Date(), []);
   const food = useFoodContextFrom(now, training);
@@ -303,7 +320,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 /** Today, day 12, day 14, with the real dates from the server's trial end. */
-function Timeline() {
+export function Timeline() {
   const e = useEntitlement();
   const ends = e.plan === 'trial' && e.trialEndsAt ? new Date(e.trialEndsAt) : null;
   const reminder = ends ? new Date(ends.getTime() - 2 * DAY_MS) : null;
@@ -376,7 +393,7 @@ export function firstSentences(text: string, max = 2): { lead: string; rest: boo
   return { lead, rest: lead.length < text.trim().length };
 }
 
-function CreatorQuote() {
+export function CreatorQuote() {
   const flags = useAppFlags();
   const person = CREATORS.find((c) => c.ig === flags.paywall_creator) ?? CREATORS[0]!;
   const [full, setFull] = useState(false);
@@ -415,7 +432,7 @@ function CreatorQuote() {
   );
 }
 
-function FounderNote() {
+export function FounderNote() {
   return (
     <section aria-labelledby="founder-title" className="mt-10" data-founder-note>
       <h2 id="founder-title" className="text-[0.9375rem] font-semibold text-text-1">
@@ -582,7 +599,7 @@ function Terms({
   );
 }
 
-function Compare({ onOpen }: { onOpen: () => void }) {
+export function Compare({ onOpen }: { onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="mt-10 border-t border-divider pt-2" data-compare>

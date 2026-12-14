@@ -16,6 +16,16 @@ export async function bootstrap(): Promise<void> {
   startErrorReports();
   // A new account's first touch (where they came from), sent once.
   startAcquisition();
+  // Store apps: confirm App Store purchases paid but not yet confirmed (never in the website).
+  startStore();
   // Ask the browser not to evict local data. Silently ignored where unsupported.
   void requestPersistentStorage();
+}
+
+function startStore() {
+  // `__NATIVE__` itself, so the website's build drops the import entirely.
+  if (!__NATIVE__) return;
+  void import('./storePurchases')
+    .then((m) => m.startStorePurchases())
+    .catch((err: unknown) => console.error('Store purchases did not start', err));
 }

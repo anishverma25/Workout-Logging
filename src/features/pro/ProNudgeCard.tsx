@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Crown } from 'lucide-react';
 import { usePlans } from '@/app/billing';
+import { IS_NATIVE } from '@/app/platform';
 import { useEntitlement } from '@/app/entitlement';
 import { CapsuleButton, TextButton } from '@/components/kit';
 import { db } from '@/data/db';
@@ -61,8 +62,9 @@ export function ProNudgeCard({
       workoutsSince: endedAt ? times.filter((t) => t > endedAt.getTime()).length : 0,
       historyDays: first === null ? 0 : (e.now.getTime() - first) / DAY_MS,
       records,
-      monthlyInr: plans?.find((p) => p.id === 'monthly')?.priceInr ?? null,
-      yearlyInr: plans?.find((p) => p.id === 'yearly')?.priceInr ?? null,
+      // The store apps sell at the store's own prices, so no website price is quoted there.
+      monthlyInr: IS_NATIVE ? null : (plans?.find((p) => p.id === 'monthly')?.priceInr ?? null),
+      yearlyInr: IS_NATIVE ? null : (plans?.find((p) => p.id === 'yearly')?.priceInr ?? null),
     };
   }, [workoutDates, records, e.pro, e.now, endedAt, plans]);
 

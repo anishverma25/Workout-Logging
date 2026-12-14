@@ -81,3 +81,35 @@ Icons and launch screens come from the brand mark: `node scripts/generate-store-
   descriptions for the photo features.
 - Android: minimum Android 7 (API 24), target 36, portrait, dark theme, edge to edge with
   `env(safe-area-inset-*)` (`SystemBars.insetsHandling: 'native'`), camera permission.
+
+## Pro in the iPhone app (App Store purchases)
+
+Apple requires App Store purchases for Pro inside the iPhone app (guideline 3.1.1). The website
+keeps Razorpay. Pro lives in one place, `subscriptions.pro_expires_at`, whichever way it was
+bought, so every server check (AI, community, limits) works unchanged.
+
+- Products (App Store Connect, group "Macrotrophy Pro"): `in.macrotrophy.app.pro.monthly`,
+  `.quarterly`, `.yearly`. The ids live in `domain/entitlement/storePlans.ts` and
+  `supabase/functions/_shared/storeBilling.ts` (`STORE_PRODUCTS`); a test keeps them equal.
+- App (`app/storePurchases.ts`, `features/pro/store`, loaded only when `__NATIVE__`):
+  `@capgo/native-purchases` 8.11.2 (StoreKit 2, no third-party SDK) with
+  `autoFinishTransactions: false`. A purchase carries `appAccountToken` = the account id. The
+  phone sends only the transaction id to `billing/store-verify`, and finishes the transaction
+  only after the server confirmed it; unfinished ones are confirmed at the next launch or sign
+  in. Prices are the store's own strings. Restore purchases, Redeem a code (offer codes), Terms
+  and Privacy links and Apple's renewal words sit under every buy button. No Razorpay, codes or
+  pay once in the app; web-paid Pro shows as active with nothing to buy.
+- Server: `billing/store-verify` asks Apple's App Store Server API (`/inApps/v1/subscriptions`,
+  production then sandbox) with an ES256 token signed by the In-App Purchase key, checks the
+  bundle id, product and `appAccountToken`, then calls `billing_store_apply` (migration 0050).
+  `billing/apple-notify` takes App Store Server Notifications V2, and looks the transaction up
+  again with Apple before acting. A transaction belongs to the first account that verified it
+  (`store_subscriptions`). Store Pro never shortens other Pro; a refund takes back only what
+  the store gave. Grace periods count as Pro.
+- Secrets for the `billing` function: `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`,
+  `APPLE_IAP_PRIVATE_KEY` (the whole .p8 text), optionally `APPLE_BUNDLE_ID`. Without them the
+  store routes answer 503 and nothing else changes.
+- Tests: `src/data/sync/storeBilling.test.ts` (real Postgres, a stand-in Apple),
+  `domain/entitlement/storePlans.test.ts`, and the `store` Playwright project, which fakes
+  StoreKit through Capacitor's own bridge (`fakeStoreKit` in `tests/e2e/store.spec.ts`).
+- Android (Play Billing) is not built yet: the Android build would show App Store wording.

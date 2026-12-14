@@ -14,6 +14,9 @@ importers:
       '@capacitor/haptics':
         specifier: 8.0.2
         version: 8.0.2(@capacitor/core@8.6.3)
+      '@capgo/native-purchases':
+        specifier: 8.11.2
+        version: 8.11.2(@capacitor/core@8.6.3)
       '@fontsource-variable/dm-sans':
         specifier: 5.2.8
         version: 5.2.8
@@ -274,6 +277,11 @@ packages:
     resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
+
+  '@capgo/native-purchases@8.11.2':
+    resolution: {integrity: sha512-rvJILtVgoFwD3YzJI6bnWX8TZwOuBFhYUviYFuo4Z4Ht2vKhqskROvA+tMqh1GCwwAdmwTuaU4nZ8JEVEPciQA==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@electric-sql/pglite@0.5.8':
     resolution: {integrity: sha512-n9tsbUOhwx2epK1V0ZG9Ar4SHWUju04dhmzZXiSBXwBoleOvIfals33NAaWgagQVAL4Rbvx/Ptsu3P+pA09f6Q==}
@@ -2004,6 +2012,10 @@ snapshots:
       '@capacitor/core': 8.6.3
 
   '@capacitor/ios@8.6.3(@capacitor/core@8.6.3)':
+    dependencies:
+      '@capacitor/core': 8.6.3
+
+  '@capgo/native-purchases@8.11.2(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 

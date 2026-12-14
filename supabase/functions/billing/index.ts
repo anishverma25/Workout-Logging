@@ -3,6 +3,9 @@
 // Routes: POST /billing/retire-legacy (owner, service role key), /billing/subscribe, /billing/order (pay once), /billing/verify, /billing/cancel (signed-in user, checked
 // here with the user's access token) and POST /billing/webhook (Razorpay, checked with the
 // webhook signature). Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
+// Store apps: POST /billing/store-verify (signed-in user) and POST /billing/apple-notify (App
+// Store Server Notifications V2). Secrets: APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER_ID,
+// APPLE_IAP_PRIVATE_KEY (the .p8 text) and optionally APPLE_BUNDLE_ID (in.macrotrophy.app).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import {
@@ -16,6 +19,12 @@ import {
   type BillingDeps,
   type BillingResponse,
 } from '../_shared/billing.ts';
+import {
+  appleUrl,
+  handleAppleNotification,
+  handleStoreVerify,
+  type StoreDeps,
+} from '../_shared/storeBilling.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 
@@ -52,6 +61,31 @@ const deps: BillingDeps = {
     if (error) throw new Error(`${fn}: ${error.message}`);
     return data;
   },
+};
+
+const appleConfig =
+  env('APPLE_IAP_KEY_ID') && env('APPLE_IAP_ISSUER_ID') && env('APPLE_IAP_PRIVATE_KEY')
+    ? {
+        keyId: env('APPLE_IAP_KEY_ID'),
+        issuerId: env('APPLE_IAP_ISSUER_ID'),
+        privateKey: env('APPLE_IAP_PRIVATE_KEY'),
+        bundleId: env('APPLE_BUNDLE_ID') || 'in.macrotrophy.app',
+      }
+    : null;
+
+const storeDeps: StoreDeps = {
+  apple: appleConfig,
+  async appleGet(apiEnv, path, token) {
+    const res = await fetch(appleUrl(apiEnv, path), {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok && res.status !== 404) {
+      console.error('App Store Server API error', res.status, JSON.stringify(body));
+    }
+    return { status: res.status, body };
+  },
+  rpc: deps.rpc,
 };
 
 // Only the app's own origin may call the signed-in routes from a browser. Set APP_ORIGIN to
@@ -104,11 +138,23 @@ Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
   if (req.method !== 'POST') return reply({ status: 405, body: { error: 'POST only' } }, origin);
-  if (!config.keyId || !config.keySecret) {
-    return reply({ status: 503, body: { error: 'Payments are not set up yet.' } }, origin);
-  }
   const route = new URL(req.url).pathname.split('/').pop();
   try {
+    // Store routes work without Razorpay keys.
+    if (route === 'apple-notify') {
+      return reply(await handleAppleNotification(storeDeps, await req.text()), origin);
+    }
+    if (route === 'store-verify') {
+      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      const { data, error } = await admin.auth.getUser(token);
+      if (error || !data.user)
+        return reply({ status: 401, body: { error: 'Sign in first.' } }, origin);
+      const body = await req.json().catch(() => ({}));
+      return reply(await handleStoreVerify(storeDeps, data.user.id, body), origin);
+    }
+    if (!config.keyId || !config.keySecret) {
+      return reply({ status: 503, body: { error: 'Payments are not set up yet.' } }, origin);
+    }
     if (route === 'webhook') {
       const raw = await req.text();
       return reply(

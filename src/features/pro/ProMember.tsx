@@ -98,10 +98,10 @@ export function ProMemberSection({ entitlement: e }: { entitlement: EntitlementV
             </span>
             <span className="min-w-0">
               <span className="type-headline block text-text-1">
-                {e.renews ? 'Until your next payment' : 'Of Pro left'}
+                {e.renews || e.storeRenews ? 'Until your next payment' : 'Of Pro left'}
               </span>
               <span className="type-meta tabular block text-text-1">
-                {e.renews
+                {e.renews || e.storeRenews
                   ? `Renews on ${formatCalendarDate(e.proEndsAt)}, so Pro never stops mid-training.`
                   : `Pro runs to ${formatCalendarDate(e.proEndsAt)} and then stops. Nothing is charged again.`}
               </span>
@@ -113,9 +113,11 @@ export function ProMemberSection({ entitlement: e }: { entitlement: EntitlementV
           {[
             'Every number comes from your own sets and a published formula.',
             'Your history and everything you log stay yours, with or without Pro.',
-            e.renews
-              ? 'Cancel any time below. Pro stays on until the end of what you paid for.'
-              : 'No mandate on your account. You choose when to pay again.',
+            e.store && e.storeRenews
+              ? `Cancel any time in ${e.store === 'play' ? 'Google Play' : 'your Apple ID subscriptions'}. Pro stays on until the end of what you paid for.`
+              : e.renews
+                ? 'Cancel any time below. Pro stays on until the end of what you paid for.'
+                : 'No mandate on your account. You choose when to pay again.',
           ].map((line) => (
             <li key={line} className="type-meta flex gap-2.5 text-text-2">
               <Check className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden />
