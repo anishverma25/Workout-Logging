@@ -6,7 +6,7 @@ import { usePreferences } from '@/data/hooks';
 import { buildProgress } from '@/domain/analytics/progress';
 import type { TrainingData } from '@/domain/analytics/sessions';
 import { trialEndingCopy, trialEndingDue } from '@/domain/entitlement/trialEnding';
-import { proFindings } from '@/features/progress/proFindings';
+import { proFindings } from '@/features/progress/proFindingsList';
 
 /**
  * The last 3 days of the trial (batch 9): when it ends, what Pro found in the person's own

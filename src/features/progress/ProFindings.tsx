@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ChevronRight, Crown, Lock } from 'lucide-react';
 import type { ProgressModel } from '@/domain/analytics/progress';
-import { proFindings } from './proFindings';
+import { proFindings } from './proFindingsList';
 
 /**
  * For free members: what Pro has already found in their own logs, each as a real fact with the

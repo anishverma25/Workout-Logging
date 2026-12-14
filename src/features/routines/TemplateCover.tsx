@@ -1,6 +1,6 @@
 import type { RoutineTemplate } from '@/data/library/templates';
 import { cn } from '@/lib/cn';
-import { coverWeek } from './templateCover';
+import { coverWeek } from './coverWeek';
 
 /**
  * The cover on a routine template card: the template's own week, Monday to Sunday, each

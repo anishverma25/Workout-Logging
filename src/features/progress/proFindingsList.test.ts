@@ -3,7 +3,7 @@ import { generateDemoDataset } from '@/data/demo/generate';
 import { SYSTEM_EXERCISES } from '@/data/library/exercises';
 import { buildProgress } from '@/domain/analytics/progress';
 import type { TrainingData } from '@/domain/analytics/sessions';
-import { proFindings } from './proFindings';
+import { proFindings } from './proFindingsList';
 
 function modelAt(iso: string) {
   const now = new Date(iso);

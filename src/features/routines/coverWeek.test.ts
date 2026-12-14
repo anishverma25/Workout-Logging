@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROUTINE_TEMPLATES } from '@/data/library/templates';
-import { coverWeek, shortDayName } from './templateCover';
+import { coverWeek, shortDayName } from './coverWeek';
 
 describe('template covers', () => {
   it('name each session in a few letters', () => {
