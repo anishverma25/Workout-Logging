@@ -96,13 +96,15 @@ Data collected, all **linked to the person** and used for **App Functionality** 
 | User content: Photos or videos | Profile photo, Community photos | Shown to the person and, for Community, other members |
 | User content: Other user content | Community posts and replies, feedback | Community, support |
 | User content: Customer support | Feedback messages | Support |
+| Sensitive info | Pregnancy status, only if she picks "Pregnant or breastfeeding" in Cycle and health setup | App Functionality (no calorie cut) |
 | Identifiers: User ID | Account id | Sync, purchases |
+| Identifiers: Device ID | Push notification token of the phone, stored with the account | Delivering Community notifications |
 | Purchases: Purchase history | Pro plan and dates | Pro access |
 | Diagnostics: Crash data and other diagnostic data | Error reports (scrubbed of food, notes, AI text, emails) | App Functionality, Analytics |
 | Usage data: Product interaction | Onboarding steps reached | Analytics |
 
-Not collected: precise or coarse location, contacts, browsing history, search history, sensitive
-info beyond the health data above, financial info (Apple and Razorpay keep payment details).
+Not collected: precise or coarse location, contacts, browsing history, search history, audio,
+financial info (Apple and Razorpay keep payment details), advertising data.
 
 Progress photos stay on the phone and are not collected. Steps, active calories and workouts
 read from Apple Health are not stored on the server. Food photos are sent to the AI service to
