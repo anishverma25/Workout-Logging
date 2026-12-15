@@ -45,6 +45,11 @@ export interface OnboardingAnswers {
   /** The recommended routine is made with the account, unless they chose to pick one later. */
   routine: 'template' | 'none' | 'blank';
   committedAt: string | null;
+  /**
+   * Store apps: the workout reminder chosen on the commitment screen, "HH:MM", or "off". Null
+   * where it was never asked (the website).
+   */
+  reminderTime: string | null;
 }
 
 export interface OnboardingDraft {
@@ -83,6 +88,7 @@ export const emptyAnswers = (): OnboardingAnswers => ({
   cycleIntent: null,
   routine: 'template',
   committedAt: null,
+  reminderTime: null,
 });
 
 const newId = () =>
@@ -153,6 +159,7 @@ const ALLOWED: Partial<Record<keyof OnboardingAnswers, RegExp>> = {
   cycleIntent: /^(yes|no)$/,
   routine: /^(template|none|blank)$/,
   committedAt: /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/,
+  reminderTime: /^(off|([01]\d|2[0-3]):[0-5]\d)$/,
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

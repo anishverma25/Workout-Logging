@@ -52,6 +52,7 @@ export function planToSave(draft: OnboardingDraft): PlanToSave {
       obstacles: a.obstacles.length ? a.obstacles : null,
       eventDate: a.motivation.includes('event') ? a.eventDate : null,
       committedAt: a.committedAt,
+      ...(a.reminderTime !== null ? { reminderPrefs: reminderPrefsFrom(a.reminderTime) } : {}),
       onboardingId: draft.id,
       paywallVariant: draft.variant,
     },
@@ -88,3 +89,28 @@ export function writeApplied(userId: string, value: Applied): void {
     // Without storage the profile on the server still says it was applied (onboarding_id).
   }
 }
+
+/**
+ * The reminders chosen on the commitment screen (store apps). A time turns on the workout
+ * reminder at that time with meals, the weekly report and the trial note; "off" keeps every one
+ * off, so Settings shows them off rather than unset. Never asked: nothing is written.
+ */
+export function reminderPrefsFrom(time: string) {
+  const on = time !== 'off';
+  let timezone = 'UTC';
+  try {
+    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    // UTC stays.
+  }
+  return {
+    trainingTime: on ? time : DEFAULT_REMINDER_TIME,
+    workout: on,
+    meals: on,
+    weekly: on,
+    trialEnd: on,
+    timezone: timezone.slice(0, 64),
+  };
+}
+
+export const DEFAULT_REMINDER_TIME = '18:30';

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
 import { IMPORT_APPS_LINE } from '@/features/import/otherApps';
 import {
   DEV_STATES,
@@ -42,6 +42,11 @@ import { formatClock, spokenDuration } from '@/lib/format';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { RestPicker } from '@/components/kit';
 
+// Store apps only: the website's build drops this import (`__NATIVE__` is a build constant).
+const NotificationsSection = __NATIVE__
+  ? lazy(() => import('@/features/reminders/NotificationsSection'))
+  : null;
+
 export function SettingsPage() {
   return (
     <>
@@ -51,7 +56,13 @@ export function SettingsPage() {
         <RestSection />
         <WorkoutSection />
         <CoachSection />
-        <RemindersSection />
+        {NotificationsSection ? (
+          <Suspense fallback={null}>
+            <NotificationsSection />
+          </Suspense>
+        ) : (
+          <RemindersSection />
+        )}
         <ExportSection />
         {IS_NATIVE ? null : <InstallSection />}
         <StorageSection />

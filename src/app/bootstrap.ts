@@ -20,6 +20,7 @@ export async function bootstrap(): Promise<void> {
   startStore();
   // Store apps: weigh-ins from Apple Health, when the person connected it on this phone.
   startHealth();
+  startReminders();
   // Ask the browser not to evict local data. Silently ignored where unsupported.
   void requestPersistentStorage();
 }
@@ -30,6 +31,22 @@ function startStore() {
   void import('./storePurchases')
     .then((m) => m.startStorePurchases())
     .catch((err: unknown) => console.error('Store purchases did not start', err));
+}
+
+function startReminders() {
+  // `__NATIVE__` itself, so the website's build drops the import entirely.
+  if (!__NATIVE__) return;
+  // Signing out removes this account's reminders from the phone.
+  let signedIn = getAccountState().user !== null;
+  subscribeAccount(() => {
+    const now = getAccountState().user !== null;
+    if (signedIn && !now) {
+      void import('./reminders')
+        .then((m) => m.clearReminders())
+        .catch((err: unknown) => console.error('Reminders not cleared', err));
+    }
+    signedIn = now;
+  });
 }
 
 function startHealth() {

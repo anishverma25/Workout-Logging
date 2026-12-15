@@ -252,7 +252,7 @@ export function WorkoutDetailPage() {
       />
       <RestCard exercises={exercises} minutes={summary?.minutes ?? null} className="mt-4" />
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         {exercises.map((ex) => (
           <ExerciseBlock
             key={ex.workoutExercise.id}

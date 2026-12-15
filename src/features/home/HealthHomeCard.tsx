@@ -6,16 +6,8 @@ import { CapsuleButton } from '@/components/kit';
 import { useConnectHealth } from '../activity/HealthCard';
 import { useHealthDay } from '../activity/useHealthDay';
 import { anyGuidePending } from '../onboarding/guideState';
+import { dismissHealthCard, healthCardDismissed } from './healthCardState';
 
-const key = (userId: string) => `overload.health.card.dismissed.${userId}`;
-
-function dismissed(userId: string): boolean {
-  try {
-    return localStorage.getItem(key(userId)) === '1';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * In the iPhone app, a one-time card on Home for members who have not connected Apple Health:
@@ -27,21 +19,17 @@ export function HealthHomeCard({ today }: { today: string }) {
   const health = useHealthDay(today);
   const { connect, busy } = useConnectHealth();
   const userId = account.user?.id ?? null;
-  const [closed, setClosed] = useState(() => (userId ? dismissed(userId) : true));
+  const [closed, setClosed] = useState(() => (userId ? healthCardDismissed(userId) : true));
   if (!health.offered || health.loading || health.connected || closed || !userId) return null;
   if (anyGuidePending()) return null;
   const close = () => {
-    try {
-      localStorage.setItem(key(userId), '1');
-    } catch {
-      // Hidden for this visit only.
-    }
+    dismissHealthCard(userId);
     setClosed(true);
   };
   return (
     <section
       aria-labelledby="health-home-title"
-      className="relative flex items-center gap-3 rounded-card bg-surface p-4"
+      className="relative mb-6 flex items-center gap-3 rounded-card bg-surface p-4"
       data-health-home-card
     >
       <img

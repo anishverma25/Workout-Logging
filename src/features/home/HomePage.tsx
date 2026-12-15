@@ -10,7 +10,7 @@ import { toDateKey } from '@/lib/dates';
 import { ReportReadyBanner } from './ReportReadyBanner';
 import { HealthHomeCard } from './HealthHomeCard';
 import { useBrain } from '../brain/useBrain';
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { CalendarRange, Dumbbell, FileUp, Sparkles, X } from 'lucide-react';
 import { CapsuleButton } from '@/components/kit';
 import { buildDashboard } from '@/domain/analytics/dashboard';
@@ -32,6 +32,11 @@ import { WeekCard } from './WeekCard';
 import { FoodCard } from './FoodCard';
 import { GroupsHomeCard } from '@/features/groups/GroupsHomeCard';
 import { activeRoutine } from '@/domain/analytics/schedule';
+
+// Store apps only: the website's build drops this import (`__NATIVE__` is a build constant).
+const RemindersHomeCard = __NATIVE__
+  ? lazy(() => import('@/features/reminders/RemindersHomeCard'))
+  : null;
 
 export function HomePage() {
   const training = useTrainingData();
@@ -98,6 +103,11 @@ export function HomePage() {
       {training.data ? <TrialEndingCard data={training.data} /> : null}
       {training.status === 'success' && ownProfile ? (
         <HealthHomeCard today={toDateKey(now)} />
+      ) : null}
+      {RemindersHomeCard && training.status === 'success' && ownProfile ? (
+        <Suspense fallback={null}>
+          <RemindersHomeCard today={toDateKey(now)} />
+        </Suspense>
       ) : null}
 
       {training.data ? (

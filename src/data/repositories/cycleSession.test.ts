@@ -61,9 +61,10 @@ async function snapshot(workoutId: string) {
 }
 
 async function plan(workoutId: string) {
-  const wes = (await db.workoutExercises.where('workoutId').equals(workoutId).toArray()).filter(
-    (e) => e.deletedAt === null,
-  );
+  // In the workout's own order, as the logger shows it (ids are random, so read order is not).
+  const wes = (await db.workoutExercises.where('workoutId').equals(workoutId).toArray())
+    .filter((e) => e.deletedAt === null)
+    .sort((a, b) => a.order - b.order);
   const sets = (await db.sets.where('workoutId').equals(workoutId).toArray()).filter(
     (s) => s.deletedAt === null,
   );

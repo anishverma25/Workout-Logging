@@ -873,3 +873,10 @@ Read README.md for setup, architecture and calculation rules.
   not Change password. Apple Health (iPhone, read only): live steps, active calories and workouts
   in the day's burn (`domain/activity/health.ts`, `burnView`, `BurnSources`), weigh-ins imported
   once into empty days (`healthImport.ts`). Android minimum is API 26.
+- Reminders in the store apps (December 2026, no migration, Dexie unchanged, `docs/store-apps.md`
+  "Reminders"): local notifications planned on the phone by `domain/notifications/plan.ts`
+  (scenarios from the person's own logs, quiet hours 22:00 to 07:00, tested personas), chosen on
+  the onboarding commitment screen (`reminderTime`), in Settings (`NotificationsSection`) or a
+  one-time Home card, scheduled by `ReminderScheduler` only once permission is granted (the
+  plugin would otherwise ask on its own). Remote push for Community comes later.
+

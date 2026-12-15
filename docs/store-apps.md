@@ -155,3 +155,34 @@ store build (`app/health.ts` behind `__NATIVE__`). Read only: steps, active calo
   read steps, active calories, exercise and weight.
 - Tests: `domain/activity/health.test.ts`, `features/activity/burnView.test.ts`, and the store
   Playwright tests with `fakeHealthKit` (Capacitor's bridge).
+
+## Reminders (iPhone and Android apps)
+
+Local notifications (`@capacitor/local-notifications`), worked out and scheduled on the phone, so
+nothing about the person leaves it and they arrive offline. The website never loads any of it.
+
+- Engine: `src/domain/notifications/plan.ts` (`planReminders`, tests in `plan.test.ts`). Each
+  reminder is picked from scenarios that are true for this person, the most specific first, and
+  close ones take turns by date: first workout, back after 5+ days (no guilt), a record one rep
+  away (latest top set is their heaviest and most reps at that weight, 3+ logged sets), the
+  session that completes the week, a streak of 2+ weeks, a rematch with last time's top set;
+  meals: their usual meal by name, a food-logging run, protein still to go at dinner (numbers
+  logged today), diet-aware breakfast lines. Weekly report Monday 9:30 (Pro), one trial note two
+  days before the end with real counts, and "where were we" notes 4 and 10 days ahead that move
+  forward every time the app opens.
+- Rules: nothing between 22:00 and 07:00, at most two meal nudges a day, no reminder on a day
+  already trained or for a meal already logged, no emoji or em dashes, short enough for a lock
+  screen (tested over four weeks of six personas).
+- Where it is chosen: the commitment screen in onboarding (`reminderTime` in the draft, saved as
+  `profiles.reminderPrefs` by `reminderPrefsFrom`), Settings, Notifications
+  (`features/reminders/NotificationsSection.tsx`), and a one-time Home card for members from
+  before the app (`RemindersHomeCard`, only after the Apple Health card is gone).
+- Scheduling: `ReminderScheduler` (AppShell, store build only) re-plans on data changes, on
+  coming back to the app and every 15 minutes; `app/reminders.ts` clears this app's ids and
+  schedules the new plan. The plugin would ask for permission by itself on `schedule`, so it
+  schedules only once permission is granted; permission is asked only from a tap (commit, the
+  Home card, Settings). Signing out clears the phone's reminders. A tap opens the reminder's page.
+- Android: reminders are inexact (`isExactNotification: false`) and `SCHEDULE_EXACT_ALARM` is
+  removed from the manifest, so Android never opens the "Alarms & reminders" screen.
+- Remote push (Community replies, duels, leaderboards) is a later step: it needs the push
+  entitlement, a device token table and a server sender with the APNs key.

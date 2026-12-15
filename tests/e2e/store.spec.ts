@@ -488,9 +488,207 @@ test('members from before the app see a one-time Apple Health card on Home, clos
   const card = page.locator('[data-health-home-card]');
   await expect(card).toBeVisible();
   await expect(card.locator('img')).toBeVisible();
+  // A clear gap to whatever comes next on Home: never touching or overlapping it.
+  const gap = await card.evaluate((el) => {
+    const next = el.nextElementSibling as HTMLElement | null;
+    if (!next) return 100;
+    return next.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(16);
   await card.locator('[data-health-home-close]').click();
   await expect(card).toHaveCount(0);
   await page.reload();
   await expect(page.locator('#today-title, [data-food-card]').first()).toBeVisible();
   await expect(page.locator('[data-health-home-card]')).toHaveCount(0);
+});
+
+/**
+ * Stands in for the phone's notifications through Capacitor's bridge. Permission starts at
+ * "prompt" (never asked); every call is kept in sessionStorage (`fake-notify`) so it survives a
+ * reload, and `window.__tapReminder(route)` plays a tap on a delivered reminder.
+ */
+const fakeNotifications = () => {
+  const w = window as unknown as Record<string, unknown>;
+  const read = <T,>(key: string, fallback: T): T => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const calls = read<[string, unknown][]>('fake-notify', []);
+  const save = () => sessionStorage.setItem('fake-notify', JSON.stringify(calls));
+  const permission = () => read<string>('fake-notify-permission', 'prompt');
+  const listeners: ((a: unknown) => void)[] = [];
+  const answers: Record<string, (o: Record<string, unknown>) => unknown> = {
+    checkPermissions: () => ({ display: permission() }),
+    requestPermissions: () => {
+      sessionStorage.setItem('fake-notify-permission', JSON.stringify('granted'));
+      return { display: 'granted' };
+    },
+    schedule: (o) => ({ notifications: (o.notifications as { id: number }[]).map((n) => ({ id: n.id })) }),
+    cancel: () => ({}),
+    removeListener: () => ({}),
+  };
+  w.Capacitor = {
+    getPlatform: () => 'ios',
+    PluginHeaders: [
+      {
+        name: 'LocalNotifications',
+        methods: [
+          ...Object.keys(answers).map((name) => ({ name, rtype: 'promise' })),
+          { name: 'addListener', rtype: 'callback' },
+        ],
+      },
+    ],
+    nativePromise: (_plugin: string, method: string, options: Record<string, unknown>) => {
+      if (method !== 'checkPermissions') {
+        calls.push([method, options]);
+        save();
+      }
+      return Promise.resolve(answers[method]!(options ?? {}));
+    },
+    nativeCallback: (_plugin: string, _method: string, _o: unknown, cb: (a: unknown) => void) => {
+      listeners.push(cb);
+      return Promise.resolve(String(listeners.length));
+    },
+  };
+  w.CapacitorCustomPlatform = { name: 'ios' };
+  w.__tapReminder = (route: string) =>
+    listeners.forEach((cb) => cb({ actionId: 'tap', notification: { id: 1000, extra: { route } } }));
+};
+
+interface Scheduled {
+  id: number;
+  title: string;
+  body: string;
+  schedule: { at: string };
+  extra: { kind: string; route: string };
+}
+const notifyCalls = (page: Page) =>
+  page.evaluate(
+    () => JSON.parse(sessionStorage.getItem('fake-notify') ?? '[]') as [string, unknown][],
+  );
+/** The reminders the phone holds now: the last schedule after the last cancel. */
+const scheduledNow = async (page: Page): Promise<Scheduled[]> => {
+  const calls = await notifyCalls(page);
+  const lastSchedule = calls.map((c) => c[0]).lastIndexOf('schedule');
+  const lastCancel = calls.map((c) => c[0]).lastIndexOf('cancel');
+  if (lastSchedule < lastCancel || lastSchedule < 0) return [];
+  return (calls[lastSchedule]![1] as { notifications: Scheduled[] }).notifications;
+};
+
+test('the commitment screen sets a workout reminder; once allowed, the phone holds the plan', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(fakeNotifications);
+  await answerQuestions(page);
+  await page.locator('[data-ob-continue]').click();
+  const pick = page.locator('[data-ob-reminder]');
+  await expect(pick).toBeVisible();
+  await pick.locator('[data-ob-reminder-time]').fill('07:15');
+  await expect(pick.locator('[data-ob-reminder-line]')).toContainText(/7:15/);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/commit-reminder.png` });
+  // Nothing is asked before they commit.
+  expect((await notifyCalls(page)).map((c) => c[0])).not.toContain('requestPermissions');
+  const ring = page.locator('[data-hold-commit]');
+  const box = (await ring.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1400);
+  await page.mouse.up();
+  await expect.poll(async () => (await notifyCalls(page)).map((c) => c[0])).toContain(
+    'requestPermissions',
+  );
+  await page.locator('[data-ob-continue]').click();
+  await page.locator('[data-ob-continue]').click();
+  await page.locator('[data-ob-continue]').click();
+  await page.locator('[data-continue-email]').click();
+  await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail('store-remind'));
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.locator('[data-save-submit]').click();
+  await expect(page.locator('[data-plan-ready]')).toBeVisible({ timeout: 30_000 });
+  await page.locator('[data-continue-free]').click();
+  const notNow = page.locator('[data-cycle-not-now]');
+  if (await notNow.isVisible().catch(() => false)) await notNow.click();
+  await page.getByRole('radio', { name: /starting here/ }).click();
+  await page.locator('[data-ob-continue]').click();
+  await page.locator('[data-ob-health-skip]').click();
+  await expect(page).not.toHaveURL(/\/start/, { timeout: 15_000 });
+
+  // The plan is on the phone: workout reminders at 7:15 on training days, nothing at night.
+  await expect.poll(async () => (await scheduledNow(page)).length, { timeout: 20_000 }).toBeGreaterThan(0);
+  const list = await scheduledNow(page);
+  const workouts = list.filter((n) => n.extra.kind === 'workout');
+  expect(workouts.length).toBeGreaterThan(0);
+  for (const n of workouts) {
+    const at = new Date(n.schedule.at);
+    expect([at.getHours(), at.getMinutes()]).toEqual([7, 15]);
+  }
+  for (const n of list) {
+    const h = new Date(n.schedule.at).getHours();
+    expect(h >= 7 && h < 22).toBe(true);
+    expect(`${n.title} ${n.body}`).not.toMatch(/undefined|null|NaN|—/);
+    expect(new Date(n.schedule.at).getTime()).toBeGreaterThan(Date.now());
+  }
+  expect(new Set(list.map((n) => n.id)).size).toBe(list.length);
+});
+
+test('members from before the app: a Home card after the Health one, Settings, and taps open the right page', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(fakeNotifications);
+  await newPerson(page, 'remind-home');
+  await page.goto('/');
+  // One card at a time: Apple Health first.
+  await expect(page.locator('[data-health-home-card]')).toBeVisible();
+  await expect(page.locator('[data-reminders-home-card]')).toHaveCount(0);
+  await page.locator('[data-health-home-close]').click();
+  await page.reload();
+  const card = page.locator('[data-reminders-home-card]');
+  await expect(card).toBeVisible();
+  // No reminders chosen yet: nothing scheduled and no surprise permission prompt.
+  expect((await notifyCalls(page)).map((c) => c[0])).not.toContain('requestPermissions');
+  expect((await notifyCalls(page)).map((c) => c[0])).not.toContain('schedule');
+  const gap = await card.evaluate((el) => {
+    const next = el.nextElementSibling as HTMLElement | null;
+    return next ? next.getBoundingClientRect().top - el.getBoundingClientRect().bottom : 100;
+  });
+  expect(gap).toBeGreaterThanOrEqual(16);
+  if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/reminders-home.png` });
+  await card.locator('[data-reminders-home-time]').fill('19:45');
+  await card.locator('[data-reminders-home-on]').click();
+  await expect(page.getByText(/Reminders on, 7:45/)).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await expect.poll(async () => (await scheduledNow(page)).length, { timeout: 20_000 }).toBeGreaterThan(0);
+
+  // Settings shows the same choices; meals off removes meal reminders from the phone.
+  await page.goto('/settings');
+  const section = page.locator('[data-notifications]');
+  await expect(section).toBeVisible();
+  await expect(section.locator('[data-reminder-time]')).toHaveValue('19:45');
+  if (process.env.SHOTS)
+    await section.screenshot({ path: `${process.env.SHOTS}/settings-notifications.png` });
+  await section.getByRole('switch', { name: 'Meal reminders' }).click();
+  await expect(section.getByRole('switch', { name: 'Meal reminders' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await expect
+    .poll(async () => (await scheduledNow(page)).filter((n) => n.extra.kind === 'meal').length)
+    .toBe(0);
+  await expect
+    .poll(async () => (await scheduledNow(page)).filter((n) => n.extra.kind === 'workout').length)
+    .toBeGreaterThan(0);
+
+  // A tap on a reminder opens its page.
+  await page.evaluate(() => (window as unknown as { __tapReminder: (r: string) => void }).__tapReminder('/food'));
+  await expect(page).toHaveURL(/\/food$/);
+
+  // The card never comes back.
+  await page.goto('/');
+  await expect(page.locator('#today-title, [data-food-card]').first()).toBeVisible();
+  await expect(page.locator('[data-reminders-home-card]')).toHaveCount(0);
 });

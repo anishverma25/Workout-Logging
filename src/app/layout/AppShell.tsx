@@ -2,7 +2,7 @@ import { WhatsNew } from './WhatsNew';
 import { SetupGate } from './SetupGate';
 import { AppGuideGate } from '@/features/onboarding/AppGuideGate';
 import { RestoreExpired } from '@/features/brain/RestoreExpired';
-import { Suspense, useEffect, useRef, type MouseEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
 import { FlaskConical } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -23,6 +23,11 @@ import { StartWorkoutProvider } from '@/features/workout/StartWorkout';
 import { WorkoutDock } from '@/features/workout/WorkoutDock';
 import { SyncBadge } from '@/features/account/SyncStatus';
 import { TAB_ICONS } from './TabIcons';
+
+// Store apps only: the website's build drops this import (`__NATIVE__` is a build constant).
+const ReminderScheduler = __NATIVE__
+  ? lazy(() => import('@/features/reminders/ReminderScheduler'))
+  : null;
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -55,6 +60,11 @@ export function AppShell() {
           <WhatsNew />
           <SetupGate />
           <RestoreExpired />
+          {ReminderScheduler ? (
+            <Suspense fallback={null}>
+              <ReminderScheduler />
+            </Suspense>
+          ) : null}
           <AppGuideGate />
           <StartWorkoutProvider>
             <Suspense fallback={null}>

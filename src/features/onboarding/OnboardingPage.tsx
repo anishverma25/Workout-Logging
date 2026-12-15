@@ -2,14 +2,17 @@ import { markTourSeen } from '@/app/seenTour';
 import { safeNext } from '@/features/account/next';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Check, ChevronDown, Crown } from 'lucide-react';
+import { Bell, Check, ChevronDown, Crown } from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
 import { APP_NAME } from '@/app/navigation';
+import { IS_NATIVE } from '@/app/platform';
 import { assignVariant, recordStep } from '@/app/onboardingEvents';
 import type { Motivation, Obstacle, OnboardingAnswers } from '@/app/onboardingDraft';
 import { usePageMeta } from '@/app/usePageMeta';
 import { BirthDateField } from '@/components/ui/BirthDateField';
+import { Switch } from '@/components/ui/List';
+import { clockLabel, TIME_PATTERN } from '@/features/reminders/clock';
 import { WheelPicker } from '@/components/ui/WheelPicker';
 import { SYSTEM_EXERCISES, SYSTEM_EXERCISE_KEYS } from '@/data/library/exercises';
 import { personalizeTemplate } from '@/data/library/programs';
@@ -28,7 +31,7 @@ import { cn } from '@/lib/cn';
 import { ageFromBirthDate, toDateKey } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { toDisplayWeight } from '@/lib/units';
-import { planFromAnswers } from './apply';
+import { DEFAULT_REMINDER_TIME, planFromAnswers } from './apply';
 import {
   ACTIVITY_CHOICES,
   EQUIPMENT_CHOICES,
@@ -438,8 +441,20 @@ function Flow() {
         <ObScreen onBack={back} progress={progress} footer={continueButton()}>
           <Commit
             a={a}
+            onReminder={(time) => set('reminderTime', time)}
             onCommit={() => {
               set('committedAt', new Date().toISOString());
+              // Store apps: the reminder is saved with the plan, and iOS asks once, right after
+              // the person committed (the moment the reminder means something to them).
+              if (__NATIVE__ && IS_NATIVE) {
+                const time = a.reminderTime ?? DEFAULT_REMINDER_TIME;
+                if (a.reminderTime === null) set('reminderTime', time);
+                if (time !== 'off') {
+                  void import('@/app/reminders')
+                    .then((m) => m.askReminderPermission())
+                    .catch(() => undefined);
+                }
+              }
             }}
           />
         </ObScreen>
@@ -979,7 +994,15 @@ function WorkoutBlocks({
 const HOLD_MS = 1000;
 
 /** Hold to commit: a ring fills over about a second; a screen reader or keyboard gets a button. */
-function Commit({ a, onCommit }: { a: OnboardingAnswers; onCommit: () => void }) {
+function Commit({
+  a,
+  onCommit,
+  onReminder,
+}: {
+  a: OnboardingAnswers;
+  onCommit: () => void;
+  onReminder: (time: string) => void;
+}) {
   const [held, setHeld] = useState(0);
   const raf = useRef(0);
   const committed = a.committedAt !== null;
@@ -1064,6 +1087,51 @@ function Commit({ a, onCommit }: { a: OnboardingAnswers; onCommit: () => void })
           {committed ? 'Committed. Let’s go.' : 'Press and hold for a second'}
         </p>
       </div>
+      {IS_NATIVE ? <ReminderPick time={a.reminderTime} onChange={onReminder} /> : null}
+    </div>
+  );
+}
+
+/** Store apps: the workout reminder, on at 6:30 pm unless they change it. */
+function ReminderPick({ time, onChange }: { time: string | null; onChange: (t: string) => void }) {
+  const on = time !== 'off';
+  const [last, setLast] = useState(time && time !== 'off' ? time : DEFAULT_REMINDER_TIME);
+  const value = on ? (time ?? DEFAULT_REMINDER_TIME) : last;
+  return (
+    <div className="rounded-card bg-surface p-4" data-ob-reminder>
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime/15 text-lime">
+          <Bell className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="type-headline text-text-1">Remind me on training days</p>
+          <p className="type-meta text-text-2" data-ob-reminder-line>
+            {on ? `${clockLabel(value)}, only on the days you train` : 'No workout reminders'}
+          </p>
+        </div>
+        <Switch
+          checked={on}
+          label="Workout reminders"
+          onChange={(next) => onChange(next ? last : 'off')}
+        />
+      </div>
+      {on ? (
+        <label className="mt-3 flex items-center justify-between gap-3 border-t border-divider pt-3">
+          <span className="type-body text-text-2">Time</span>
+          <input
+            type="time"
+            value={value}
+            onChange={(e) => {
+              const t = e.target.value;
+              if (!TIME_PATTERN.test(t)) return;
+              setLast(t);
+              onChange(t);
+            }}
+            className="tabular h-9 rounded-xl bg-surface-2 px-3 text-[1rem] text-text-1"
+            data-ob-reminder-time
+          />
+        </label>
+      ) : null}
     </div>
   );
 }
