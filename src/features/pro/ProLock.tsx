@@ -1,4 +1,4 @@
-import { Crown } from 'lucide-react';
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useAccount } from '@/app/account';
 import { useEntitlement } from '@/app/entitlement';
 import { ButtonLink } from '@/components/ui/Button';
@@ -54,7 +54,7 @@ export function ProLock({
       data-pro-lock={feature}
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
-        <Crown className="size-5" aria-hidden />
+        <ProIcon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         {lead ? <p className="mb-1 font-semibold">{lead}</p> : null}

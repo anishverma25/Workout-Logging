@@ -1,3 +1,4 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import {
   useDeferredValue,
   useEffect,
@@ -8,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link } from 'react-router';
-import { ChevronLeft, ChevronRight, Crown, PenLine, Search, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PenLine, Search } from 'lucide-react';
 import {
   InlineNotice,
   NumberField,
@@ -299,7 +300,7 @@ function SearchStep({
         </h2>
         <ul className="divide-y-[0.5px] divide-divider overflow-hidden rounded-card bg-surface">
           <StepChoice
-            icon={<Sparkles className="size-4.5" aria-hidden />}
+            icon={<AiIcon className="size-4.5" aria-hidden />}
             title="Ask Macrotrophy AI"
             detail="It looks the food up and works out its numbers for you to check."
             onClick={onAi}
@@ -788,7 +789,7 @@ function AiStep({
               to="/pro"
               className="pressable chrome type-headline inline-flex h-11 items-center gap-1.5 rounded-field bg-lime px-4 text-on-lime"
             >
-              <Crown className="size-4" aria-hidden />
+              <ProIcon className="size-4" aria-hidden />
               See Pro
             </Link>
           </div>

@@ -170,6 +170,14 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
+      heading: 'Notifications and voice (iPhone app, only if you allow them)',
+      items: [
+        'Workout, meal, weekly report and trial reminders are worked out and scheduled on your phone from your own logs. Nothing about them is sent to our server.',
+        'For Community replies and mentions, duels and group results, we store your phone’s notification token with your account so Apple can deliver them. It is removed when you sign out, delete the account or delete the app. Each kind can be turned off in Settings, Notifications.',
+        'If you speak a meal or a set, your phone’s speech recognition (Apple) turns it into text. We receive only the text, and only when you send it.',
+      ],
+    },
+    {
       heading: 'Payments',
       paragraphs: [
         'Payments are processed by Razorpay. Razorpay collects your card, UPI or bank details directly. We never see or store them. We receive only the plan, the payment status and Razorpay reference numbers for your subscription and payments.',

@@ -1,19 +1,8 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useRef, useState, type FormEvent } from 'react';
 import { VerifiedBadge } from '@/features/community/VerifiedBadge';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import {
-  ChevronDown,
-  Copy,
-  Crown,
-  Ellipsis,
-  Flag,
-  KeyRound,
-  LogOut,
-  Pencil,
-  Share2,
-  Trophy,
-  UserMinus,
-} from 'lucide-react';
+import { ChevronDown, Copy, Ellipsis, Flag, KeyRound, LogOut, Pencil, Share2, Trophy, UserMinus } from 'lucide-react';
 import { useSyncStatus } from '@/app/account';
 import { useFeature } from '@/app/entitlement';
 import {
@@ -312,7 +301,7 @@ export function GroupPage() {
                   className="type-subhead flex items-center gap-1.5 text-text-2"
                   data-more-boards-pro
                 >
-                  <Crown className="size-4 text-lime" aria-hidden />
+                  <ProIcon className="size-4 text-lime" aria-hidden />
                   Consistency, Effort, Progress and Volume boards come with Pro
                 </Link>
               )}

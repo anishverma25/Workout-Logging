@@ -1,5 +1,6 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { lazy, Suspense, useState } from 'react';
-import { Maximize2, Sparkles } from 'lucide-react';
+import { Maximize2 } from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { useFeature } from '@/app/entitlement';
 import { BottomSheet, Skeleton, TextLink } from '@/components/kit';
@@ -12,7 +13,7 @@ const CoachBody = lazy(() => import('./CoachPage').then((m) => ({ default: m.Coa
 const preload = () => void import('./CoachPage');
 
 /**
- * Macrotrophy AI one tap away: a round sparkle button in the header of every main tab (UI v3, A1).
+ * Macrotrophy AI one tap away: a round Macrotrophy AI button in the header of every main tab (UI v3, A1).
  * It opens the coach over the page, as the old floating button did, without covering anything.
  */
 export function CoachButton({ className }: { className?: string }) {
@@ -37,7 +38,7 @@ export function CoachButton({ className }: { className?: string }) {
           className,
         )}
       >
-        <Sparkles className="size-[1.125rem]" aria-hidden />
+        <AiIcon className="size-[1.125rem]" aria-hidden />
       </button>
       <BottomSheet
         open={open}

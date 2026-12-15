@@ -1,5 +1,6 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { Link } from 'react-router';
-import { CalendarCheck, ChevronRight, Crown, TrendingUp, Trophy } from 'lucide-react';
+import { CalendarCheck, ChevronRight, TrendingUp, Trophy } from 'lucide-react';
 import { useFeature } from '@/app/entitlement';
 import type { WeeklyCheckin } from '@/domain/analytics/checkin';
 import { cn } from '@/lib/cn';
@@ -61,7 +62,7 @@ export function CheckinCard({
           className="pressable mt-3 flex items-center gap-3 rounded-nested bg-surface-2 px-4 py-3"
           data-checkin-locked
         >
-          <Crown className="size-4 shrink-0 text-lime" aria-hidden />
+          <ProIcon className="size-4 shrink-0 text-lime" aria-hidden />
           <span className="type-meta min-w-0 flex-1 text-text-1">
             {checkin.stalled.length > 0
               ? `${pluralize(checkin.stalled.length, 'lift has', 'lifts have')} stalled. Why, and your focus for this week, are in Pro.`

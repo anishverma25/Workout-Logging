@@ -1,3 +1,4 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { QuickAddButton } from './QuickAddSheet';
 import { QUICK_ADD_ID } from '@/data/repositories/food';
 import { useOnce } from '@/lib/useOnce';
@@ -6,7 +7,7 @@ import { FoodThanks } from './FoodThanks';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useFeature } from '@/app/entitlement';
-import { ChefHat, Crown, History, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
+import { ChefHat, History, Plus, Settings2, Target, UtensilsCrossed } from 'lucide-react';
 import { PageHeader } from '@/app/layout/PageHeader';
 import {
   Card,
@@ -621,7 +622,7 @@ function MealCard({
             {offerLabel} · {offer.items.map((i) => i.foodName).join(', ')}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-lime">
-            <Crown className="size-3.5" aria-hidden />
+            <ProIcon className="size-3.5" aria-hidden />
             Pro
           </span>
         </Link>

@@ -1,3 +1,4 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import {
   createContext,
   useContext,
@@ -8,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link } from 'react-router';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { readable } from './readable';
 import { useAccount } from '@/app/account';
 import { CoachError, explain, setCoachConsent, useCoachStore, type CoachTopic } from '@/app/coach';
@@ -78,7 +79,7 @@ export function ExplainButton({
         )}
         data-coach-explain={topic}
       >
-        <Sparkles className="size-4" aria-hidden />
+        <AiIcon className="size-4" aria-hidden />
       </button>
       <BottomSheet
         open={open}
@@ -283,7 +284,7 @@ export function AiByline({ className }: { className?: string }) {
         className="inline-flex size-7 items-center justify-center rounded-full bg-lime-dim text-lime"
         aria-hidden
       >
-        <Sparkles className="size-4" />
+        <AiIcon className="size-4" />
       </span>
       <span className="type-headline text-text-1">Macrotrophy AI</span>
     </p>
@@ -375,7 +376,7 @@ export function AskCoachRow({ className }: { className?: string }) {
       )}
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-tile bg-surface-2 text-text-2">
-        <Sparkles className="size-5" aria-hidden />
+        <AiIcon className="size-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span className="type-headline flex items-center gap-2 text-text-1">

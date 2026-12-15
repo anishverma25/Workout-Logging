@@ -1,3 +1,4 @@
+import { nativeShareFile } from '@/lib/nativeOut';
 import { useState } from 'react';
 import { Download, Share } from 'lucide-react';
 import type { SavedReport } from '@/app/weeklyReport';
@@ -70,7 +71,8 @@ function DownloadForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const canShare =
-    typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+    __NATIVE__ ||
+    (typeof navigator.share === 'function' && typeof navigator.canShare === 'function');
   const fileName = `macrotrophy-report-${saved.weekStart}${mode === 'quick' ? '-quick' : ''}.pdf`;
 
   async function make(): Promise<File> {
@@ -85,7 +87,11 @@ function DownloadForm({
     setDone(null);
     try {
       const file = await make();
-      if (share && navigator.canShare?.({ files: [file] })) {
+      // The store apps cannot download: Share and Download both open the phone's share sheet,
+      // which offers Save to Files.
+      if (await nativeShareFile(file, fileName)) {
+        setDone(share ? 'Shared.' : 'Choose Save to Files to keep it.');
+      } else if (share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
         setDone('Shared.');
       } else {

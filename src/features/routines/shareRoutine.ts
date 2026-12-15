@@ -1,3 +1,4 @@
+import { nativeShareText } from '@/lib/nativeOut';
 import { db } from '@/data/db';
 import { routineToShare } from '@/data/repositories/routineShare';
 import { shareLink } from '@/domain/routines/share';
@@ -13,7 +14,14 @@ export async function shareRoutine(routineId: string): Promise<ShareOutcome> {
   const shared = await routineToShare(db, routineId);
   const link = shareLink(publicOrigin(), shared);
   const text = `My ${shared.name} routine on Macrotrophy. Open the link to add it to yours.`;
-  if (typeof navigator.share === 'function') {
+  if (__NATIVE__) {
+    try {
+      await nativeShareText({ title: shared.name, text, url: link });
+      return 'shared';
+    } catch {
+      // Falls through to copying the link.
+    }
+  } else if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: shared.name, text, url: link });
       return 'shared';

@@ -1,3 +1,4 @@
+import { nativeShareFile } from '@/lib/nativeOut';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
@@ -421,6 +422,10 @@ function SummaryBody({
   async function share() {
     const file = new File([text], name, { type: 'text/plain' });
     try {
+      if (await nativeShareFile(file, name)) {
+        onDone('Shared');
+        return;
+      }
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file] });
         onDone('Shared');

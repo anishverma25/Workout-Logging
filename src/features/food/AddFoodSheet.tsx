@@ -1,3 +1,4 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import { useOnce } from '@/lib/useOnce';
 import { reportFirst } from '@/app/errorReport';
 import {
@@ -9,18 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import {
-  BookUser,
-  Camera,
-  ChevronLeft,
-  Crown,
-  History,
-  Minus,
-  Plus,
-  ScanText,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { BookUser, Camera, ChevronLeft, History, Minus, Plus, ScanText, X } from 'lucide-react';
 import { Link } from 'react-router';
 import {
   BottomSheet,
@@ -754,7 +744,7 @@ function Results({
               <PrimaryButton
                 compact
                 onClick={onAsk}
-                icon={<Sparkles className="size-4" aria-hidden />}
+                icon={<AiIcon className="size-4" aria-hidden />}
                 data-ask-gpt-food
               >
                 Ask AI
@@ -765,7 +755,7 @@ function Results({
                 className="pressable chrome type-headline inline-flex h-11 items-center gap-1.5 rounded-field bg-lime px-4 text-on-lime"
                 data-ask-gpt-food
               >
-                <Crown className="size-4" aria-hidden />
+                <ProIcon className="size-4" aria-hidden />
                 Ask AI with Pro
               </Link>
             )}
@@ -914,7 +904,7 @@ function Quick({
                         className="pressable type-subhead inline-flex shrink-0 items-center gap-1 font-semibold text-lime"
                         data-template-locked
                       >
-                        <Crown className="size-3.5" aria-hidden />
+                        <ProIcon className="size-3.5" aria-hidden />
                         Pro
                       </Link>
                     )}
@@ -990,14 +980,14 @@ function AiQuick({
   const chip =
     'pressable chrome type-meta inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-2 font-semibold text-text-1';
   const icon = 'size-4 shrink-0 text-lime';
-  const lock = pro ? null : <Crown className="size-3.5 shrink-0 text-text-2" aria-label="Pro" />;
+  const lock = pro ? null : <ProIcon className="size-3.5 shrink-0 text-text-2" aria-label="Pro" />;
   return (
     <section aria-label="Log with Macrotrophy AI" data-ai-hero>
       <div className="grid grid-cols-3 gap-2" data-ai-row>
         {pro ? (
           <>
             <button type="button" onClick={onType} className={chip} data-type-meal>
-              <Sparkles className={icon} aria-hidden />
+              <AiIcon className={icon} aria-hidden />
               <span className="truncate">Ask AI</span>
             </button>
             <button type="button" onClick={onPhoto} className={chip} data-photo-meal>
@@ -1008,7 +998,7 @@ function AiQuick({
         ) : (
           <>
             <Link to="/pro" className={chip} data-type-meal>
-              <Sparkles className={icon} aria-hidden />
+              <AiIcon className={icon} aria-hidden />
               <span className="truncate">Ask AI</span>
               {lock}
             </Link>

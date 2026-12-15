@@ -1,5 +1,5 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useMemo, useState } from 'react';
-import { Crown } from 'lucide-react';
 import { usePlans } from '@/app/billing';
 import { IS_NATIVE } from '@/app/platform';
 import { useEntitlement } from '@/app/entitlement';
@@ -94,7 +94,7 @@ export function ProNudgeCard({
           aria-hidden
           className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime"
         >
-          <Crown className="size-4" />
+          <ProIcon className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 id="pro-nudge-title" className="type-headline text-text-1 [text-wrap:pretty]">

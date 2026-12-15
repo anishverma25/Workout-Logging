@@ -65,6 +65,10 @@
 	<string>Macrotrophy uses the camera when you take a photo of a meal, a food label, a menu or a progress photo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Macrotrophy opens your photos when you choose a picture of a meal, a food label, a menu, a progress photo or your profile photo.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Macrotrophy listens only while the mic is on, when you say a meal or a set, so you can log without typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Macrotrophy turns what you say into a meal or a set, so you can log without typing. Speech is turned into text by Apple.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Macrotrophy saves the story cards and reports you choose to save to your photos.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

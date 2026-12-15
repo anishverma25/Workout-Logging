@@ -38,6 +38,10 @@ const config: CapacitorConfig = {
       // (src/app/storePurchases.ts), so nothing paid is ever lost.
       autoFinishTransactions: false,
     },
+    PushNotifications: {
+      // A Community reply or duel arriving while the app is open still shows as a banner.
+      presentationOptions: ['banner', 'sound', 'list'],
+    },
   },
 };
 

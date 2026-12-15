@@ -1,6 +1,7 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { readDraft, writeDraft } from './aiDrafts';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, RotateCcw, Sparkles } from 'lucide-react';
+import { Camera, ImagePlus, RotateCcw } from 'lucide-react';
 import { PrimaryButton, SecondaryButton } from '@/components/kit';
 import { refreshAiLimits } from '@/app/aiLimits';
 import { useCoachStore } from '@/app/coach';
@@ -196,7 +197,7 @@ export function PhotoFoodLog({
           <PrimaryButton
             block
             onClick={() => void analyse()}
-            icon={<Sparkles className="size-4" aria-hidden />}
+            icon={<AiIcon className="size-4" aria-hidden />}
           >
             Work it out
           </PrimaryButton>

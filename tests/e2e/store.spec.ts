@@ -475,6 +475,11 @@ test('after the plan, the iPhone app offers Apple Health right after the import 
   }
   await page.locator('[data-ob-health-connect]').click();
   await expect(page).not.toHaveURL(/start\/import/, { timeout: 15_000 });
+  // New members get the app guide next, which walks to its own pages: close it, as they would.
+  await page
+    .getByRole('dialog', { name: 'Log your workouts' })
+    .getByRole('button', { name: 'Skip' })
+    .click({ timeout: 15_000 });
   await page.goto('/activity');
   await expect(page.locator('[data-health-connected]')).toBeVisible();
 });
@@ -691,4 +696,195 @@ test('members from before the app: a Home card after the Health one, Settings, a
   await page.goto('/');
   await expect(page.locator('#today-title, [data-food-card]').first()).toBeVisible();
   await expect(page.locator('[data-reminders-home-card]')).toHaveCount(0);
+});
+
+/**
+ * Stands in for the phone's speech recognition, file cache and share sheet. The first time
+ * listening starts it "hears" a meal; every call is kept in `window.__nativeCalls`.
+ */
+const fakePhoneIo = () => {
+  const w = window as unknown as Record<string, unknown>;
+  const calls: [string, string, unknown][] = [];
+  w.__nativeCalls = calls;
+  const listeners: Record<string, ((d: unknown) => void)[]> = {};
+  let starts = 0;
+  const answers: Record<string, Record<string, (o: Record<string, unknown>) => unknown>> = {
+    SpeechRecognition: {
+      available: () => ({ available: true }),
+      checkPermissions: () => ({ speechRecognition: 'granted' }),
+      requestPermissions: () => ({ speechRecognition: 'granted' }),
+      start: () => {
+        starts += 1;
+        const first = starts === 1;
+        setTimeout(() => {
+          if (first)
+            for (const cb of listeners.partialResults ?? [])
+              cb({ matches: ['2 roti and a katori of dal'] });
+        }, 150);
+        setTimeout(() => {
+          for (const cb of listeners.listeningState ?? []) cb({ status: 'stopped' });
+        }, 400);
+        return {};
+      },
+      stop: () => {
+        for (const cb of listeners.listeningState ?? []) cb({ status: 'stopped' });
+        return {};
+      },
+      removeListener: () => ({}),
+    },
+    Filesystem: {
+      writeFile: (o) => ({ uri: `file:///cache/${String(o.path)}` }),
+    },
+    Share: { share: () => ({}) },
+  };
+  w.Capacitor = {
+    getPlatform: () => 'ios',
+    PluginHeaders: Object.entries(answers).map(([name, m]) => ({
+      name,
+      methods: [
+        ...Object.keys(m).map((n) => ({ name: n, rtype: 'promise' })),
+        { name: 'addListener', rtype: 'callback' },
+      ],
+    })),
+    nativePromise: (plugin: string, method: string, options: Record<string, unknown>) => {
+      calls.push([plugin, method, options]);
+      return Promise.resolve(answers[plugin]![method]!(options ?? {}));
+    },
+    nativeCallback: (
+      _plugin: string,
+      _method: string,
+      o: { eventName: string },
+      cb: (d: unknown) => void,
+    ) => {
+      (listeners[o.eventName] ??= []).push(cb);
+      return Promise.resolve(String(Math.random()));
+    },
+  };
+  w.CapacitorCustomPlatform = { name: 'ios' };
+};
+
+const nativeCalls = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { __nativeCalls: [string, string, unknown][] }).__nativeCalls,
+  );
+
+test('voice logging uses the phone’s own speech recognition in the iPhone app', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePhoneIo);
+  await signUpFresh(page);
+  await page.goto('/food');
+  await page.locator('[data-add-food]').click();
+  const sheet = page.getByRole('dialog');
+  await sheet.locator('[data-type-meal]').click();
+  const on = sheet.getByRole('button', { name: 'Turn on' });
+  if (await on.isVisible().catch(() => false)) await on.click();
+  await sheet.locator('[data-voice]').click();
+  await expect(sheet.getByRole('textbox').first()).toHaveValue(/2 roti and a katori of dal/, {
+    timeout: 10_000,
+  });
+  const stop = sheet.getByRole('button', { name: 'Stop listening' });
+  if (await stop.isVisible().catch(() => false)) await stop.click();
+  await expect(sheet.locator('[data-voice-error]')).toHaveCount(0);
+  const used = (await nativeCalls(page)).map(([p, m]) => `${p}.${m}`);
+  expect(used).toContain('SpeechRecognition.start');
+  // Heard once: the words are not repeated.
+  await expect(sheet.getByRole('textbox').first()).not.toHaveValue(/dal.*2 roti/);
+});
+
+test('exports and cards go to the phone’s share sheet in the iPhone app (it cannot download)', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePhoneIo);
+  await signUpFresh(page);
+  await page.goto('/settings');
+  await page.locator('[data-export-all]').click();
+  await expect
+    .poll(async () => (await nativeCalls(page)).map(([p, m]) => `${p}.${m}`))
+    .toContain('Share.share');
+  const calls = await nativeCalls(page);
+  const write = calls.find(([p, m]) => p === 'Filesystem' && m === 'writeFile')!;
+  expect((write[2] as { path: string }).path).toMatch(/^share\/macrotrophy-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((write[2] as { directory: string }).directory).toBe('CACHE');
+  const share = calls.find(([p, m]) => p === 'Share' && m === 'share')!;
+  expect((share[2] as { files: string[] }).files[0]).toMatch(/^file:\/\/\/cache\/share\//);
+});
+
+/** Notifications already allowed, with the push plugin: registering gives a device token. */
+const fakePush = () => {
+  const w = window as unknown as Record<string, unknown>;
+  const listeners: Record<string, ((d: unknown) => void)[]> = {};
+  const calls: string[] = [];
+  w.__pushCalls = calls;
+  const answers: Record<string, Record<string, () => unknown>> = {
+    PushNotifications: {
+      checkPermissions: () => ({ receive: 'granted' }),
+      register: () => {
+        setTimeout(() => {
+          for (const cb of listeners.registration ?? [])
+            cb({ value: 'f00dfeedf00dfeedf00dfeedf00dfeedf00dfeedf00dfeedf00dfeedf00dfeed' });
+        }, 50);
+        return {};
+      },
+      removeListener: () => ({}),
+    },
+    LocalNotifications: {
+      checkPermissions: () => ({ display: 'granted' }),
+      schedule: () => ({ notifications: [] }),
+      cancel: () => ({}),
+      removeListener: () => ({}),
+    },
+  };
+  w.Capacitor = {
+    getPlatform: () => 'ios',
+    PluginHeaders: Object.entries(answers).map(([name, m]) => ({
+      name,
+      methods: [
+        ...Object.keys(m).map((n) => ({ name: n, rtype: 'promise' })),
+        { name: 'addListener', rtype: 'callback' },
+      ],
+    })),
+    nativePromise: (plugin: string, method: string) => {
+      calls.push(`${plugin}.${method}`);
+      return Promise.resolve(answers[plugin]![method]!());
+    },
+    nativeCallback: (
+      plugin: string,
+      _m: string,
+      o: { eventName: string },
+      cb: (d: unknown) => void,
+    ) => {
+      (listeners[`${plugin === 'PushNotifications' ? '' : plugin + ':'}${o.eventName}`] ??= []).push(cb);
+      return Promise.resolve(String(Math.random()));
+    },
+  };
+  w.CapacitorCustomPlatform = { name: 'ios' };
+  w.__tapPush = (route: string) =>
+    listeners.pushNotificationActionPerformed?.forEach((cb) =>
+      cb({ actionId: 'tap', notification: { data: { route } } }),
+    );
+};
+
+test('pushes: the phone registers once allowed, the switches are kept, and a tap opens its page', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePush);
+  await signUpFresh(page);
+  await page.goto('/');
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __pushCalls: string[] }).__pushCalls))
+    .toContain('PushNotifications.register');
+  // The server stored the token: Settings can read and change this account's push choices.
+  await page.goto('/settings');
+  const section = page.locator('[data-notifications]');
+  const duels = section.getByRole('switch', { name: 'Duel notifications' });
+  await expect(duels).toHaveAttribute('aria-checked', 'true');
+  await duels.click();
+  await expect(duels).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await expect(
+    page.locator('[data-notifications]').getByRole('switch', { name: 'Duel notifications' }),
+  ).toHaveAttribute('aria-checked', 'false');
+  await page.evaluate(() => (window as unknown as { __tapPush: (r: string) => void }).__tapPush('/community'));
+  await expect(page).toHaveURL(/\/community$/);
 });

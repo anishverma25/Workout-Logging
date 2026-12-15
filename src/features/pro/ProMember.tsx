@@ -1,18 +1,6 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  CalendarCheck,
-  CalendarRange,
-  Check,
-  Crown,
-  FlaskConical,
-  LineChart,
-  PartyPopper,
-  Scale,
-  Target,
-  TrendingUp,
-  Sparkles,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { CalendarCheck, CalendarRange, Check, FlaskConical, LineChart, PartyPopper, Scale, Target, TrendingUp, UtensilsCrossed } from 'lucide-react';
 import type { EntitlementView } from '@/app/entitlement';
 import { Badge, Card, IconTile, ListGroup, ListRow, TextLink } from '@/components/kit';
 import { PRO_FEATURES, type ProFeature } from '@/domain/entitlement/entitlement';
@@ -49,7 +37,7 @@ const WHERE: { icon: ReactNode; title: string; to: string; features: ProFeature[
   { icon: <CalendarCheck />, title: 'Home', to: '/', features: ['weekly_checkin'] },
   { icon: <Target />, title: 'Journey', to: '/journey', features: ['goal_projection', 'recaps'] },
   { icon: <UtensilsCrossed />, title: 'Food', to: '/food', features: ['ai_food', 'food_insights'] },
-  { icon: <Sparkles />, title: 'Macrotrophy AI', to: '/coach', features: ['ai_coach'] },
+  { icon: <AiIcon />, title: 'Macrotrophy AI', to: '/coach', features: ['ai_coach'] },
 ];
 
 export function ProMemberSection({ entitlement: e }: { entitlement: EntitlementView }) {
@@ -67,7 +55,7 @@ export function ProMemberSection({ entitlement: e }: { entitlement: EntitlementV
     <section aria-labelledby="member-title" className="flex flex-col gap-4">
       <Card emphasis className="overflow-hidden">
         <div className="flex items-start justify-between gap-3">
-          <Badge tone="lime" icon={<Crown />}>
+          <Badge tone="lime" icon={<ProIcon />}>
             Pro member
           </Badge>
           {welcome ? <Badge icon={<PartyPopper />}>Payment confirmed</Badge> : null}

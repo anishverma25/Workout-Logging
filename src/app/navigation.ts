@@ -1,28 +1,6 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import type { LucideIcon } from 'lucide-react';
-import {
-  CalendarRange,
-  CircleUserRound,
-  Flame,
-  ChartNoAxesColumnIncreasing,
-  Crown,
-  Dumbbell,
-  FlaskConical,
-  History,
-  FileChartColumn,
-  House,
-  Library,
-  Medal,
-  MessageSquareHeart,
-  Route,
-  Scale,
-  Settings,
-  Sparkles,
-  Trophy,
-  UserRound,
-  UsersRound,
-  UtensilsCrossed,
-  Gift,
-} from 'lucide-react';
+import { CalendarRange, CircleUserRound, Flame, ChartNoAxesColumnIncreasing, Dumbbell, FlaskConical, History, FileChartColumn, House, Library, Medal, MessageSquareHeart, Route, Scale, Settings, Trophy, UserRound, UsersRound, UtensilsCrossed, Gift } from 'lucide-react';
 
 import type { TileTone } from '@/components/ui/List';
 
@@ -72,12 +50,12 @@ export const SECONDARY_NAV: NavItem[] = [
   { to: '/records', label: 'Records', icon: Trophy, tone: 'amber', group: 'training' },
   { to: '/exercises', label: 'Exercises', icon: Library, tone: 'lime', group: 'training' },
   { to: '/science', label: 'The science', icon: FlaskConical, tone: 'sky', group: 'training' },
-  { to: '/coach', label: 'Macrotrophy AI', icon: Sparkles, tone: 'lime', group: 'training' },
+  { to: '/coach', label: 'Macrotrophy AI', icon: AiIcon, tone: 'lime', group: 'training' },
   { to: '/profile', label: 'Profile', icon: UserRound, tone: 'iris', group: 'you' },
   { to: '/account', label: 'Account', icon: CircleUserRound, tone: 'graphite', group: 'app' },
   { to: '/settings', label: 'Settings', icon: Settings, tone: 'graphite', group: 'app' },
   { to: '/whats-new', label: 'What is new', icon: Gift, tone: 'lime', group: 'app' },
-  { to: '/pro', label: 'Pro', icon: Crown, tone: 'plum', group: 'app' },
+  { to: '/pro', label: 'Pro', icon: ProIcon, tone: 'plum', group: 'app' },
   {
     to: '/feedback',
     label: 'Send feedback',

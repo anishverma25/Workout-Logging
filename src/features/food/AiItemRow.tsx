@@ -1,16 +1,6 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { useState } from 'react';
-import {
-  AlertCircle,
-  Camera,
-  Check,
-  Globe,
-  Minus,
-  Pencil,
-  Plus,
-  ScanText,
-  Sparkles,
-  UserRound,
-} from 'lucide-react';
+import { AlertCircle, Camera, Check, Globe, Minus, Pencil, Plus, ScanText, UserRound } from 'lucide-react';
 import { NumberField, PrimaryButton, TextField, TextLink } from '@/components/kit';
 import { editedPortion, type EditedNumbers } from '@/app/foodAi';
 import { measurePortion, type FoodPortion } from '@/data/repositories/food';
@@ -240,7 +230,7 @@ function Source({ portion }: { portion: FoodPortion }) {
           ? [<ScanText key="i" className="size-3.5" aria-hidden />, 'From the label']
           : ai.basis === 'photo'
             ? [<Camera key="i" className="size-3.5" aria-hidden />, 'From the photo']
-            : [<Sparkles key="i" className="size-3.5" aria-hidden />, 'Estimated'];
+            : [<AiIcon key="i" className="size-3.5" aria-hidden />, 'Estimated'];
   return (
     <span className="type-caption inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2 py-1 font-semibold text-text-2">
       {icon}

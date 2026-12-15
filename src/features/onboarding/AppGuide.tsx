@@ -1,15 +1,7 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import {
-  Dumbbell,
-  ListChecks,
-  MessagesSquare,
-  Salad,
-  Sparkles,
-  Trophy,
-  AtSign,
-  type LucideIcon,
-} from 'lucide-react';
+import { Dumbbell, ListChecks, MessagesSquare, Salad, Trophy, AtSign, type LucideIcon } from 'lucide-react';
 import { getMyUsername } from '@/app/community';
 import { getKarma } from '@/app/forum';
 import { db } from '@/data/db';
@@ -92,9 +84,9 @@ const STOPS: Stop[] = [
     id: 'ai',
     path: '/',
     target: '[data-coach-launcher]',
-    icon: Sparkles,
+    icon: AiIcon,
     title: 'Macrotrophy AI',
-    text: 'Tap the sparkle at the top of any tab to ask about your training and food, in English or Hinglish. Answers use your own numbers.',
+    text: 'Tap the aperture at the top of any tab to ask about your training and food, in English or Hinglish. Answers use your own numbers.',
   },
 ];
 

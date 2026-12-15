@@ -524,6 +524,12 @@ export async function signOut(): Promise<{ removedLocalCopy: boolean }> {
   // The real number of changes still waiting, counted now, never the last sync's figure (which
   // is 0 before the first count and would delete unsynced work). Unknown counts as waiting.
   const pending = user ? await unsyncedChanges(user.id) : 0;
+  // Store apps: this phone stops getting the account's pushes (needs the session, so first).
+  if (__NATIVE__) {
+    await import('./push')
+      .then((m) => m.forgetPushDevice())
+      .catch((err: unknown) => console.error('Push device not removed', err));
+  }
   const { error } = await client.auth.signOut({ scope: 'local' });
   if (error) throw new AccountError(friendly(error.message));
   await applySession(null);

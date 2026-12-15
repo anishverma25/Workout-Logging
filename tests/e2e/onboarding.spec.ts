@@ -181,10 +181,15 @@ test('intermediate and advanced lifters choose the recommendation or their own r
     await expect(page.getByRole('heading', { name: day, exact: true })).toBeVisible();
 });
 
-test('the tour can be replayed from More and skipped', async ({ page }) => {
+test('More has no tour (owner, 15 December 2026); the tour page can still be skipped', async ({
+  page,
+}) => {
   await signUpFresh(page, { at: '/more', tag: 'replay' });
-  await page.getByRole('link', { name: 'Take the tour' }).click();
-  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.locator('main').getByText('Import your data', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Take the tour' })).toHaveCount(0);
+  // Import your data shows no list of apps under it.
+  await expect(page.getByText(/Hevy, Strong, Lyfta/)).toHaveCount(0);
+  await page.goto('/welcome');
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page).toHaveURL(/\/$/);
 });

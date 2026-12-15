@@ -1,5 +1,5 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { Link } from 'react-router';
-import { Sparkles } from 'lucide-react';
 import { leftLine, useAiLimits } from '@/app/aiLimits';
 
 /**
@@ -31,7 +31,7 @@ export function AiUpgradeLink() {
       className="pressable chrome type-subhead mt-2 inline-flex h-10 items-center gap-2 rounded-full bg-lime px-4 font-semibold text-on-lime"
       data-ai-upgrade
     >
-      <Sparkles className="size-4" aria-hidden />
+      <AiIcon className="size-4" aria-hidden />
       See Pro limits
     </Link>
   );

@@ -184,5 +184,60 @@ nothing about the person leaves it and they arrive offline. The website never lo
   Home card, Settings). Signing out clears the phone's reminders. A tap opens the reminder's page.
 - Android: reminders are inexact (`isExactNotification: false`) and `SCHEDULE_EXACT_ALARM` is
   removed from the manifest, so Android never opens the "Alarms & reminders" screen.
-- Remote push (Community replies, duels, leaderboards) is a later step: it needs the push
-  entitlement, a device token table and a server sender with the APNs key.
+- Community, duel and group pushes come from the server: see "Push notifications".
+
+## Push notifications (iPhone app)
+
+Community replies and mentions, duels (challenge, accepted, result) and weekly group results.
+Migration `20261216000052_push_notifications.sql`, Edge Function `push`
+(`supabase/functions/push`, sending in `_shared/push.ts`), app side `src/app/push.ts`.
+
+- The phone registers its token (`register_push_device`) only once notifications are allowed;
+  signing out removes it (`unregister_push_device`). iPhone only until Android has Firebase.
+- Triggers on `forum_activity`, `group_duels` and `group_results` put messages in `push_outbox`
+  through `push_enqueue`, only for people with a phone registered and that kind on
+  (`push_prefs`, Settings, Notifications). A trigger never blocks the action that caused it.
+- The `push` function sends the outbox every minute (each message taken once, retried up to 5
+  times); `/push/sweep` every hour settles last week's duels and freezes weekly results (which
+  queue their pushes) and clears messages older than 30 days. Tokens Apple no longer knows are
+  removed; an Xcode build's token is moved to Apple's sandbox service.
+- Tests: `src/data/sync/pushNotifications.test.ts` (database), `pushSend.test.ts` (sending),
+  `tests/e2e/store.spec.ts` (registration, switches, tap).
+
+Setup, once (owner):
+
+1. Run the migration in the Supabase SQL editor.
+2. In Xcode, Signing and Capabilities: check that Push Notifications is listed (the entitlement
+   file has it; with automatic signing Xcode adds it to the App ID).
+3. Secrets, from Terminal in the project folder. The push key is the "Macrotrophy server" key
+   (B85V25R63M); its .p8 file is the one downloaded when the key was made:
+   ```
+   PUSH_SECRET=$(openssl rand -hex 32); echo "$PUSH_SECRET"
+   supabase secrets set PUSH_SECRET="$PUSH_SECRET" APPLE_PUSH_KEY_ID=B85V25R63M APPLE_PUSH_PRIVATE_KEY="$(cat ~/Downloads/AuthKey_B85V25R63M.p8)"
+   supabase functions deploy push --no-verify-jwt
+   ```
+   Keep the printed PUSH_SECRET for step 4 (never paste it into a chat).
+4. Schedules, in the SQL editor (Database, Extensions: turn on pg_cron and pg_net first). Put the
+   secret in Vault, then add the two jobs:
+   ```sql
+   select vault.create_secret('PASTE_PUSH_SECRET_HERE', 'push_secret');
+
+   select cron.schedule('push-send', '* * * * *', $$
+     select net.http_post(
+       url := 'https://mppxwhdvczzgfqevdwgi.supabase.co/functions/v1/push',
+       headers := jsonb_build_object('content-type', 'application/json', 'x-push-secret',
+         (select decrypted_secret from vault.decrypted_secrets where name = 'push_secret')),
+       body := '{}'::jsonb)
+   $$);
+
+   select cron.schedule('push-sweep', '5 * * * *', $$
+     select net.http_post(
+       url := 'https://mppxwhdvczzgfqevdwgi.supabase.co/functions/v1/push/sweep',
+       headers := jsonb_build_object('content-type', 'application/json', 'x-push-secret',
+         (select decrypted_secret from vault.decrypted_secrets where name = 'push_secret')),
+       body := '{}'::jsonb)
+   $$);
+   ```
+5. Check: `select kind, title, sent_at, last_error from public.push_outbox order by id desc
+   limit 20;` after someone replies to your post from another account.
+

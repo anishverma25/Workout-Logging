@@ -1,17 +1,7 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import { AiLimitsCompare } from './AiLimitNote';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import {
-  BrainCircuit,
-  Check,
-  ChartSpline,
-  Crown,
-  FileBarChart2,
-  Minus,
-  Salad,
-  Sparkles,
-  Target,
-  type LucideIcon,
-} from 'lucide-react';
+import { BrainCircuit, Check, ChartSpline, FileBarChart2, Minus, Salad, Target, type LucideIcon } from 'lucide-react';
 import { useEntitlement } from '@/app/entitlement';
 import { SecondaryButton, TextButton } from '@/components/kit';
 import { TRIAL_HOURS } from '@/domain/entitlement/entitlement';
@@ -30,7 +20,7 @@ const WHAT_PRO_DOES: { icon: LucideIcon; title: string; detail: string }[] = [
     detail: 'Next week’s calories, protein and sets, from your own numbers.',
   },
   {
-    icon: Sparkles,
+    icon: AiIcon,
     title: 'Macrotrophy AI',
     detail: 'Snap a plate, read a label or a menu, ask about your training.',
   },
@@ -100,7 +90,7 @@ export function TrialWelcomePage() {
 
         <section className="offer-hero relative -mx-5 px-5 pt-4 pb-2 text-center">
           <span className="glow-lime mx-auto flex size-16 items-center justify-center rounded-[1.4rem] bg-lime text-on-lime">
-            <Crown className="size-8" aria-hidden />
+            <ProIcon className="size-8" aria-hidden />
           </span>
           <p className="type-caption mt-5 font-semibold text-lime">
             {trial

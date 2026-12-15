@@ -24,9 +24,13 @@
     "cap:sync": "node scripts/build-store.mjs && cap sync"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "8.0.0",
     "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/push-notifications": "8.1.3",
+    "@capacitor/share": "8.0.3",
     "@capgo/capacitor-health": "8.14.1",
     "@capgo/native-purchases": "8.11.2",
     "@fontsource-variable/dm-sans": "5.2.8",

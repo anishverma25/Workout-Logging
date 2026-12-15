@@ -1,4 +1,5 @@
-import { Crown, Dumbbell, Medal, Repeat2, Tag } from 'lucide-react';
+import { ProIcon } from '@/components/ui/BrandIcons';
+import { Dumbbell, Medal, Repeat2, Tag } from 'lucide-react';
 import { Dot, Frame, Row } from './whatsNewArt';
 
 /**
@@ -25,7 +26,7 @@ export function BoardArt() {
             </span>
             <span className="type-subhead flex min-w-0 flex-1 items-center gap-1.5 font-semibold text-text-1">
               {r.name}
-              {r.pro ? <Crown className="size-3.5 text-gold" /> : null}
+              {r.pro ? <ProIcon className="size-3.5 text-gold" /> : null}
             </span>
             <span className="type-subhead font-semibold text-lime tabular">{r.pts} pts</span>
           </Row>

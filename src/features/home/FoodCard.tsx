@@ -1,6 +1,6 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useFeature } from '@/app/entitlement';
 import { Link } from 'react-router';
-import { Crown } from 'lucide-react';
 import { CapsuleButton } from '@/components/kit';
 import { useToast } from '@/components/ui/Toast';
 import type { QueryState } from '@/data/hooks';
@@ -111,7 +111,7 @@ export function FoodCard({
                 {usual.items.map((i) => i.foodName).join(', ')}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-lime">
-                <Crown className="size-3.5" aria-hidden />
+                <ProIcon className="size-3.5" aria-hidden />
                 Pro
               </span>
             </Link>

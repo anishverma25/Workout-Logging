@@ -1,3 +1,5 @@
+import { nativeShareFile } from '@/lib/nativeOut';
+import { ProIcon } from '@/components/ui/BrandIcons';
 import {
   useCallback,
   useEffect,
@@ -7,7 +9,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { ChevronDown, Crown, Download, ImagePlus, RotateCcw, Share } from 'lucide-react';
+import { ChevronDown, Download, ImagePlus, RotateCcw, Share } from 'lucide-react';
 import { useFeature } from '@/app/entitlement';
 import { ButtonLink } from '@/components/ui/Button';
 import {
@@ -457,7 +459,8 @@ export function StoryEditor({
   }
 
   const canShare =
-    typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+    __NATIVE__ ||
+    (typeof navigator.share === 'function' && typeof navigator.canShare === 'function');
 
   async function share() {
     setBusy(true);
@@ -465,7 +468,9 @@ export function StoryEditor({
       const blob = await makeImage();
       if (!blob) throw new Error('no image');
       const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
+      if (await nativeShareFile(file, fileName)) {
+        // The phone's share sheet: Instagram, WhatsApp, Save Image.
+      } else if (navigator.canShare?.({ files: [file] })) {
         // The image only: Instagram drops shares that carry text with the file.
         await navigator.share({ files: [file] });
       } else download(blob);
@@ -478,6 +483,13 @@ export function StoryEditor({
   }
 
   function download(blob: Blob) {
+    // The store apps cannot download: the share sheet's Save Image puts it in Photos.
+    if (__NATIVE__) {
+      void nativeShareFile(blob, fileName).catch(() =>
+        toast('Could not open sharing. Try again.'),
+      );
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -875,7 +887,7 @@ export function StoryEditor({
             {designLocked ? (
               <div className="flex flex-col gap-2 sm:flex-row" data-design-locked>
                 <ButtonLink to="/pro" size="lg" block>
-                  <Crown className="size-4" aria-hidden /> Unlock this design with Pro
+                  <ProIcon className="size-4" aria-hidden /> Unlock this design with Pro
                 </ButtonLink>
                 <SecondaryButton
                   block

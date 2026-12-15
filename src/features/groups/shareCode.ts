@@ -1,3 +1,4 @@
+import { nativeShareText } from '@/lib/nativeOut';
 import { formatCode } from '@/app/community';
 
 /**
@@ -9,7 +10,14 @@ export async function shareCode(
   code: string,
 ): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const text = `Join my group "${groupName}" on Macrotrophy and let's see who trains hardest this week. Open Macrotrophy, go to Groups, tap Join with a code and type ${formatCode(code)}`;
-  if (typeof navigator.share === 'function') {
+  if (__NATIVE__) {
+    try {
+      await nativeShareText({ title: `Join ${groupName} on Macrotrophy`, text });
+      return 'shared';
+    } catch {
+      // Falls through to copying the code.
+    }
+  } else if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: `Join ${groupName} on Macrotrophy`, text });
       return 'shared';

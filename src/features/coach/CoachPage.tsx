@@ -1,3 +1,4 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { Link } from 'react-router';
 import { db } from '@/data/db';
 import { addMemory } from '@/data/repositories/plan';
@@ -6,7 +7,7 @@ import { useBrain, usePlanItems } from '../brain/useBrain';
 import { planLines } from './planBrief';
 import { looksLikeFact, memoryLines } from './memory';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { warmAi } from '@/app/aiWarm';
 import { ask, CoachError, HISTORY_DAYS, useCoachStore } from '@/app/coach';
 import { AiUpgradeLink } from '../pro/AiLimitNote';
@@ -198,7 +199,7 @@ function Chat() {
       {messages.length === 0 && !pending && !error ? (
         <Card>
           <div className="flex items-center gap-2 text-text-1">
-            <Sparkles className="size-5" aria-hidden />
+            <AiIcon className="size-5" aria-hidden />
             <h2 className="type-headline">Ask about your training and food</h2>
           </div>
           <p className="type-meta mt-1 text-text-2">

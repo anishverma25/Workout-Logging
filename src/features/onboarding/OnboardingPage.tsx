@@ -1,8 +1,27 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
+import { LEARNING_WEEKS } from '@/domain/brain/limits';
 import { markTourSeen } from '@/app/seenTour';
 import { safeNext } from '@/features/account/next';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Bell, Check, ChevronDown, Crown } from 'lucide-react';
+import {
+  BicepsFlexed,
+  Bell,
+  Brain,
+  CalendarClock,
+  Camera,
+  Check,
+  ChevronDown,
+  Dumbbell,
+  FileText,
+  Flame,
+  Repeat2,
+  Target,
+  TrendingUp,
+  Users,
+  UtensilsCrossed,
+  Weight,
+} from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { useAppFlags } from '@/app/flags';
 import { APP_NAME } from '@/app/navigation';
@@ -37,7 +56,10 @@ import {
   EQUIPMENT_CHOICES,
   EXPERIENCE_CHOICES,
   GOAL_CHOICES,
-  helpLines,
+  helpCards,
+  helpTitle,
+  toldUs,
+  type HelpIcon,
   MOTIVATION_CHOICES,
   OBSTACLE_CHOICES,
 } from './copy';
@@ -252,20 +274,8 @@ function Flow() {
     case 'help':
       return (
         <ObScreen onBack={back} progress={progress} footer={continueButton('Build my plan')}>
-          <ObTitle title="Here’s how we’ll get you there" />
-          <ul className="flex flex-col gap-5" data-help-lines>
-            {helpLines(a).map((line) => (
-              <li key={line} className="flex items-start gap-3.5">
-                <span
-                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime"
-                  aria-hidden
-                >
-                  <Check className="size-3.5" strokeWidth={3} />
-                </span>
-                <span className="text-[1.0625rem] leading-6 font-medium text-text-1">{line}</span>
-              </li>
-            ))}
-          </ul>
+          <ObTitle title={helpTitle(a)} sub="Built from what you just told us." />
+          <HowWeHelp a={a} />
         </ObScreen>
       );
     case 'about':
@@ -1179,7 +1189,7 @@ function Stake({ a }: { a: OnboardingAnswers }) {
       </dl>
       <div className="mt-6 flex flex-col gap-4">
         <Line
-          icon={<Crown className="size-4" aria-hidden />}
+          icon={<ProIcon className="size-4" aria-hidden />}
           title="With Pro"
           text="Your plan adjusts every week from how you trained and ate, with Macrotrophy AI and your full progress."
         />
@@ -1218,3 +1228,132 @@ function Line({ icon, title, text }: { icon: ReactNode; title: string; text: str
     </div>
   );
 }
+
+const HELP_ICONS: Record<HelpIcon, ComponentType<{ className?: string }>> = {
+  routine: Dumbbell,
+  beat: TrendingUp,
+  food: UtensilsCrossed,
+  snap: Camera,
+  streak: Flame,
+  swap: Repeat2,
+  targets: Target,
+  muscle: BicepsFlexed,
+  strength: Weight,
+  brain: Brain,
+  ai: AiIcon,
+  report: FileText,
+  event: CalendarClock,
+  community: Users,
+};
+
+/**
+ * "Here's how we'll get you there" (owner, 15 December 2026): their answers back to them, then
+ * the features that answer each one, then how the plan learns them, and the trial.
+ */
+function HowWeHelp({ a }: { a: OnboardingAnswers }) {
+  const cards = helpCards(a);
+  const told = toldUs(a);
+  return (
+    <div className="flex flex-col gap-6 pb-2" data-help>
+      {told.length ? (
+        <section aria-labelledby="told-us">
+          <h2 id="told-us" className="type-meta mb-2 font-semibold text-text-2">
+            You told us
+          </h2>
+          <ul className="flex flex-wrap gap-1.5" data-told-us>
+            {told.map((t, i) => (
+              <li
+                key={t}
+                className={cn(
+                  'type-meta rounded-full px-3 py-1.5',
+                  i === 0 ? 'bg-lime-dim font-semibold text-lime' : 'bg-surface text-text-1',
+                )}
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="we-do">
+        <h2 id="we-do" className="type-meta mb-2 font-semibold text-text-2">
+          What Macrotrophy does about it
+        </h2>
+        <ul className="flex flex-col gap-2.5" data-help-cards>
+          {cards.map((c, i) => {
+            const Icon = HELP_ICONS[c.icon];
+            return (
+              <li
+                key={c.id}
+                className="ob-in flex gap-3.5 rounded-card bg-surface p-4"
+                style={{ animationDelay: `${i * 60}ms` }}
+                data-help-card={c.id}
+              >
+                <span
+                  className="flex size-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-lime-dim text-lime"
+                  aria-hidden
+                >
+                  <Icon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  {c.because ? (
+                    <p className="type-caption mb-0.5 font-medium text-lime">{c.because}</p>
+                  ) : null}
+                  <p className="type-headline text-text-1">
+                    {c.title}
+                    {c.pro ? (
+                      <span className="type-caption ml-1.5 inline-flex translate-y-[-1px] items-center gap-1 rounded-full bg-fill px-1.5 py-0.5 align-middle font-semibold text-lime">
+                        <ProIcon className="size-3" />
+                        Pro
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="type-meta mt-0.5 text-text-2">{c.detail}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section
+        aria-labelledby="learns"
+        className="rounded-card bg-surface p-4"
+        data-help-learns
+      >
+        <h2 id="learns" className="type-headline flex items-center gap-2 text-text-1">
+          <Brain className="size-5 text-lime" aria-hidden />
+          It gets better every week
+        </h2>
+        <ol className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            ['Week 1', 'It starts learning you'],
+            [`Weeks 2 to ${LEARNING_WEEKS - 1}`, 'Your plan adjusts to you'],
+            [`Week ${LEARNING_WEEKS}`, 'It knows you'],
+          ].map(([when, what], i) => (
+            <li key={when} className="min-w-0">
+              <span
+                className={cn(
+                  'block h-1 rounded-full',
+                  i === 2 ? 'bg-lime' : i === 1 ? 'bg-lime/60' : 'bg-lime/30',
+                )}
+                aria-hidden
+              />
+              <p className="type-caption tabular mt-2 font-semibold text-text-1">{when}</p>
+              <p className="type-caption mt-0.5 text-text-2">{what}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="type-meta flex items-start gap-2 text-text-2" data-help-trial>
+        <ProIcon className="mt-0.5 size-4 shrink-0 text-lime" />
+        <span>
+          Everything marked Pro is yours free for {TRIAL_DAYS} days. No card needed to start.
+        </span>
+      </p>
+    </div>
+  );
+}
+

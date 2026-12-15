@@ -1,6 +1,7 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { readDraft, writeDraft } from './aiDrafts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, MicOff, Sparkles } from 'lucide-react';
+import { Mic, MicOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { joinSaid, listenPatiently, speechProblem, speechRecognition } from './speech';
 
@@ -258,7 +259,7 @@ export function AiFoodLog({
           block
           disabled={!text.trim() || state.kind === 'asking'}
           onClick={() => void ask()}
-          icon={<Sparkles className="size-4" aria-hidden />}
+          icon={<AiIcon className="size-4" aria-hidden />}
         >
           Work it out
         </PrimaryButton>

@@ -1,6 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CalendarDays, ChevronRight, Crown, Plus, ScanText } from 'lucide-react';
+import { CalendarDays, ChevronRight, Plus, ScanText } from 'lucide-react';
 import { useFeature } from '@/app/entitlement';
 import { useToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
@@ -81,7 +82,7 @@ export function EatNextCard({
         className="pressable flex items-center gap-3 rounded-card bg-surface px-4 py-3"
         data-eat-next-locked
       >
-        <Crown className="size-4 shrink-0 text-lime" aria-hidden />
+        <ProIcon className="size-4 shrink-0 text-lime" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="type-headline block text-text-1">Eat next</span>
           <span className="type-subhead block text-text-2">

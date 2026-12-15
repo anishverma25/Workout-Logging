@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useEntitlement } from '@/app/entitlement';
-import { onReminderTap, scheduleReminders } from '@/app/reminders';
+import { ALLOWED_EVENT, onReminderTap, scheduleReminders } from '@/app/reminders';
+import { startPush } from '@/app/push';
 import { usePreferences, useTrainingData } from '@/data/hooks';
 import { activeRoutine, daysForRoutine } from '@/domain/analytics/schedule';
 import { buildSessions } from '@/domain/analytics/sessions';
@@ -30,11 +31,20 @@ export default function ReminderScheduler() {
       if (document.visibilityState === 'visible') tick();
     };
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener(ALLOWED_EVENT, tick);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener(ALLOWED_EVENT, tick);
     };
   }, []);
+
+  // Community, duel and group pushes: register this phone once notifications are allowed.
+  useEffect(() => {
+    startPush((route) => void navigate(route)).catch((err: unknown) =>
+      console.error('Push did not start', err),
+    );
+  }, [now, navigate]);
 
   useEffect(() => onReminderTap((route) => void navigate(route)), [navigate]);
 

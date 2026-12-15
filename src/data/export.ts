@@ -1,3 +1,4 @@
+import { nativeShareFile } from '@/lib/nativeOut';
 import { levelOf } from '@/domain/cycle/levels';
 import { isSideSet, setVolumeLoad } from '@/domain/analytics/volume';
 import type { ActivityLog, CycleEntry, FoodLog, WaterLog } from '@/domain/models/schemas';
@@ -197,6 +198,11 @@ export function waterActivityCsv(water: WaterLog[], activity: ActivityLog[]): st
 export function downloadText(text: string, name: string, type = 'text/csv') {
   // A byte order mark so spreadsheet apps read the text as UTF-8.
   const blob = new Blob(['﻿', text], { type: `${type};charset=utf-8` });
+  // The store apps cannot download: the file goes to the phone's share sheet (Save to Files).
+  if (__NATIVE__) {
+    void nativeShareFile(blob, name).catch((err: unknown) => console.error('Share failed', err));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

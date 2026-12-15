@@ -1,17 +1,8 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { ActionMenu } from '@/components/kit/menu';
 import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
-import {
-  CalendarRange,
-  ChevronRight,
-  Copy,
-  Crown,
-  Ellipsis,
-  Plus,
-  Share2,
-  Star,
-  Trash2,
-} from 'lucide-react';
+import { CalendarRange, ChevronRight, Copy, Ellipsis, Plus, Share2, Star, Trash2 } from 'lucide-react';
 import { TemplateCover } from './TemplateCover';
 import { FREE_ROUTINES, useRoutineAllowance } from './allowance';
 import { useShareRoutine } from './useShareRoutine';
@@ -96,7 +87,7 @@ export function RoutinesPage() {
           className="pressable mb-4 flex items-center gap-3 rounded-card bg-surface px-4 py-3"
           data-routine-allowance
         >
-          <Crown className="size-4 shrink-0 text-lime" aria-hidden />
+          <ProIcon className="size-4 shrink-0 text-lime" aria-hidden />
           <span className="type-subhead min-w-0 flex-1 text-text-2">
             <span className="tabular font-semibold text-text-1">
               {Math.min(allowance.count, FREE_ROUTINES)} of {FREE_ROUTINES}

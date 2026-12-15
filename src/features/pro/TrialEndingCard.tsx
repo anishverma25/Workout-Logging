@@ -1,5 +1,5 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useMemo } from 'react';
-import { Crown } from 'lucide-react';
 import { useEntitlement } from '@/app/entitlement';
 import { CapsuleButton } from '@/components/kit';
 import { usePreferences } from '@/data/hooks';
@@ -36,7 +36,7 @@ export function TrialEndingCard({ data }: { data: TrainingData }) {
       data-trial-ending
     >
       <div className="flex items-center gap-2">
-        <Crown className="size-4 text-lime" aria-hidden />
+        <ProIcon className="size-4 text-lime" aria-hidden />
         <h2 id="trial-ending-title" className="type-headline text-text-1">
           {copy.title}
         </h2>

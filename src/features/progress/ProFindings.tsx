@@ -1,5 +1,6 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { Link } from 'react-router';
-import { ChevronRight, Crown, Lock } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import type { ProgressModel } from '@/domain/analytics/progress';
 import { proFindings } from './proFindingsList';
 
@@ -18,7 +19,7 @@ export function ProFindings({ model }: { model: ProgressModel }) {
       data-pro-findings
     >
       <div className="flex items-center gap-2">
-        <Crown className="size-4 text-lime" aria-hidden />
+        <ProIcon className="size-4 text-lime" aria-hidden />
         <p className="type-caption font-semibold text-lime">What Pro found in your training</p>
       </div>
       <ul className="mt-3 flex flex-col gap-3">

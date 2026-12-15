@@ -1,25 +1,7 @@
+import { AiIcon, ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import {
-  ArrowRight,
-  Camera,
-  Check,
-  ChartNoAxesColumnIncreasing,
-  MessageCircle,
-  ScanText,
-  Utensils,
-  Crown,
-  Scale,
-  Zap,
-  FlaskConical,
-  Medal,
-  Sparkles,
-  Timer,
-  Trophy,
-  BrainCircuit,
-  Dumbbell,
-  Star,
-} from 'lucide-react';
+import { ArrowRight, Camera, Check, ChartNoAxesColumnIncreasing, MessageCircle, ScanText, Utensils, Scale, Zap, FlaskConical, Medal, Sparkles, Timer, Trophy, BrainCircuit, Dumbbell, Star } from 'lucide-react';
 import { APP_NAME } from '@/app/navigation';
 import { LineChart } from '@/components/charts/LineChart';
 import { Button } from '@/components/ui/Button';
@@ -641,7 +623,7 @@ function Food({ sample }: SlideProps) {
           [
             [Camera, 'Snap your plate'],
             [ScanText, 'Read a label'],
-            [Sparkles, 'Type it, any language'],
+            [AiIcon, 'Type it, any language'],
           ] as const
         ).map(([Icon, label]) => (
           <li key={label} className="rounded-[1.1rem] bg-surface p-3">
@@ -923,7 +905,7 @@ function ProSlide({ sample }: SlideProps) {
   return (
     <>
       <Title
-        icon={<Crown className="size-4" aria-hidden />}
+        icon={<ProIcon className="size-4" aria-hidden />}
         kicker="Macrotrophy Pro"
         title="It tells you what to do next"
         body="Pro reads every set and turns it into decisions: when to add weight, what has stalled, which muscles need more. Here is what it found for the sample lifter."

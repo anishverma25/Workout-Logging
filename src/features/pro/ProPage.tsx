@@ -1,20 +1,8 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useSignUpPath } from '@/features/account/signUpPath';
 import { FREE_PROGRESS_DAYS } from '@/domain/entitlement/limits';
 import { useMemo, type ReactNode } from 'react';
-import {
-  CalendarCheck,
-  Check,
-  ChevronDown,
-  Crown,
-  FlaskConical,
-  Lock,
-  Minus,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Zap,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { CalendarCheck, Check, ChevronDown, FlaskConical, Lock, Minus, Sparkles, Target, TrendingUp, Zap, UtensilsCrossed } from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { useEntitlement, type EntitlementView } from '@/app/entitlement';
 import { formatRupees, perMonth, usePlans, type BillingPlan } from '@/app/billing';
@@ -149,7 +137,7 @@ function Hero({
   const signUpTo = useSignUpPath('/pro');
   return (
     <section aria-labelledby="pro-hero-title" className="flex flex-col gap-5">
-      <Badge tone="lime" icon={<Crown />} className="w-fit">
+      <Badge tone="lime" icon={<ProIcon />} className="w-fit">
         Macrotrophy Pro
       </Badge>
       <div>

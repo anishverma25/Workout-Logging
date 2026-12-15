@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getPushPrefs, setPushPrefs, type PushPrefs } from '@/app/push';
 import { useEntitlement } from '@/app/entitlement';
 import {
   askReminderPermission,
@@ -24,6 +25,25 @@ export default function NotificationsSection() {
   const entitlement = useEntitlement();
   const toast = useToast();
   const [permission, setPermission] = useState<ReminderPermission | null>(null);
+  const [push, setPush] = useState<PushPrefs | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void getPushPrefs().then((p) => live && setPush(p));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const savePush = async (next: Partial<PushPrefs>) => {
+    if (!push) return;
+    const merged = { ...push, ...next };
+    setPush(merged);
+    if (!(await setPushPrefs(merged))) {
+      setPush(push);
+      toast('Could not save. Check your connection and try again.');
+    }
+  };
 
   useEffect(() => {
     const check = () => void reminderPermission().then(setPermission);
@@ -38,7 +58,12 @@ export default function NotificationsSection() {
 
   const saved = profile.data?.reminderPrefs ?? null;
   const prefs: ReminderPrefs = saved ?? { ...reminderPrefsFrom('off') };
-  const anyOn = prefs.workout || prefs.meals || prefs.weekly || prefs.trialEnd;
+  const anyOn =
+    prefs.workout ||
+    prefs.meals ||
+    prefs.weekly ||
+    prefs.trialEnd ||
+    !!(push && (push.community || push.duels || push.boards));
 
   const save = async (next: Partial<ReminderPrefs>) => {
     const merged = { ...prefs, ...next };
@@ -52,7 +77,8 @@ export default function NotificationsSection() {
     if (turnsOn && permission === 'prompt') setPermission(await askReminderPermission());
   };
 
-  if (!profile.data) return null;
+  if (profile.status === 'loading') return null;
+  const own = !!profile.data;
   return (
     <Panel
       title="Notifications"
@@ -77,47 +103,83 @@ export default function NotificationsSection() {
             </Button>
           </PanelRow>
         ) : null}
-        <PanelRow title="Workout reminders" detail="On your training days, at your time.">
-          <Switch
-            checked={prefs.workout}
-            label="Workout reminders"
-            onChange={(v) => void save({ workout: v })}
-          />
-        </PanelRow>
-        {prefs.workout ? (
-          <PanelRow title="Reminder time">
-            <input
-              type="time"
-              aria-label="Reminder time"
-              value={prefs.trainingTime || DEFAULT_REMINDER_TIME}
-              onChange={(e) => {
-                if (TIME_PATTERN.test(e.target.value)) void save({ trainingTime: e.target.value });
-              }}
-              className="tabular h-9 rounded-xl bg-surface-2 px-3 text-[1rem] text-text-1"
-              data-reminder-time
-            />
-          </PanelRow>
+        {own ? (
+          <>
+            <PanelRow title="Workout reminders" detail="On your training days, at your time.">
+              <Switch
+                checked={prefs.workout}
+                label="Workout reminders"
+                onChange={(v) => void save({ workout: v })}
+              />
+            </PanelRow>
+            {prefs.workout ? (
+              <PanelRow title="Reminder time">
+                <input
+                  type="time"
+                  aria-label="Reminder time"
+                  value={prefs.trainingTime || DEFAULT_REMINDER_TIME}
+                  onChange={(e) => {
+                    if (TIME_PATTERN.test(e.target.value))
+                      void save({ trainingTime: e.target.value });
+                  }}
+                  className="tabular h-9 rounded-xl bg-surface-2 px-3 text-[1rem] text-text-1"
+                  data-reminder-time
+                />
+              </PanelRow>
+            ) : null}
+            <PanelRow
+              title="Meal reminders"
+              detail="Around when you usually eat, only if that meal is still empty."
+            >
+              <Switch
+                checked={prefs.meals}
+                label="Meal reminders"
+                onChange={(v) => void save({ meals: v })}
+              />
+            </PanelRow>
+            {entitlement.pro ? (
+              <PanelRow title="Weekly report" detail="Monday morning, when your report is ready.">
+                <Switch
+                  checked={prefs.weekly}
+                  label="Weekly report"
+                  onChange={(v) => void save({ weekly: v })}
+                />
+              </PanelRow>
+            ) : null}
+          </>
         ) : null}
-        <PanelRow
-          title="Meal reminders"
-          detail="Around when you usually eat, only if that meal is still empty."
-        >
-          <Switch
-            checked={prefs.meals}
-            label="Meal reminders"
-            onChange={(v) => void save({ meals: v })}
-          />
-        </PanelRow>
-        {entitlement.pro ? (
-          <PanelRow title="Weekly report" detail="Monday morning, when your report is ready.">
-            <Switch
-              checked={prefs.weekly}
-              label="Weekly report"
-              onChange={(v) => void save({ weekly: v })}
-            />
-          </PanelRow>
+        {push ? (
+          <>
+            <PanelRow
+              title="Community"
+              detail="Replies to your posts and when someone mentions you."
+            >
+              <Switch
+                checked={push.community}
+                label="Community notifications"
+                onChange={(v) => void savePush({ community: v })}
+              />
+            </PanelRow>
+            <PanelRow title="Duels" detail="A challenge, an accepted duel and the result.">
+              <Switch
+                checked={push.duels}
+                label="Duel notifications"
+                onChange={(v) => void savePush({ duels: v })}
+              />
+            </PanelRow>
+            <PanelRow
+              title="Group results"
+              detail="Where you finished in each group, every Monday."
+            >
+              <Switch
+                checked={push.boards}
+                label="Group result notifications"
+                onChange={(v) => void savePush({ boards: v })}
+              />
+            </PanelRow>
+          </>
         ) : null}
-        {entitlement.plan === 'trial' ? (
+        {own && entitlement.plan === 'trial' ? (
           <PanelRow title="Trial ending" detail="One note two days before.">
             <Switch
               checked={prefs.trialEnd}

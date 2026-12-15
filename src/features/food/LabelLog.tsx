@@ -1,6 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { AlertCircle, Camera, Crown, Image as ImageIcon, PenLine, ScanText } from 'lucide-react';
+import { AlertCircle, Camera, Image as ImageIcon, PenLine, ScanText } from 'lucide-react';
 import {
   InlineNotice,
   NumberField,
@@ -162,7 +163,7 @@ function Start({
             <span className="type-meta min-w-0 flex-1 text-text-2">
               Reading the label from a photo is part of Pro.
             </span>
-            <Crown className="size-4 shrink-0 text-text-2" aria-hidden />
+            <ProIcon className="size-4 shrink-0 text-text-2" aria-hidden />
           </Link>
         )}
         <SecondaryButton

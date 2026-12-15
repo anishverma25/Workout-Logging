@@ -1,6 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { Crown, Microscope } from 'lucide-react';
+import { Microscope } from 'lucide-react';
 import { Card } from '@/components/kit';
 import { useFeature } from '@/app/entitlement';
 import { GOAL_PROTEIN } from '@/domain/analytics/body';
@@ -55,7 +56,7 @@ export function DayAnalysisCard({ ctx, date, now }: { ctx: FoodContext; date: st
           to="/pro"
           className="type-meta mt-3 inline-flex items-center gap-1.5 font-semibold text-text-1"
         >
-          <Crown className="size-4 text-lime" aria-hidden />
+          <ProIcon className="size-4 text-lime" aria-hidden />
           Get the full analysis with Pro
         </Link>
       </Card>

@@ -1,8 +1,9 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { reportStep } from '@/app/errorReport';
 import { markSignedUp } from '@/app/acquisitionSync';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ChevronLeft, CloudOff, Crown, MailCheck } from 'lucide-react';
+import { ChevronLeft, CloudOff, MailCheck } from 'lucide-react';
 import {
   AccountError,
   AccountExistsError,
@@ -496,7 +497,7 @@ export function SignUpPage() {
 export function TrialRow() {
   return (
     <div className="mb-6 flex items-start gap-3" data-trial-row>
-      <Crown className="mt-0.5 size-[1.125rem] shrink-0 text-lime" aria-hidden />
+      <ProIcon className="mt-0.5 size-[1.125rem] shrink-0 text-lime" aria-hidden />
       <div>
         <p className="text-sm font-medium text-lime">{TRIAL_DAYS} days of Pro, free</p>
         <p className="mt-0.5 text-[0.8125rem] leading-[1.125rem] text-text-2">

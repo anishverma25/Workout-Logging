@@ -23,9 +23,13 @@ export async function reminderPermission(): Promise<ReminderPermission> {
 }
 
 /** Shows the system's permission prompt (once per install; after that iOS only reports). */
+/** Fired when notifications were just allowed, so pushes register and reminders schedule now. */
+export const ALLOWED_EVENT = 'overload:notifications-allowed';
+
 export async function askReminderPermission(): Promise<ReminderPermission> {
   try {
     const { display } = await LocalNotifications.requestPermissions();
+    if (display === 'granted') window.dispatchEvent(new Event(ALLOWED_EVENT));
     return display === 'granted' ? 'granted' : display === 'denied' ? 'denied' : 'prompt';
   } catch {
     return 'denied';
@@ -76,7 +80,7 @@ export function onReminderTap(open: (route: string) => void): () => void {
   try {
     handle = LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
       const route = (action.notification.extra as { route?: unknown } | undefined)?.route;
-      if (typeof route === 'string' && /^\/[a-z/-]*$/.test(route)) open(route);
+      if (typeof route === 'string' && /^\/[a-z0-9/-]*$/i.test(route)) open(route);
     }).catch(() => null);
   } catch {
     handle = Promise.resolve(null);

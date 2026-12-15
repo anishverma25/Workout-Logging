@@ -1,3 +1,4 @@
+import { nativeShareFile } from '@/lib/nativeOut';
 import type { Recap } from '@/domain/analytics/recap';
 import { APP_NAME } from '@/app/navigation';
 import { formatWeightValue, toDisplayWeight, type WeightUnit } from '@/lib/units';
@@ -146,6 +147,11 @@ export async function shareImage(
   title: string,
 ): Promise<'shared' | 'saved'> {
   const file = new File([blob], name, { type: 'image/png' });
+  // The store apps: the phone's share sheet (Save Image, Instagram, WhatsApp).
+  if (__NATIVE__) {
+    await nativeShareFile(file, name);
+    return 'shared';
+  }
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title });

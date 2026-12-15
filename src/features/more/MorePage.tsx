@@ -1,15 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
-import { IMPORT_APPS_LINE } from '@/features/import/otherApps';
 import { Link } from 'react-router';
-import {
-  ChevronRight,
-  Crown,
-  Droplet,
-  FileUp,
-  HeartPulse,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react';
+import { ChevronRight, Droplet, FileUp, HeartPulse, RefreshCw } from 'lucide-react';
 import { DISCREET_TITLE, PAGE_TITLE } from '@/features/cycle/copy';
 import { useCycle } from '@/features/cycle/useCycle';
 import { useAccount } from '@/app/account';
@@ -76,9 +68,7 @@ export function MorePage() {
                   icon={FileUp}
                   tone="sky"
                   title="Import your data"
-                  detail={IMPORT_APPS_LINE}
                 />
-                <ListRow to="/welcome" icon={Sparkles} tone="lime" title="Take the tour" />
               </>
             ) : null}
           </ListGroup>
@@ -143,7 +133,7 @@ function ProfileCard() {
         </span>
         {planBadge ? (
           <span className="type-caption mt-1.5 inline-flex h-6 items-center gap-1 rounded-full bg-lime-dim px-2.5 font-semibold text-text-1">
-            <Crown className="size-3.5 text-lime" aria-hidden />
+            <ProIcon className="size-3.5 text-lime" aria-hidden />
             {planBadge}
           </span>
         ) : null}

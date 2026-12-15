@@ -1,5 +1,6 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { Link } from 'react-router';
-import { ChevronRight, Crown } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { formatRupees, usePlans } from '@/app/billing';
 import { useEntitlement } from '@/app/entitlement';
 import { IS_NATIVE } from '@/app/platform';
@@ -48,7 +49,7 @@ export function ProRow({ className }: { className?: string }) {
         aria-hidden
         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime-dim text-lime"
       >
-        <Crown className="size-5" />
+        <ProIcon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="type-headline block text-text-1">{title}</span>

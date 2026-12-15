@@ -1,5 +1,6 @@
+import { AiIcon } from '@/components/ui/BrandIcons';
 import { useState } from 'react';
-import { Camera, Check, Globe, ScanText, Sparkles } from 'lucide-react';
+import { Camera, Check, Globe, ScanText } from 'lucide-react';
 import { PrimaryButton } from '@/components/kit';
 import { measurePortion, type FoodPortion } from '@/data/repositories/food';
 import { portionText, type Food } from '@/domain/nutrition/calc';
@@ -108,7 +109,7 @@ function SourceLine({ food }: { food: Food }) {
       ) : food.ai?.basis === 'web' ? (
         <Globe />
       ) : (
-        <Sparkles />
+        <AiIcon />
       )
     ) : (
       <Check />

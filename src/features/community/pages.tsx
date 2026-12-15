@@ -1,18 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import {
-  Award,
-  Ban,
-  CircleCheck,
-  Crown,
-  Flag,
-  Lightbulb,
-  MessageCircle,
-  ShieldAlert,
-  Sparkles,
-  VenetianMask,
-  AtSign,
-} from 'lucide-react';
+import { Award, Ban, CircleCheck, Flag, Lightbulb, MessageCircle, ShieldAlert, VenetianMask, AtSign } from 'lucide-react';
 import { useRemote } from '@/app/community';
 import {
   ago,
@@ -88,7 +77,7 @@ function ActivityRow({ a }: { a: ActivityItem }) {
     ) : a.kind === 'karma_milestone' ? (
       <Award />
     ) : a.kind === 'reward' ? (
-      <Crown />
+      <ProIcon />
     ) : a.kind === 'moderation' ? (
       <ShieldAlert />
     ) : a.kind === 'mention' ? (
@@ -447,7 +436,7 @@ function KarmaBody({ k, onClaimed }: { k: Karma; onClaimed: () => void }) {
             aria-hidden
             className="flex size-11 shrink-0 items-center justify-center rounded-[0.875rem] bg-gold text-on-gold shadow-[0_6px_20px_-8px_var(--gold)]"
           >
-            <Crown className="size-[1.375rem]" />
+            <ProIcon className="size-[1.375rem]" />
           </span>
           <div className="min-w-0">
             <h2 id="reward-title" className="type-headline text-text-1">
@@ -521,7 +510,7 @@ function KarmaBody({ k, onClaimed }: { k: Karma; onClaimed: () => void }) {
             block
             className="mt-4"
             loading={busy}
-            icon={<Sparkles />}
+            icon={<ProIcon />}
             onClick={async () => {
               setBusy(true);
               try {

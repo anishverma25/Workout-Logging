@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { ChevronLeft } from 'lucide-react';
 import { useAccount } from '@/app/account';
 import { BrandMark } from '@/app/layout/BrandMark';
 import { GUIDES } from '@/app/marketing';
@@ -33,15 +34,12 @@ export function PublicFrame({
       <header
         className={`mx-auto flex ${width} items-center justify-between gap-3 px-4 pt-safe pb-2`}
       >
+        {signedIn ? <BackButton /> : null}
         <Link to="/" className="chrome tap-target flex items-center gap-2 rounded-field">
           <BrandMark className="size-8" />
           <span className="type-headline text-text-1">{APP_NAME}</span>
         </Link>
-        {signedIn ? (
-          <Link to="/" className="chrome tap-target type-meta rounded-field text-text-2 underline">
-            Open the app
-          </Link>
-        ) : (
+        {signedIn ? null : (
           <Link
             to="/sign-up"
             className="pressable chrome inline-flex h-9 items-center rounded-full bg-lime px-4 type-meta font-semibold text-on-lime"
@@ -70,3 +68,24 @@ export function PublicFrame({
     </div>
   );
 }
+
+/**
+ * Signed in, a public page (the science page from More, a guide) goes back where it was opened
+ * from, or to More when it was opened directly (owner, 15 December 2026).
+ */
+function BackButton() {
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  return (
+    <button
+      type="button"
+      onClick={() => (key === 'default' ? navigate('/more') : navigate(-1))}
+      className="chrome tap-target type-body flex items-center gap-0.5 rounded-field text-lime"
+      data-public-back
+    >
+      <ChevronLeft className="size-5" aria-hidden />
+      Back
+    </button>
+  );
+}
+

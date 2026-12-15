@@ -27,11 +27,11 @@ export function BrainButton({ brain }: { brain: ReturnType<typeof useBrain> }) {
   return (
     <Link
       to="/brain"
-      className="pressable chrome brain-button inline-flex h-9 max-w-full items-center gap-2 rounded-full py-1 pr-2.5 pl-1"
+      className="pressable chrome tap-target brain-button inline-flex h-[1.875rem] max-w-full items-center gap-1.5 rounded-full py-0.5 pr-2 pl-[0.1875rem]"
       aria-label={`Macrotrophy Brain: ${s.badge}`}
       data-brain-home={s.stage}
     >
-      <span className="relative grid size-7 shrink-0 place-items-center" aria-hidden>
+      <span className="relative grid size-6 shrink-0 place-items-center" aria-hidden>
         <svg viewBox="0 0 28 28" className="absolute inset-0 size-full -rotate-90">
           <circle cx="14" cy="14" r={R} fill="none" stroke="var(--fill)" strokeWidth="2" />
           <circle
@@ -46,11 +46,11 @@ export function BrainButton({ brain }: { brain: ReturnType<typeof useBrain> }) {
             className="score-arc"
           />
         </svg>
-        <Brain className="size-3.5 text-lime" />
+        <Brain className="size-3 text-lime" />
       </span>
-      <span className="type-footnote truncate font-semibold text-text-1">Macrotrophy Brain</span>
+      <span className="type-meta truncate font-semibold text-text-1">Macrotrophy Brain</span>
       <span className="type-caption tabular shrink-0 text-text-2">{short}</span>
-      <ChevronRight className="size-3.5 shrink-0 text-text-3" aria-hidden />
+      <ChevronRight className="size-3 shrink-0 text-text-3" aria-hidden />
     </Link>
   );
 }

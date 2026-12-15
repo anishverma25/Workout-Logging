@@ -1,6 +1,7 @@
+import { ProIcon } from '@/components/ui/BrandIcons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Copy, Crown, Lock } from 'lucide-react';
+import { Copy, Lock } from 'lucide-react';
 import { CommunityError, type BoardRoutine } from '@/app/community';
 import { useFeature } from '@/app/entitlement';
 import { BottomSheet, InlineNotice, PrimaryButton, Skeleton } from '@/components/kit';
@@ -155,7 +156,7 @@ function Body({
       {copyable && !canCopy ? (
         <div className="flex flex-col gap-2" data-copy-locked>
           <ButtonLink to="/pro" size="lg" block>
-            <Crown className="size-4" aria-hidden /> Copy it with Pro
+            <ProIcon className="size-4" aria-hidden /> Copy it with Pro
           </ButtonLink>
           <p className="type-caption text-center text-text-2">
             Pro copies any routine on the boards into yours in one tap.

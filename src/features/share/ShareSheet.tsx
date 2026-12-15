@@ -1,3 +1,4 @@
+import { nativeShareFile } from '@/lib/nativeOut';
 import { streakTargetOf } from '@/domain/analytics/week';
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Share } from 'lucide-react';
@@ -207,14 +208,16 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
   const ready = image && image.kind === kind ? image : null;
   const file = ready ? new File([ready.blob], fileName, { type: 'image/png' }) : null;
   const canShareFile =
-    !!file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+    !!file &&
+    (__NATIVE__ ||
+      (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })));
 
   async function share() {
     if (!file) return;
     setBusy(true);
     try {
       // The image only: Instagram drops shares that carry text with the file.
-      await navigator.share({ files: [file] });
+      if (!(await nativeShareFile(file, fileName))) await navigator.share({ files: [file] });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError'))
         toast('Could not open sharing. Save the image and post it from your gallery.');
@@ -225,6 +228,11 @@ function ShareForm({ workoutId, badgeId }: { workoutId: string | null; badgeId?:
 
   function save() {
     if (!ready) return;
+    // The store apps cannot download: the share sheet's Save Image puts it in Photos.
+    if (__NATIVE__) {
+      void share();
+      return;
+    }
     const a = document.createElement('a');
     a.href = ready.url;
     a.download = fileName;

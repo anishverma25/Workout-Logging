@@ -19,8 +19,54 @@ export interface SpeechRecognitionLike {
   onerror: ((e: { error?: string }) => void) | null;
 }
 
+/**
+ * Store apps: the phone's own recognizer, loaded on first use (`app/nativeSpeech.ts`). Same
+ * shape as the browser's, so every voice screen works unchanged.
+ */
+class LazyNativeSpeech implements SpeechRecognitionLike {
+  lang = 'en-IN';
+  interimResults = true;
+  continuous = false;
+  maxAlternatives = 3;
+  onresult: SpeechRecognitionLike['onresult'] = null;
+  onend: (() => void) | null = null;
+  onerror: ((e: { error?: string }) => void) | null = null;
+  private inner: SpeechRecognitionLike | null = null;
+  private cancelled = false;
+  start() {
+    void import('@/app/nativeSpeech')
+      .then(({ NativeSpeech }) => {
+        if (this.cancelled) {
+          this.onend?.();
+          return;
+        }
+        const r = new NativeSpeech();
+        r.lang = this.lang;
+        r.maxAlternatives = this.maxAlternatives;
+        r.onresult = (e) => this.onresult?.(e);
+        r.onerror = (e) => this.onerror?.(e);
+        r.onend = () => this.onend?.();
+        this.inner = r;
+        r.start();
+      })
+      .catch(() => {
+        this.onerror?.({ error: 'service-not-allowed' });
+        this.onend?.();
+      });
+  }
+  stop() {
+    if (this.inner) this.inner.stop();
+    else this.cancelled = true;
+  }
+  abort() {
+    if (this.inner) this.inner.abort();
+    else this.cancelled = true;
+  }
+}
+
 export function speechRecognition(): (new () => SpeechRecognitionLike) | null {
   if (typeof window === 'undefined') return null;
+  if (__NATIVE__) return LazyNativeSpeech;
   const w = window as unknown as Record<string, unknown>;
   return (w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null) as
     (new () => SpeechRecognitionLike) | null;
