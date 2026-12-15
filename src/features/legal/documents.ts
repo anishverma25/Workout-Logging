@@ -137,6 +137,9 @@ export const PRIVACY: LegalDocument = {
         'Your profile: name, sex, date of birth, height, goal, experience, training days, session length, equipment, activity level, diet and, if you add one, your profile photo.',
         'Your routines, workouts, sets, body weight, body measurements and goals.',
         'Your food log, the foods you create, your nutrition targets, and your plan changes (for example a lighter week, or something that hurts that you told the app about).',
+        // Added December 2026.
+        'If you use Cycle and health: your period and symptom log, the health details you choose to add, and your situation, including "Pregnant or breastfeeding" if you pick it. It is used only to adjust your own plan (for example, no calorie cut in pregnancy) and is never sent to Macrotrophy AI, Community, groups, share cards or reports.',
+        'If you use Community: your posts, replies, photos and reactions, the reports you make and the members you block.',
         'Your weekly reports.',
         'Messages you send us through the feedback page.',
         // Added November 2026.
@@ -210,7 +213,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Who handles it for us',
       paragraphs: [
-        'We use a small number of providers to run Macrotrophy: Supabase for the database and sign in, Cloudflare to host the app, Razorpay and Apple for payments, Brevo to send account emails, and third-party AI services for Macrotrophy AI when you turn it on. They process data to provide those services. Their servers may be in other countries.',
+        'We use a small number of providers to run Macrotrophy: Supabase for the database and sign in, Cloudflare to host the app, Razorpay and Apple for payments, Brevo to send emails (account emails, and reports of Community content to our team), and third-party AI services for Macrotrophy AI when you turn it on. They process data to provide those services. Their servers may be in other countries.',
       ],
     },
     {

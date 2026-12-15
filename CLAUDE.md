@@ -879,4 +879,10 @@ Read README.md for setup, architecture and calculation rules.
   the onboarding commitment screen (`reminderTime`), in Settings (`NotificationsSection`) or a
   one-time Home card, scheduled by `ReminderScheduler` only once permission is granted (the
   plugin would otherwise ask on its own). Remote push for Community comes later.
+- App Store batch (December 2026, migration `20261216000052_push_notifications.sql`, Dexie
+  unchanged): aperture `AiIcon` and the M+ `ProIcon` (`components/ui/BrandIcons.tsx`), onboarding
+  "How we help" cards from the answers, native voice (`app/nativeSpeech.ts`) and share sheet
+  (`app/nativeShare.ts`), push (`push_*` tables, `push` Edge Function, APNs). The iOS privacy
+  manifest `ios/App/App/PrivacyInfo.xcprivacy` must match the App Store privacy answers (14 data
+  types, `privacyManifest.test.ts`); change both together, and the privacy policy too.
 
