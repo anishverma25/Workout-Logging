@@ -14,12 +14,12 @@ export const healthWeightId = (userId: string, sample: HealthWeightSample) =>
 
 /**
  * Saves Health weigh-ins as ordinary weigh-ins (synced like any other), marked "From Apple
- * Health". One transaction; an id seen before (even deleted by the person) is never added again,
+ * Health" (or "From Health Connect" on Android). One transaction; an id seen before (even deleted by the person) is never added again,
  * and a day with any weigh-in keeps it. Returns how many were added.
  */
 export async function importHealthWeights(
   db: WorkoutDatabase,
-  input: { userId: string; samples: HealthWeightSample[]; now: Date },
+  input: { userId: string; samples: HealthWeightSample[]; now: Date; note?: string },
 ): Promise<number> {
   if (!input.samples.length) return 0;
   return db.transaction('rw', [db.bodyWeights, db.outbox], async () => {
@@ -40,7 +40,7 @@ export async function importHealthWeights(
         measuredAt: new Date(sample.at).toISOString(),
         weightKg: Math.round(sample.kg * 100) / 100,
         enteredUnit: 'kg',
-        note: HEALTH_WEIGHT_NOTE,
+        note: input.note ?? HEALTH_WEIGHT_NOTE,
       }),
     );
     await putRecords(db, 'bodyWeights', entries);

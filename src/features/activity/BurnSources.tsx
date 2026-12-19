@@ -1,3 +1,4 @@
+import { healthBrand } from '@/app/healthBrand';
 import { Dumbbell, Footprints, HeartPulse, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { BurnView } from './burnView';
@@ -21,20 +22,21 @@ export function BurnSources({
   typedSteps: number | null;
 }) {
   const h = view.health;
+  const name = healthBrand().name;
+  const devices = healthBrand().devices;
   const rows: { icon: ReactNode; title: string; detail: string; value: string | null }[] = [];
   if (h) {
     rows.push({
       icon: <HeartPulse className="size-5" aria-hidden />,
-      title: 'Apple Health',
-      detail:
-        'Active calories measured by your iPhone or watch: walking, steps and any workout they recorded.',
+      title: name,
+      detail: `Active calories measured by ${devices}: walking, steps and any workout they recorded.`,
       value: `${n(h.healthKcal)} kcal`,
     });
     if (h.steps !== null)
       rows.push({
         icon: <Footprints className="size-5" aria-hidden />,
         title: 'Steps',
-        detail: 'From Apple Health. Their calories are already inside the Apple Health number.',
+        detail: `From ${name}. Their calories are already inside the ${name} number.`,
         value: n(h.steps),
       });
   }
@@ -46,8 +48,8 @@ export function BurnSources({
       detail:
         h && h.coveredWorkouts > 0
           ? h.coveredWorkouts === workouts.sessions
-            ? 'Your watch recorded these workouts too, so they are counted once, inside Apple Health.'
-            : `${h.coveredWorkouts} of them your watch recorded too, so those are counted once, inside Apple Health.`
+            ? `Your watch recorded these workouts too, so they are counted once, inside ${name}.`
+            : `${h.coveredWorkouts} of them your watch recorded too, so those are counted once, inside ${name}.`
           : workouts.estimated
             ? 'Estimated from your workout time, how hard your sets were and your body weight.'
             : 'The number you typed from your tracker.',
@@ -76,7 +78,7 @@ export function BurnSources({
     rows.push({
       icon: <Info className="size-5" aria-hidden />,
       title: 'Not added',
-      detail: `Cardio and steps typed in Macrotrophy (${n(h.leftOutKcal)} kcal), because Apple Health already counts that movement.`,
+      detail: `Cardio and steps typed in Macrotrophy (${n(h.leftOutKcal)} kcal), because ${name} already counts that movement.`,
       value: null,
     });
 

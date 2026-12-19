@@ -173,6 +173,17 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
+      // Added December 2026, for the Play Store (Health Connect).
+      heading: 'Health Connect (Android app, only if you connect it)',
+      items: [
+        'If you tap Connect Health Connect and allow it, Macrotrophy reads your steps, active calories burned, exercise sessions and weight from Health Connect. It never writes anything to Health Connect and asks for nothing else.',
+        'Steps, active calories and exercise sessions are read on your phone when a screen shows them, to work out the calories you burned. They are not stored on our server.',
+        'Weigh-ins from Health Connect are saved in your account like a weight you type, marked "From Health Connect", and only for days with no weigh-in of your own. They count in your weight trend and targets, and in Macrotrophy AI answers if you use it.',
+        'Data from Health Connect is used only to show your activity and weight in Macrotrophy. It is never sold, never used for advertising, and never shared with anyone except as needed to run these features (for example syncing your weigh-ins to your account). Its use follows the Health Connect Permissions policy, including the Limited Use requirements.',
+        'To stop, turn it off on the Activity page, or open Health Connect, App permissions, Macrotrophy.',
+      ],
+    },
+    {
       heading: 'Notifications and voice (iPhone app, only if you allow them)',
       items: [
         'Workout, meal, weekly report and trial reminders are worked out and scheduled on your phone from your own logs. Nothing about them is sent to our server.',

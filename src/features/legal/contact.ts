@@ -3,4 +3,4 @@ export const OWNER_NAME = 'Anish Verma';
 export const SUPPORT_EMAIL = 'team@macrotrophy.in';
 export const INSTAGRAM_HANDLE = '@macrotrophy.in';
 export const INSTAGRAM_URL = 'https://www.instagram.com/macrotrophy.in/';
-export const LAST_UPDATED = '15 December 2026';
+export const LAST_UPDATED = '19 December 2026';

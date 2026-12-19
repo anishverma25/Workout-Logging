@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import appleHealthIcon from '@/assets/apple-health.webp';
 import { useAccount } from '@/app/account';
+import { healthBrand } from '@/app/healthBrand';
 import { CapsuleButton } from '@/components/kit';
 import { useConnectHealth } from '../activity/HealthCard';
+import { HealthIcon } from '../activity/HealthIcon';
 import { useHealthDay } from '../activity/useHealthDay';
 import { anyGuidePending } from '../onboarding/guideState';
 import { dismissHealthCard, healthCardDismissed } from './healthCardState';
 
 
 /**
- * In the iPhone app, a one-time card on Home for members who have not connected Apple Health:
+ * In the store apps, a one-time card on Home for members who have not connected Apple Health
+ * (Health Connect on Android):
  * mainly those who joined before the app was in the App Store (new members are asked after
  * onboarding). Closed with the X or by connecting; never shown again for that account.
  */
@@ -32,16 +34,10 @@ export function HealthHomeCard({ today }: { today: string }) {
       className="relative mb-6 flex items-center gap-3 rounded-card bg-surface p-4"
       data-health-home-card
     >
-      <img
-        src={appleHealthIcon}
-        alt=""
-        width={44}
-        height={44}
-        className="size-11 shrink-0 rounded-[22.5%]"
-      />
+      <HealthIcon size={44} />
       <div className="min-w-0 flex-1 pr-6">
         <h2 id="health-home-title" className="type-headline text-text-1">
-          Apple Health is here
+          {healthBrand().name} is here
         </h2>
         <p className="type-meta text-text-2">Steps and calories burned fill in by themselves.</p>
         <CapsuleButton

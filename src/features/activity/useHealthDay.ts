@@ -11,8 +11,8 @@ export function loadHealth(): Promise<HealthModule> {
   return import('@/app/health');
 }
 
-/** Apple Health is offered on iPhone only (Health Connect on Android comes later). */
-export const healthOffered = () => __NATIVE__ && nativePlatform() === 'ios';
+/** Offered in both store apps: Apple Health on iPhone, Health Connect on Android. */
+export const healthOffered = () => __NATIVE__ && nativePlatform() !== null;
 
 export interface HealthDayState {
   offered: boolean;

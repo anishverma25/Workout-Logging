@@ -113,8 +113,11 @@ export function healthBurn(input: {
 // Weight from Health
 // ---------------------------------------------------------------------------------------------
 
-/** The note on weigh-ins that came from Apple Health (also keeps them out of the AI brief). */
+/** The note on weigh-ins that came from Apple Health. */
 export const HEALTH_WEIGHT_NOTE = 'From Apple Health';
+/** The same note in the Android app (Health Connect). */
+export const HEALTH_CONNECT_WEIGHT_NOTE = 'From Health Connect';
+const HEALTH_NOTES = new Set([HEALTH_WEIGHT_NOTE, HEALTH_CONNECT_WEIGHT_NOTE]);
 
 export const HEALTH_WEIGHT_DAYS = 30;
 
@@ -126,7 +129,8 @@ export interface HealthWeightSample {
   source?: string | null;
 }
 
-export const isHealthWeight = (e: Pick<BodyWeightEntry, 'note'>) => e.note === HEALTH_WEIGHT_NOTE;
+export const isHealthWeight = (e: Pick<BodyWeightEntry, 'note'>) =>
+  e.note != null && HEALTH_NOTES.has(e.note);
 
 /**
  * Which Health weigh-ins to add: one a day (the latest that day), only for the last 30 days,

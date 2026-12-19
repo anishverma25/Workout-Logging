@@ -1,3 +1,4 @@
+import { healthBrand } from '@/app/healthBrand';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Flame, Footprints, Plus } from 'lucide-react';
@@ -75,11 +76,11 @@ export function ActivitySection({
             </span>
             <span className="type-subhead block truncate text-text-2">
               {healthSteps !== null
-                ? 'From Apple Health'
+                ? `From ${healthBrand().name}`
                 : typedSteps
                   ? 'Typed by you'
                   : health.offered && !health.connected
-                    ? 'Connect Apple Health on Activity'
+                    ? `Connect ${healthBrand().name} on Activity`
                     : 'None yet today'}
             </span>
           </span>

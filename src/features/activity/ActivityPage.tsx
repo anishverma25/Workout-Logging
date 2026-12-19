@@ -1,3 +1,4 @@
+import { healthBrand } from '@/app/healthBrand';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Dumbbell, Flame, Footprints, Plus, Trash2 } from 'lucide-react';
@@ -135,7 +136,7 @@ export function ActivityPage() {
               </span>
               <span className="type-meta text-text-2">
                 {healthSteps !== null
-                  ? 'from Apple Health'
+                  ? `from ${healthBrand().name}`
                   : steps
                     ? `${steps.kcalSource === 'estimated' ? '~' : ''}${n(steps.kcal)} kcal · ${steps.kcalSource === 'typed' ? 'Calories typed by you' : 'Calories estimated'}`
                     : 'none yet'}

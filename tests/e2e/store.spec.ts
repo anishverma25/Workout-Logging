@@ -508,6 +508,152 @@ test('members from before the app see a one-time Apple Health card on Home, clos
 });
 
 /**
+ * Stands in for Health Connect on Android. `mode`: 'allow' grants steps and weight, 'deny'
+ * grants nothing, 'missing' says Health Connect is not installed. Calls kept in `__hc`.
+ */
+const fakeHealthConnect = (mode: string) => {
+  const w = window as unknown as Record<string, unknown>;
+  const calls: string[] = [];
+  w.__hc = calls;
+  const yesterday = new Date(Date.now() - 86_400_000);
+  yesterday.setHours(7, 30, 0, 0);
+  const answers: Record<string, (o: Record<string, unknown>) => unknown> = {
+    isAvailable: () =>
+      mode === 'missing'
+        ? { available: false, platform: 'android', reason: 'Health Connect is unavailable on this device.' }
+        : { available: true, platform: 'android' },
+    requestAuthorization: () => ({
+      readAuthorized: mode === 'allow' ? ['steps', 'weight'] : [],
+      readDenied: mode === 'allow' ? ['calories', 'workouts'] : ['steps', 'calories', 'workouts', 'weight'],
+      writeAuthorized: [],
+      writeDenied: [],
+    }),
+    queryAggregated: (o) => ({
+      samples: [
+        {
+          startDate: o.startDate,
+          endDate: o.endDate,
+          value: o.dataType === 'steps' ? 6120 : 300,
+          values: { sum: o.dataType === 'steps' ? 6120 : 300 },
+          unit: o.dataType === 'steps' ? 'count' : 'kilocalorie',
+        },
+      ],
+    }),
+    queryWorkouts: () => ({ workouts: [] }),
+    readSamples: () => ({
+      samples: [
+        {
+          dataType: 'weight',
+          value: 72.2,
+          unit: 'kilogram',
+          startDate: yesterday.toISOString(),
+          endDate: yesterday.toISOString(),
+          platformId: 'hc-weight-1',
+          sourceName: 'Scale',
+        },
+      ],
+    }),
+  };
+  w.Capacitor = {
+    getPlatform: () => 'android',
+    PluginHeaders: [
+      { name: 'Health', methods: Object.keys(answers).map((name) => ({ name, rtype: 'promise' })) },
+    ],
+    nativePromise: (_plugin: string, method: string, options: Record<string, unknown>) => {
+      calls.push(method);
+      return Promise.resolve(answers[method]!(options ?? {}));
+    },
+  };
+  w.CapacitorCustomPlatform = { name: 'android' };
+  const open = window.open.bind(window);
+  window.open = ((url?: string | URL, target?: string) => {
+    calls.push(`open:${String(url)}`);
+    return target === '_system' ? null : open(url, target);
+  }) as typeof window.open;
+};
+
+test('Android: Health Connect, never Apple Health, fills steps and brings weigh-ins once', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(fakeHealthConnect, 'allow');
+  await newPerson(page, 'hc');
+  await page.goto('/');
+  const home = page.locator('[data-health-home-card]');
+  await expect(home).toContainText('Health Connect is here');
+  await expect(home.locator('[data-health-icon="android"]')).toBeVisible();
+  await expect(page.locator('[data-apple-health-icon]')).toHaveCount(0);
+
+  await page.goto('/activity');
+  const card = page.locator('[data-health-card]');
+  await expect(card).toContainText('Health Connect');
+  await card.locator('[data-health-connect]').click();
+  await expect(card.locator('[data-health-connected]')).toBeVisible();
+  await expect(page.getByText('1 weigh-in added from Health Connect')).toBeVisible();
+  await expect(page.locator('[data-steps-count]')).toHaveText('6,120');
+  await expect(page.locator('[data-steps-card]')).toContainText('from Health Connect');
+  await expect(page.locator('body')).not.toContainText('Apple Health');
+});
+
+test('Android: refusing every Health Connect permission leaves it off and says why', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeHealthConnect, 'deny');
+  await signUpFresh(page);
+  await page.goto('/activity');
+  await page.locator('[data-health-connect]').click();
+  await expect(page.getByText(/Nothing was allowed/)).toBeVisible();
+  await expect(page.locator('[data-health-connected]')).toHaveCount(0);
+});
+
+test('Android: without Health Connect, Connect opens its Play Store page', async ({ page }) => {
+  await page.addInitScript(fakeHealthConnect, 'missing');
+  await signUpFresh(page);
+  await page.goto('/activity');
+  await page.locator('[data-health-connect]').click();
+  await expect(page.getByText(/Install or update Health Connect/)).toBeVisible();
+  const calls = await page.evaluate(() => (window as unknown as { __hc: string[] }).__hc);
+  expect(calls).toContain(
+    'open:https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata',
+  );
+  await expect(page.locator('[data-health-connected]')).toHaveCount(0);
+});
+
+/**
+ * Android's Back (android/app/src/main/java/in/macrotrophy/app/MainActivity.java) runs this
+ * script. Read from the Java file itself, so the two can never drift apart.
+ */
+const androidBack = (() => {
+  const java = readFileSync('android/app/src/main/java/in/macrotrophy/app/MainActivity.java', 'utf8');
+  const m = /BACK_SCRIPT =([\s\S]*?);\n/.exec(java);
+  if (!m?.[1]) throw new Error('BACK_SCRIPT not found in MainActivity.java');
+  return [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((x) => x[1]!.replace(/\\"/g, '"')).join('');
+})();
+
+test('Android Back closes a sheet first, then goes back a page, then leaves from the first page', async ({
+  page,
+}) => {
+  await page.addInitScript(fakePlatform, 'android');
+  await signUpFresh(page);
+  await page.goto('/');
+  await page.locator('[data-tab="/food"]:visible').first().click();
+  await expect(page).toHaveURL(/\/food/);
+  await page.locator('[data-add-food]').first().click();
+  await expect(page.locator('dialog[open]').first()).toBeVisible();
+  expect(await page.evaluate(androidBack)).toBe('closed');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/food/);
+  expect(await page.evaluate(androidBack)).toBe('back');
+  await expect(page).not.toHaveURL(/\/food/);
+  // A fresh start of the app: nothing behind it, so Back leaves to the home screen.
+  const fresh = await page.context().newPage();
+  await fresh.addInitScript(fakePlatform, 'android');
+  await fresh.goto('/');
+  await expect(fresh.locator('main').first()).toBeVisible();
+  expect(await fresh.evaluate(androidBack)).toBe('exit');
+});
+
+/**
  * Stands in for the phone's notifications through Capacitor's bridge. Permission starts at
  * "prompt" (never asked); every call is kept in sessionStorage (`fake-notify`) so it survives a
  * reload, and `window.__tapReminder(route)` plays a tap on a delivered reminder.

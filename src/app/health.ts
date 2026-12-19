@@ -3,15 +3,18 @@ import { db } from '@/data/db';
 import { importHealthWeights } from '@/data/repositories/healthImport';
 import type { HealthDay, HealthWeightSample } from '@/domain/activity/health';
 import { HEALTH_WEIGHT_DAYS } from '@/domain/activity/health';
+import { healthBrand } from './healthBrand';
 
 /**
- * Apple Health in the iPhone app (store build only; the website never loads this file).
+ * Apple Health in the iPhone app and Health Connect in the Android app (store build only; the
+ * website never loads this file).
  * Read only: steps, active calories, workouts and weight. Daily totals are read from the phone
  * when a screen needs them and are not stored; Health weigh-ins become ordinary weigh-ins in the
  * person's account (one a day, only on days with none typed). Nothing is written to Health.
  *
- * Apple never tells an app whether reading was refused (privacy), so "connected" here means the
- * person tapped Connect on this phone; if they refused, the numbers simply come back empty.
+ * Apple never tells an app whether reading was refused (privacy), so on iPhone "connected" means
+ * the person tapped Connect on this phone; if they refused, the numbers come back empty. Health
+ * Connect does say, so on Android it is connected only when at least one type was allowed.
  */
 
 export const HEALTH_READ: HealthDataType[] = ['steps', 'calories', 'workouts', 'weight'];
@@ -51,15 +54,35 @@ export async function healthAvailable(): Promise<boolean> {
   }
 }
 
-/** Shows Apple's permission sheet. True once the person has been through it. */
-export async function connectHealth(): Promise<boolean> {
-  if (!(await healthAvailable())) return false;
-  await Health.requestAuthorization({ read: HEALTH_READ, write: [] });
+/** Health Connect's page in the Play Store, to install or update it (Android only). */
+export const HEALTH_CONNECT_STORE =
+  'https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata';
+
+export type ConnectResult = 'connected' | 'unavailable' | 'denied';
+
+/**
+ * Shows the phone's permission sheet. On Android, when Health Connect is missing or too old,
+ * opens its Play Store page instead and says so.
+ */
+export async function connectHealth(): Promise<ConnectResult> {
+  const android = healthBrand().android;
+  if (!(await healthAvailable())) {
+    if (android) {
+      try {
+        window.open(HEALTH_CONNECT_STORE, '_system');
+      } catch {
+        // The message alone tells them what to do.
+      }
+    }
+    return 'unavailable';
+  }
+  const status = await Health.requestAuthorization({ read: HEALTH_READ, write: [] });
+  if (android && !(status.readAuthorized ?? []).length) return 'denied';
   setConnected(true);
-  return true;
+  return 'connected';
 }
 
-/** Stops reading on this phone. Apple's own permission stays in Settings, Health, Data Access. */
+/** Stops reading on this phone. The phone's own permission stays where the person set it. */
 export function disconnectHealth() {
   setConnected(false);
 }
@@ -143,7 +166,7 @@ export async function syncHealthWeights(userId: string, now: Date = new Date()):
   } catch {
     return 0;
   }
-  return importHealthWeights(db, { userId, samples, now });
+  return importHealthWeights(db, { userId, samples, now, note: healthBrand().weightNote });
 }
 
 const SYNC_EVERY_MS = 60 * 60_000;

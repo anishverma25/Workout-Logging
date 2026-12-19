@@ -1,3 +1,4 @@
+import { healthBrand } from '@/app/healthBrand';
 import { dayBurn, ownWorkoutsOn, workoutKcalOn } from '@/domain/activity/burn';
 import {
   healthBurn,
@@ -35,7 +36,7 @@ export function burnView(input: {
       total: h.total,
       estimated: h.estimated,
       parts: [
-        { label: 'Apple Health', value: h.healthKcal },
+        { label: healthBrand().name, value: h.healthKcal },
         { label: 'Weights', value: h.workoutKcal },
       ],
       health: h,

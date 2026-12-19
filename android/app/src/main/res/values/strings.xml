@@ -4,4 +4,7 @@
     <string name="title_activity_main">Macrotrophy</string>
     <string name="package_name">in.macrotrophy.app</string>
     <string name="custom_url_scheme">in.macrotrophy.app</string>
+    <!-- Health Connect shows this page when someone asks why Macrotrophy reads health data
+         (the plugin's PermissionsRationaleActivity). The policy is plain HTML at build time. -->
+    <string name="health_connect_privacy_policy_url" translatable="false">https://macrotrophy.in/privacy</string>
 </resources>

@@ -63,6 +63,22 @@ Every build:
 
 Icons and launch screens come from the brand mark: `node scripts/generate-store-assets.mjs`.
 
+### Play Store build (Android, signed .aab)
+
+The upload key is `~/macrotrophy-upload.jks` on the owner's Mac (alias `upload`, made 19 Dec
+2026, upload SHA-1 `03:5D:56:67:20:68:53:BE:E4:36:0E:24:AE:94:FB:F0:D3:D1:A3:F8`). Play App
+Signing holds the app signing key. Signing reads `android/keystore.properties`, which git
+ignores (`android/.gitignore`), with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
+Without it a release build is unsigned. Raise `versionCode` in `android/app/build.gradle` for
+every upload (Play refuses a code it has seen).
+
+1. `pnpm cap:sync`
+2. `cd android && ./gradlew bundleRelease` (or Android Studio, Build, Generate Signed App Bundle)
+3. Upload `android/app/build/outputs/bundle/release/app-release.aab` in Play Console.
+
+Store countries (both stores): India, UAE, USA, Canada, Australia. The UK was removed on
+16 Dec 2026.
+
 ## Checks
 
 - `pnpm build:store` fails on a missing Supabase address, a service worker, website files,
@@ -129,15 +145,26 @@ that deleting does not cancel the store subscription. Secrets: `APPLE_SIWA_KEY_I
 `APPLE_SIWA_PRIVATE_KEY` (the AuthKey .p8 text), optional `APPLE_TEAM_ID`, `APPLE_SIWA_CLIENT_ID`.
 Tests: `src/data/sync/appleAccount.test.ts`.
 
-## Apple Health (iPhone app)
+## Apple Health (iPhone app) and Health Connect (Android app)
 
-`@capgo/capacitor-health` 8.14.1 (HealthKit; Health Connect on Android later), loaded only in the
+`@capgo/capacitor-health` 8.14.1 (HealthKit on iPhone, Health Connect on Android), loaded only in the
 store build (`app/health.ts` behind `__NATIVE__`). Read only: steps, active calories
 (`calories` = active energy), workouts and weight; nothing is written. Entitlement
 `com.apple.developer.healthkit` and `NSHealthShareUsageDescription` in `ios/App/App`.
 
 - Connect on Activity (`HealthCard`); "connected" is a per-phone setting
-  (`overload.health.connected`), because Apple never says whether reading was refused.
+  (`overload.health.connected`), because Apple never says whether reading was refused. On
+  Android it is set only when Health Connect allowed at least one type; when Health Connect is
+  missing or too old, Connect opens its Play Store page.
+- Every screen names the store through `app/healthBrand.ts` ("Health Connect", "phone" on
+  Android) and draws it with `HealthIcon` (Apple's icon on iPhone, a heart tile on Android).
+  Android weigh-ins are noted "From Health Connect"; `isHealthWeight` accepts both notes.
+- Android permissions: the app manifest removes every Health permission but
+  READ_STEPS, READ_ACTIVE_CALORIES_BURNED, READ_EXERCISE and READ_WEIGHT, and the exact alarm
+  permission; `src/app/androidManifest.test.ts` fails if a plugin update adds one. Health
+  Connect's "why" page is the privacy policy (`health_connect_privacy_policy_url`).
+- Android Back (`MainActivity.java`): closes an open sheet, else goes back a page, else leaves
+  to the home screen; the script is tested from the Java file in `store.spec.ts`.
 - Steps, active calories and workouts are read live for a day (`useHealthDay`), never stored.
   `domain/activity/health.ts` (`healthBurn`): the day's burn is Health's active calories plus
   Macrotrophy's own weight workouts, except one a Health workout covers for at least half its
